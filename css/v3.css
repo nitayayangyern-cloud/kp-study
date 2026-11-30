@@ -104,3 +104,10 @@ aside .backbtn{margin:0 4px 12px;align-self:flex-start}
 
 .padwrap,.spad,.pv canvas.ink,.inkbar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .ib.sz{display:grid;place-items:center;width:32px;height:30px;padding:0}.ib.sz i{display:block;border-radius:50%;background:currentColor}
+
+.pgline{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.pgline i{display:block;height:100%;background:var(--pri);border-radius:99px}
+.chip2.doing{background:color-mix(in srgb,var(--pri) 14%,transparent);color:var(--pri)}
+.setc.doing{border-color:var(--pri)}
+.ngrid a.doing{position:relative;overflow:hidden;color:var(--pri);font-weight:600;border-color:var(--pri);background:linear-gradient(90deg,color-mix(in srgb,var(--pri) 22%,transparent) var(--p),var(--soft) var(--p));flex-direction:column;line-height:1.05}
+.ngrid a.doing small{font-size:9px;font-weight:500}
+.sbtns{margin-top:auto;display:flex;flex-direction:column;gap:6px}.sbtns .btn{width:100%;margin:0}.sbtns .btn:not(.p){padding-top:6px;padding-bottom:6px;font-size:13px}
