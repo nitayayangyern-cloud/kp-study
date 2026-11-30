@@ -30,7 +30,7 @@ window.applyTheme=applyTheme;
 let NAV=JSON.parse(sessionStorage.getItem("kpnav")||"[]");
 function track(){const h=location.hash||"#home";if(NAV.length>1&&NAV[NAV.length-2]==h)NAV.pop();else if(NAV[NAV.length-1]!=h)NAV.push(h);if(NAV.length>60)NAV=NAV.slice(-60);sessionStorage.setItem("kpnav",JSON.stringify(NAV))}
 window.goBack=()=>{if(NAV.length>1)history.back();else location.hash="home"};
-function route(){track();const parts=decodeURIComponent(location.hash.slice(1)||"home").split("/"),p=parts[0];
+function route(){track();const parts=decodeURIComponent(location.hash.slice(1)||"home").split("/"),p=parts[0];document.body.classList.toggle("nosel",p=="set"||p=="mock");
  const navp=p=="read"?"docs":p=="set"?"practice":p;document.body.classList.remove("focus","anno");closeScratch();if(RD.obs){RD.obs.disconnect();RD.obs=null}RD.token++;RD.doc=null;
  $("#nav").innerHTML=PAGES.map(([k,n])=>`<a href="#${k}" class="${k==navp?"on":""}">${ico(k)}${n}</a>`).join("");
  $("#bn").innerHTML=BN.map(([k,n])=>`<a href="#${k}" class="${k==navp||(k=="more"&&!BN.some(b=>b[0]==navp))?"on":""}">${ico(k)}${n}</a>`).join("");

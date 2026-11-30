@@ -111,3 +111,6 @@ aside .backbtn{margin:0 4px 12px;align-self:flex-start}
 .ngrid a.doing{position:relative;overflow:hidden;color:var(--pri);font-weight:600;border-color:var(--pri);background:linear-gradient(90deg,color-mix(in srgb,var(--pri) 22%,transparent) var(--p),var(--soft) var(--p));flex-direction:column;line-height:1.05}
 .ngrid a.doing small{font-size:9px;font-weight:500}
 .sbtns{margin-top:auto;display:flex;flex-direction:column;gap:6px}.sbtns .btn{width:100%;margin:0}.sbtns .btn:not(.p){padding-top:6px;padding-bottom:6px;font-size:13px}
+
+body.nosel #app,body.anno .pv,.padwrap,.inkbar,.qhead,.mbar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.nosel #app input,body.nosel #app textarea{-webkit-user-select:text;user-select:text}

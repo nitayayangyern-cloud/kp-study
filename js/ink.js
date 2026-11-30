@@ -1,37 +1,48 @@
 // ระบบหมึก: กระดาษทดใต้โจทย์ + ขีดเขียน/ไฮไลต์บนตัวบท
-// ปากกาวาดต่อเฉพาะช่วงใหม่ (ไม่วาดซ้ำทั้งหน้า) จึงไม่หน่วงแม้เขียนยาว
+// เส้นที่วาดเสร็จแล้วเก็บไว้ในภาพพื้นหลัง (base) แต่ละเฟรมวาดแค่ base + เส้นที่กำลังลาก จึงลื่นแม้มีเส้นเยอะ
+// ยางลบลบตามรอยที่ลาก (แบบยางลบจริง) และย้อนกลับได้
 const INK={penSeen:false,tool:"pen",color:"#2b2a3a",hl:"#ffd84a",_s:null,size(){if(this._s==null)this._s=LS.get("pensize",1);return this._s}};
 function Ink(cv,opt){
- const ctx=cv.getContext("2d");let strokes=opt.strokes||[],cur=null,dpr=1,raf=0,lw=0,lh=0;
+ const ctx=cv.getContext("2d"),base=document.createElement("canvas"),bx=base.getContext("2d");
+ let strokes=opt.strokes||[],cur=null,dpr=1,raf=0,lw=0,lh=0,rect=null,pid=null,ring=null;
  const W=()=>cv.clientWidth,H=()=>cv.clientHeight,REF=600,ny=()=>opt.abs?W():H();
- function size(){const w=W(),h=H();if(!w||!h)return;if(w==lw&&h==lh&&cv.width)return;lw=w;lh=h;dpr=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);draw()}
- function style(s){ctx.lineCap=ctx.lineJoin="round";ctx.strokeStyle=s.c;ctx.lineWidth=s.w*W()/REF;ctx.globalAlpha=s.t=="h"?.38:1}
- function one(s){const w=W(),h=ny(),p=s.p;ctx.save();style(s);ctx.beginPath();ctx.moveTo(p[0]*w,p[1]*h);if(p.length==2)ctx.lineTo(p[0]*w+.1,p[1]*h);
-  for(let i=2;i<p.length-2;i+=2){ctx.quadraticCurveTo(p[i]*w,p[i+1]*h,(p[i]+p[i+2])/2*w,(p[i+1]+p[i+3])/2*h)}if(p.length>2)ctx.lineTo(p[p.length-2]*w,p[p.length-1]*h);ctx.stroke();ctx.restore()}
- function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W(),H());strokes.forEach(one);if(cur&&cur.t!="e")one(cur)}
- const sched=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
- function seg(s,from){const w=W(),h=ny(),p=s.p;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);style(s);ctx.beginPath();ctx.moveTo(p[from-2]*w,p[from-1]*h);for(let i=from;i<p.length;i+=2)ctx.lineTo(p[i]*w,p[i+1]*h);ctx.stroke();ctx.restore()}
- const pt=e=>{const r=cv.getBoundingClientRect();return[+((e.clientX-r.left)/r.width).toFixed(4),+((e.clientY-r.top)/(opt.abs?r.width:r.height)).toFixed(4)]};
- function erase(x,y){const w=W(),h=ny(),R=14;const keep=strokes.filter(s=>{for(let i=0;i<s.p.length;i+=2){if(Math.hypot((s.p[i]-x)*w,(s.p[i+1]-y)*h)<R+s.w*w/REF/2)return false}return true});if(keep.length!=strokes.length){strokes=keep;sched();opt.change&&opt.change(strokes)}}
- let pid=null;const sizeMul=()=>[.55,1,1.8][INK.size()]||1;
+ const sizeMul=()=>[.55,1,1.8][INK.size()]||1;
+ function size(){const w=W(),h=H();if(!w||!h)return;if(w==lw&&h==lh&&cv.width)return;lw=w;lh=h;dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=base.width=Math.round(w*dpr);cv.height=base.height=Math.round(h*dpr);rebuild()}
+ function one(c,s){const w=W(),h=ny(),p=s.p;c.save();c.lineCap=c.lineJoin="round";c.lineWidth=s.w*w/REF;
+  if(s.t=="x"){c.globalCompositeOperation="destination-out";c.strokeStyle="#000"}else{c.strokeStyle=s.c;c.globalAlpha=s.t=="h"?.38:1}
+  c.beginPath();c.moveTo(p[0]*w,p[1]*h);if(p.length==2)c.lineTo(p[0]*w+.1,p[1]*h);
+  for(let i=2;i<p.length-2;i+=2)c.quadraticCurveTo(p[i]*w,p[i+1]*h,(p[i]+p[i+2])/2*w,(p[i+1]+p[i+3])/2*h);
+  if(p.length>2)c.lineTo(p[p.length-2]*w,p[p.length-1]*h);c.stroke();c.restore()}
+ function rebuild(){bx.setTransform(dpr,0,0,dpr,0,0);bx.clearRect(0,0,W(),H());strokes.forEach(s=>one(bx,s));frame()}
+ function frame(){raf=0;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(base,0,0);ctx.setTransform(dpr,0,0,dpr,0,0);
+  if(cur)one(ctx,cur);
+  if(ring){ctx.save();ctx.strokeStyle="rgba(108,99,217,.7)";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(ring[0],ring[1],ring[2],0,7);ctx.stroke();ctx.restore()}}
+ const sched=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ const pt=e=>[(e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/(opt.abs?rect.width:rect.height)];
  const palm=e=>e.pointerType=="touch"&&((INK.penSeen&&opt.palm)||Math.max(e.width||0,e.height||0)>44);
- // กันเมนูคัดลอก/เลือกข้อความของ iPad เวลากดค้างบนกรอบ
- cv.addEventListener("touchstart",e=>{if(opt.on()&&!(INK.penSeen&&opt.palm))e.preventDefault()},{passive:false});
+ const changed=()=>opt.change&&opt.change(strokes);
+ // กันแว่นขยาย/เมนูคัดลอก/แถบเลือกข้อความของ iPad ทั้งตอนใช้ปากกาและนิ้ว
+ const isStylus=e=>[...e.changedTouches].some(t=>t.touchType=="stylus");
+ const blockTouch=e=>{if(!opt.on())return;if(opt.abs||isStylus(e)||!(INK.penSeen&&opt.palm))e.preventDefault()};
+ cv.addEventListener("touchstart",blockTouch,{passive:false});cv.addEventListener("touchmove",blockTouch,{passive:false});
  ["selectstart","contextmenu","dragstart"].forEach(n=>cv.addEventListener(n,e=>e.preventDefault()));
  cv.addEventListener("pointerdown",e=>{if(!opt.on())return;if(e.pointerType=="pen")INK.penSeen=true;
-  // ปากกาลงขณะที่มือ/ฝ่ามือกำลังลากอยู่ -> ทิ้งเส้นจากมือ
-  if(cur&&e.pointerType=="pen"&&cur.pt=="touch"){cur=null;pid=null;draw()}
+  if(cur&&e.pointerType=="pen"&&cur.pt=="touch"){cur=null;pid=null;ring=null;sched()} // ฝ่ามือลงก่อนปากกา -> ทิ้งเส้นจากมือ
   if(cur||palm(e)){e.preventDefault();return}
-  e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}pid=e.pointerId;size();const[x,y]=pt(e);const t=INK.tool;window._inkTarget=()=>api;
-  if(t=="eraser"){cur={t:"e",pt:e.pointerType};erase(x,y);return}
-  cur={t:t=="hl"?"h":"p",pt:e.pointerType,c:t=="hl"?INK.hl:INK.color,w:+((t=="hl"?16:(e.pointerType=="pen"?2.2:2.8))*sizeMul()).toFixed(2),p:[x,y]};seg({...cur,p:[x,y,x+.0001,y]},2)});
- cv.addEventListener("pointermove",e=>{if(!cur||e.pointerId!==pid)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];const from=cur.p.length;
-  for(const ev of evs){const[x,y]=pt(ev);if(cur.t=="e")erase(x,y);else{const n=cur.p.length;if(Math.abs(cur.p[n-2]-x)+Math.abs(cur.p[n-1]-y)>.0015)cur.p.push(x,y)}}
-  if(cur.t=="p"&&cur.p.length>from)seg(cur,from);else if(cur.t=="h"&&cur.p.length>from)sched()},{passive:false});
- const end=e=>{if(!cur||(e&&e.pointerId!==pid))return;const c=cur;cur=null;pid=null;if(c.t!="e"&&c.p.length){const{pt:_,...k}=c;strokes.push(k);opt.change&&opt.change(strokes);sched()}};
+  e.preventDefault();try{getSelection().removeAllRanges()}catch(_){}try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  pid=e.pointerId;size();rect=cv.getBoundingClientRect();const[x,y]=pt(e),t=INK.tool;window._inkTarget=()=>api;const m=sizeMul();
+  cur=t=="eraser"?{t:"x",w:+(26*m).toFixed(2),p:[x,y]}:{t:t=="hl"?"h":"p",c:t=="hl"?INK.hl:INK.color,w:+((t=="hl"?16:(e.pointerType=="pen"?2.2:2.8))*m).toFixed(2),p:[x,y]};
+  cur.pt=e.pointerType;if(cur.t=="x")ring=[e.clientX-rect.left,e.clientY-rect.top,cur.w*W()/REF/2];sched()});
+ cv.addEventListener("pointermove",e=>{if(!cur||e.pointerId!==pid)return;e.preventDefault();
+  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];if(!evs.length)evs.push(e);const min=.6/rect.width;
+  for(const ev of evs){const[x,y]=pt(ev),n=cur.p.length;if(Math.abs(cur.p[n-2]-x)+Math.abs(cur.p[n-1]-y)>min)cur.p.push(x,y)}
+  if(ring)ring=[e.clientX-rect.left,e.clientY-rect.top,ring[2]];sched()},{passive:false});
+ const end=e=>{if(!cur||(e&&e.pointerId!==pid))return;const c=cur;cur=null;pid=null;ring=null;delete c.pt;
+  c.p=c.p.map(v=>+v.toFixed(4));strokes.push(c);one(bx,c);changed();sched()};
  cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);cv.addEventListener("lostpointercapture",end);
  size();
- const api={size,draw,get strokes(){return strokes},set(s){strokes=s||[];draw()},undo(){strokes.pop();draw();opt.change&&opt.change(strokes)},clear(){strokes=[];draw();opt.change&&opt.change(strokes)}};return api}
+ const api={size,draw:rebuild,get strokes(){return strokes},set(s){strokes=s||[];rebuild()},undo(){strokes.pop();rebuild();changed()},clear(){strokes=[];rebuild();changed()}};return api}
 
 const PENS=["#2b2a3a","#e0607e","#3b6fd9","#2f9e7a"],HLS=["#ffd84a","#7be0a8","#ff9ec4"];
 function inkBar(id,extra="",withHl=true){return `<div class="inkbar" id="${id}">
