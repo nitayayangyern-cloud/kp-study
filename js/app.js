@@ -187,7 +187,7 @@ R.sheet=()=>{const fz=LS.get("fz",15);$("#app").innerHTML=`<div class="card"><di
  <div class="sz" style="--fz:${fz}px">${SHEETS.map(s=>`<div class="card"><h2>${esc(s.h)}</h2>${s.b.map(([h,b])=>`<details><summary>${esc(h)}</summary><p style="margin:8px 0 0">${esc(b)}</p></details>`).join("")}<div class="row" style="margin-top:8px"><a class="btn" href="#practice/${s.s}">ฝึกหัวข้อนี้</a></div></div>`).join("")}</div>`};
 
 // ---------- คลังเอกสาร ----------
-const SUMS=[{k:"sum-law",a:"สรุปกฎหมาย",s:"ชีทสรุปกฎหมาย PDF",n:"ชีทสรุปกฎหมายข้าราชการที่ดี (ทำเองจากตัวบท)",f:"docs/summary-law.pdf",p:6,c:"#6c63d9",G:[]},{k:"sum-ana",a:"สรุปคิดวิเคราะห์",s:"ชีทสรุปคิดวิเคราะห์ PDF",n:"ชีทสรุปคิดวิเคราะห์ คำนวณ เหตุผล ภาษาไทย",f:"docs/summary-analytic.pdf",p:3,c:"#e0607e",G:[]},{k:"sum-eng",a:"สรุปอังกฤษ",s:"ชีทสรุปอังกฤษ PDF",n:"ชีทสรุปภาษาอังกฤษ",f:"docs/summary-eng.pdf",p:1,c:"#e8964a",G:[]}];
+const SUMS=[{k:"sum-law",a:"สรุปกฎหมาย",s:"ชีทสรุปกฎหมาย PDF",n:"ชีทสรุปกฎหมายข้าราชการที่ดี (ทำเองจากตัวบท)",f:"docs/summary-law.pdf",p:5,c:"#6c63d9",G:[]},{k:"sum-ana",a:"สรุปคิดวิเคราะห์",s:"ชีทสรุปคิดวิเคราะห์ PDF",n:"ชีทสรุปคิดวิเคราะห์ คำนวณ เหตุผล ภาษาไทย",f:"docs/summary-analytic.pdf",p:5,c:"#e0607e",G:[]},{k:"sum-eng",a:"สรุปอังกฤษ",s:"ชีทสรุปอังกฤษ PDF",n:"ชีทสรุปภาษาอังกฤษ",f:"docs/summary-eng.pdf",p:3,c:"#e8964a",G:[]}];
 const READS=()=>[...SUMS,...LAWS];
 const notesOf=k=>{let n=0;try{for(let i=0;i<localStorage.length;i++)if(localStorage.key(i).startsWith("kp_ink:"+k+":"))n++}catch(e){}return n};
 const lawPractice=r=>`location.hash='practice/law'`;
