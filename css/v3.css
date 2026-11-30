@@ -262,3 +262,5 @@ body.nosel #app input,body.nosel #app textarea{-webkit-user-select:text;user-sel
 .pv img{width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:none}.pv span{display:flex;flex-direction:column;gap:2px;min-width:0}.pv b{font-size:13.5px;line-height:1.35}.pv em{font-style:normal;font-size:12px;color:var(--mut)}
 .tb i.none{background:var(--line)}.tpr b.none{color:var(--mut);font-weight:500}
 .sycode{display:flex;flex-direction:column;gap:6px;background:var(--pri2);border-radius:16px;padding:12px 14px;margin:12px 0}.sycode b{font-size:26px;letter-spacing:2px;color:var(--pri);font-family:ui-monospace,monospace}
+.updbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:99;border:0;border-radius:999px;padding:12px 20px;background:var(--pri);color:#fff;font:inherit;font-weight:600;box-shadow:0 8px 24px rgba(60,40,160,.35);cursor:pointer}
+@media(min-width:1101px){.updbar{bottom:24px}}
