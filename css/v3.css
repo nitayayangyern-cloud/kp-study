@@ -221,3 +221,4 @@ body.nosel #app input,body.nosel #app textarea{-webkit-user-select:text;user-sel
 .myf .ic.ans{background:var(--ok2);color:var(--ok)}.myf .ic.both{background:var(--amb2);color:var(--amb)}
 .myf{flex-wrap:wrap}.mye{flex:none}.mye summary{list-style:none;cursor:pointer}.mye summary::-webkit-details-marker{display:none}
 .mye[open]{flex-basis:100%}.mye>div{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px;padding:10px;background:var(--soft);border-radius:12px}.mye select,.mye input{font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.inst ol{padding-left:20px;margin:10px 0}.inst li{margin:6px 0}
