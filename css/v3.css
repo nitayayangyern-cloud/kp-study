@@ -260,3 +260,4 @@ body.nosel #app input,body.nosel #app textarea{-webkit-user-select:text;user-sel
 .pvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px}
 .pv{display:flex;gap:10px;align-items:flex-start;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:14px;padding:8px;background:var(--card)}
 .pv img{width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:none}.pv span{display:flex;flex-direction:column;gap:2px;min-width:0}.pv b{font-size:13.5px;line-height:1.35}.pv em{font-style:normal;font-size:12px;color:var(--mut)}
+.tb i.none{background:var(--line)}.tpr b.none{color:var(--mut);font-weight:500}
