@@ -60,23 +60,54 @@ async function myReadable(k){const id=k.slice(3),r=await DB.get("files",id);if(!
  const ms=await myMeta(),m=ms.find(x=>x.id==id),pr=m?pairOf(m,ms):null;
  return {k,s:r.name,n:r.name,f:MYL.url,img:r.type.startsWith("image/"),c:"#6c63d9",G:[],back:"#mylib",pair:pr&&pr.id,pairN:pr?(pr.kind=="เฉลย"?"เปิดเฉลย":"เปิดข้อสอบ"):""}}
 
-// ---------- สมุดโน้ต ----------
-const NB={cur:null,tmo:0};
-async function nbAll(){return (await DB.all("notes")).filter(n=>!n.vid).sort((a,b)=>b.t-a.t)}
-window.nbNew=async()=>{const n={id:uid(),title:"หน้าใหม่",text:"",ink:[],h:1,t:Date.now()};await DB.put("notes",n);location.hash="notes/"+n.id};
-window.nbDel=async id=>{if(!confirm("ลบหน้านี้?"))return;await DB.del("notes",id);location.hash="notes"};
+// ---------- สมุดโน้ต: ชั้นสมุด (โปรเจกต์) → หน้า · ซูมหน้าเขียน · อ่านย้อนหลัง · บันทึก PDF · ส่งออก/นำเข้า ----------
+const NB={cur:null,tmo:0,zoom:1,hand:false};
+const BOOKC=["#6c63d9","#e0607e","#2f9e7a","#e8964a","#3b82c4","#7a5bd1","#0f9bb0"];
+async function nbData(){const all=await DB.all("notes");const books=all.filter(x=>x.isBook),pages=all.filter(x=>!x.isBook&&!x.vimg);
+ const map={};books.forEach(b=>map[b.id]={...b,pages:[]});const ensure=(id,title,c,virtual)=>map[id]||(map[id]={id,title,color:c,t:0,pages:[],virtual});
+ pages.forEach(p=>{const bid=p.vid?"b:video":p.book||"b:default";const b=map[bid]||(bid=="b:video"?ensure(bid,"โน้ตจากวิดีโอ","#e0607e",1):ensure(bid,"สมุดทั่วไป","#6c63d9",1));b.pages.push(p);b.t=Math.max(b.t||0,p.t||0)});
+ Object.values(map).forEach(b=>b.pages.sort((a,c)=>(a.o??a.t)-(c.o??c.t)));return Object.values(map).sort((a,c)=>(c.t||0)-(a.t||0))}
+window.nbNewBook=async()=>{const t=prompt("ชื่อสมุด เช่น สรุปกฎหมาย / อนุกรม","สมุดใหม่");if(t==null)return;const b={id:"b:"+uid(),isBook:1,title:t.trim()||"สมุดใหม่",color:BOOKC[Math.floor(Math.random()*BOOKC.length)],t:Date.now()};await DB.put("notes",b);location.hash="notes/"+b.id};
+window.nbNew=async(book)=>{const n={id:uid(),book:book||"b:default",title:"หน้าใหม่",text:"",ink:[],h:1,o:Date.now(),t:Date.now()};await DB.put("notes",n);location.hash="notes/"+(book||"b:default")+"/"+n.id};
+window.nbDel=async(id,book)=>{if(!confirm("ลบหน้านี้?"))return;await DB.del("notes",id);location.hash="notes/"+book};
+window.nbDelBook=async id=>{const b=(await nbData()).find(x=>x.id==id);if(!b||!confirm(`ลบสมุด "${b.title}" และทุกหน้าข้างใน (${b.pages.length} หน้า)?`))return;for(const p of b.pages)await DB.del("notes",p.id);if(!b.virtual)await DB.del("notes",id);location.hash="notes"};
+window.nbRenBook=async id=>{const r=await DB.get("notes",id);const t=prompt("ชื่อสมุด",r?r.title:"");if(!t)return;const b=r||{id,isBook:1,color:"#6c63d9"};b.title=t;b.t=Date.now();await DB.put("notes",b);route()};
 function nbSave(){clearTimeout(NB.tmo);NB.tmo=setTimeout(async()=>{if(!NB.cur)return;NB.cur.t=Date.now();await DB.put("notes",NB.cur);const s=$("#nbst");if(s)s.textContent="บันทึกแล้ว"},400)}
-window.nbMore=()=>{if(!NB.cur)return;NB.cur.h=(NB.cur.h||1)+1;nbSave();const c=$("canvas.nbpad");c.style.height=(NB.cur.h*+c.dataset.u)+"px";SCR.pads.forEach(p=>p.size())};
-XR.notes=async id=>{const list=await nbAll();if(!id&&list.length&&innerWidth>820)id=list[0].id;const n=id?await DB.get("notes",id):null;NB.cur=n;
- $("#app").innerHTML=`<div class="nbw ${n?"open":""}"><div class="card nbl"><div class="row" style="justify-content:space-between"><h2 style="margin:0">สมุดโน้ต</h2><button class="btn p" onclick="nbNew()">+ เพิ่มหน้า</button></div>
- <div class="nbli">${list.map(x=>`<a href="#notes/${x.id}" class="${n&&x.id==n.id?"on":""}"><b>${esc(x.title||"ไม่มีชื่อ")}</b><span class="k">${thd(x.t)}${x.ink&&x.ink.length?" · มีลายมือ":""}</span></a>`).join("")||`<p class="k">ยังไม่มีหน้า กด "+ เพิ่มหน้า"</p>`}</div>
- <p class="k" style="margin:10px 0 0">โน้ตของวิดีโอแต่ละคลิปอยู่ในหน้า <a href="#videos">วิดีโอติวฟรี</a></p></div>
- ${n?`<div class="card nbe"><div class="row" style="flex-wrap:nowrap"><a class="btn nbback" href="#notes">รายการ</a><input id="nbt" class="nbt" value="${esc(n.title)}" placeholder="ชื่อหน้า"><button class="btn" onclick="nbDel('${n.id}')">ลบ</button></div>
+const nbBaseH=c=>+(c.dataset.u||700);
+function nbApplyZoom(){const c=$("canvas.nbpad");if(!c||!NB.cur)return;const z=NB.zoom;c.style.width=(z*100)+"%";c.style.height=((NB.cur.h||1)*nbBaseH(c)*z)+"px";const zv=$("#nbzv");if(zv)zv.textContent=Math.round(z*100)+"%";SCR.pads.forEach(p=>p.size())}
+window.nbMore=()=>{if(!NB.cur)return;NB.cur.h=(NB.cur.h||1)+1;nbSave();nbApplyZoom()};
+window.nbZoom=d=>{const Z=[.75,1,1.5,2,2.5,3];let i=Z.indexOf(NB.zoom);if(i<0)i=1;i=Math.max(0,Math.min(Z.length-1,i+d));NB.zoom=Z[i];LS.set("nbzoom",NB.zoom);nbApplyZoom()};
+window.nbHand=()=>{NB.hand=!NB.hand;const c=$("canvas.nbpad");if(c)c.classList.toggle("hand",NB.hand);const b=$("#nbhand");if(b){b.classList.toggle("p",NB.hand);b.textContent=NB.hand?"โหมดเลื่อน (แตะเพื่อเขียนต่อ)":"เลื่อนหน้ากระดาษ"}};
+// วาดหมึกเป็นรูปสำหรับโหมดอ่านและ PDF
+function inkImg(strokes,W=900){if(!strokes||!strokes.length)return null;let maxY=0;strokes.forEach(s=>{for(let i=1;i<s.p.length;i+=2)maxY=Math.max(maxY,s.p[i])});const H=Math.max(60,Math.ceil(maxY*W+30));
+ const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.lineCap=x.lineJoin="round";
+ strokes.forEach(s=>{const p=s.p;x.save();x.lineWidth=s.w*W/600;if(s.t=="x"){x.globalCompositeOperation="destination-out";x.strokeStyle="#000"}else{x.strokeStyle=s.c;x.globalAlpha=s.t=="h"?.38:1}
+  x.beginPath();x.moveTo(p[0]*W,p[1]*W);if(p.length==2)x.lineTo(p[0]*W+.1,p[1]*W);for(let i=2;i<p.length-2;i+=2)x.quadraticCurveTo(p[i]*W,p[i+1]*W,(p[i]+p[i+2])/2*W,(p[i+1]+p[i+3])/2*W);if(p.length>2)x.lineTo(p[p.length-2]*W,p[p.length-1]*W);x.stroke();x.restore()});
+ return c.toDataURL("image/png")}
+window.nbExport=async id=>{const b=(await nbData()).find(x=>x.id==id);if(!b)return;const data={kpnote:1,book:{title:b.title,color:b.color},pages:b.pages.map(({id,book,...p})=>p),at:Date.now()};
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));a.download=(b.title||"notes").replace(/[\\/:*?"<>|]/g,"_")+".kpnote.json";document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500)};
+window.nbImport=async inp=>{const f=inp.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.kpnote)throw 0;const bid="b:"+uid();await DB.put("notes",{id:bid,isBook:1,title:(d.book&&d.book.title||"สมุดที่นำเข้า"),color:(d.book&&d.book.color)||"#6c63d9",t:Date.now()});
+ for(const p of d.pages){await DB.put("notes",{...p,vid:undefined,id:uid(),book:bid})}location.hash="notes/"+bid}catch(e){alert("ไฟล์ไม่ถูกต้อง (ต้องเป็นไฟล์ .kpnote.json ที่ส่งออกจากเว็บนี้)")}};
+window.nbPrint=()=>{document.body.classList.add("printing");setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove("printing"),500)},300)};
+XR.notes=async(bid,pid)=>{const books=await nbData();NB.zoom=LS.get("nbzoom",1);NB.hand=false;
+ if(!bid){NB.cur=null;$("#app").innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">ชั้นสมุดโน้ต</h2><div class="row"><label class="btn">นำเข้าสมุด<input type="file" accept=".json,application/json" hidden onchange="nbImport(this)"></label><button class="btn p" onclick="nbNewBook()">+ สมุดใหม่</button></div></div>
+  <p class="k" style="margin:8px 0 0">แยกสมุดตามเรื่อง เช่น กฎหมาย อนุกรม อังกฤษ ในแต่ละเล่มเพิ่มหน้าได้ไม่จำกัด ทั้งพิมพ์และเขียนด้วยมือ เปิดอ่านย้อนหลัง บันทึกเป็น PDF หรือส่งออกเป็นไฟล์เพื่อย้ายเครื่องได้</p></div>
+  <div class="books">${books.map(b=>`<a class="bk" href="#notes/${b.id}" style="--bc:${b.color||"#6c63d9"}"><span class="bks"></span><b>${esc(b.title)}</b><span>${b.pages.length} หน้า</span><span>${b.t?"แก้ไข "+thd(b.t):""}</span></a>`).join("")}<button class="bk add" onclick="nbNewBook()"><b>+</b><span>สมุดใหม่</span></button></div>`;return}
+ const b=books.find(x=>x.id==bid)||{id:bid,title:bid=="b:default"?"สมุดทั่วไป":"สมุด",pages:[],color:"#6c63d9",virtual:1};
+ if(pid=="read"){NB.cur=null;$("#app").innerHTML=`<div class="card noprint"><div class="row" style="justify-content:space-between"><a class="btn" href="#notes/${bid}">กลับ</a><div class="row"><button class="btn p" onclick="nbPrint()">บันทึกเป็น PDF / พิมพ์</button></div></div><p class="k" style="margin:8px 0 0">บน iPad: กด "บันทึกเป็น PDF / พิมพ์" แล้วกดปุ่มแชร์ในหน้าพิมพ์ เลือก "บันทึกไปยังไฟล์"</p></div>
+  <div class="nbread"><h1 style="color:${b.color}">${esc(b.title)}</h1>${b.pages.map((p,i)=>{const im=inkImg(p.ink);return `<section class="nbpg"><div class="nbph"><b>${i+1}. ${esc(p.title||"ไม่มีชื่อ")}</b><span class="k">${thd(p.t)}${p.vid?` · <a href="#watch/${p.vid}">เปิดคลิป</a>`:""}</span></div>${p.text?`<div class="nbtx">${esc(p.text).replace(/\n/g,"<br>")}</div>`:""}${im?`<img class="nbim" src="${im}" alt="ลายมือ">`:""}</section>`}).join("")||`<p class="k">ยังไม่มีหน้า</p>`}</div>`;return}
+ if(!pid){NB.cur=null;$("#app").innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><div class="row"><a class="btn" href="#notes">ชั้นสมุด</a><h2 style="margin:0;color:${b.color}">${esc(b.title)}</h2></div>
+  <div class="row">${b.id!="b:video"?`<button class="btn p" onclick="nbNew('${bid}')">+ เพิ่มหน้า</button>`:""}<a class="btn" href="#notes/${bid}/read">อ่านทั้งเล่ม / PDF</a><button class="btn" onclick="nbExport('${bid}')">ส่งออกไฟล์</button>${b.id!="b:video"?`<button class="btn" onclick="nbRenBook('${bid}')">เปลี่ยนชื่อ</button>`:""}<button class="btn" onclick="nbDelBook('${bid}')">ลบสมุด</button></div></div></div>
+  <div class="pgs">${b.pages.map((p,i)=>{const im=inkImg(p.ink,300);return `<a class="pgc" href="${p.vid?"#watch/"+p.vid:"#notes/"+bid+"/"+p.id}"><div class="pgt">${im?`<img src="${im}" alt="">`:`<span>${esc((p.text||"").slice(0,140))}</span>`}</div><b>${i+1}. ${esc(p.title||"ไม่มีชื่อ")}</b><span class="k">${thd(p.t)}</span></a>`}).join("")}${b.id!="b:video"?`<button class="pgc add" onclick="nbNew('${bid}')"><b>+</b><span>เพิ่มหน้า</span></button>`:""}</div>`;return}
+ const n=await DB.get("notes",pid);if(!n){location.hash="notes/"+bid;return}NB.cur=n;const i=b.pages.findIndex(x=>x.id==pid),prev=b.pages[i-1],next=b.pages[i+1];
+ $("#app").innerHTML=`<div class="card nbe"><div class="row" style="flex-wrap:nowrap"><a class="btn" href="#notes/${bid}">${esc(b.title)}</a><input id="nbt" class="nbt" value="${esc(n.title)}" placeholder="ชื่อหน้า"><button class="btn" onclick="nbDel('${n.id}','${bid}')">ลบ</button></div>
+ <div class="row" style="justify-content:space-between;margin-top:8px"><span class="k">หน้า ${i+1}/${b.pages.length}</span><div class="row">${prev?`<a class="btn" href="#notes/${bid}/${prev.id}">หน้าก่อน</a>`:""}${next?`<a class="btn" href="#notes/${bid}/${next.id}">หน้าถัดไป</a>`:`<button class="btn" onclick="nbNew('${bid}')">+ หน้าใหม่</button>`}</div></div>
  <textarea id="nbx" class="nbx" placeholder="พิมพ์โน้ตตรงนี้…">${esc(n.text||"")}</textarea>
  <div class="row" style="justify-content:space-between;margin:12px 0 8px"><b>เขียนด้วยมือ</b><span id="nbst" class="k"></span></div>${inkBar("nbbar")}
- <canvas class="spad nbpad" data-key="nb" data-u="700" style="height:${(n.h||1)*700}px"></canvas><button class="btn" style="margin-top:8px;width:100%" onclick="nbMore()">เพิ่มพื้นที่เขียนลงไปอีก</button></div>`:""}</div>`;
- if(n){$("#nbt").oninput=e=>{n.title=e.target.value;nbSave()};$("#nbx").oninput=e=>{n.text=e.target.value;nbSave()};
-  SCR.pads=[];const cv=$("canvas.nbpad");const p=Ink(cv,{on:()=>true,abs:true,palm:true,strokes:n.ink||[],change:s=>{n.ink=s.slice();nbSave()}});SCR.pads.push(p);window._inkTarget=()=>p}};
+ <div class="row nbzbar"><button class="btn" onclick="nbZoom(-1)" aria-label="ย่อ">−</button><span id="nbzv" class="k">100%</span><button class="btn" onclick="nbZoom(1)" aria-label="ขยาย">+</button><button class="btn" id="nbhand" onclick="nbHand()">เลื่อนหน้ากระดาษ</button><span class="k">ขยายหน้าแล้วเขียนตัวเล็กลงได้ จดได้มากขึ้น ใช้ "เลื่อนหน้ากระดาษ" เพื่อเลื่อนไปส่วนอื่น</span></div>
+ <div class="nbz"><canvas class="spad nbpad" data-key="nb" data-u="700"></canvas></div><button class="btn" style="margin-top:8px;width:100%" onclick="nbMore()">เพิ่มพื้นที่เขียนลงไปอีก</button></div>`;
+ $("#nbt").oninput=e=>{n.title=e.target.value;nbSave()};$("#nbx").oninput=e=>{n.text=e.target.value;nbSave()};
+ SCR.pads=[];const cv=$("canvas.nbpad");nbApplyZoom();const p=Ink(cv,{on:()=>!NB.hand,abs:true,palm:true,strokes:n.ink||[],change:s=>{n.ink=s.slice();nbSave()}});SCR.pads.push(p);window._inkTarget=()=>p;nbApplyZoom()};
 
 // ---------- ดูวิดีโอพร้อมจดโน้ต ----------
 const YTP={p:null,ready:null};

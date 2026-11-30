@@ -1,9 +1,11 @@
 // โค้ช: ประเมินความแม่นรายหัวข้อ (Beta posterior ถ่วงน้ำหนักตามความใหม่) → คาดคะแนน → โอกาสผ่าน → แผนรายวันตามวันสอบ
 // โครงข้อสอบจริงตามที่ผู้ใช้จดมาหลังสอบ (คิดวิเคราะห์ 50 ข้อ) + อังกฤษ 25 ข้อ + ข้าราชการที่ดี 25 ข้อ
 const BP={
- a:{n:"คิดวิเคราะห์",items:50,pass:30,full:100,c:"#e0607e",T:{series:["อนุกรม",5],math:["คณิตทั่วไป",5],table:["ตาราง",5],symbol:["เงื่อนไขสัญลักษณ์",10],verbal:["เงื่อนไขภาษา",5],analogy:["อุปมาอุปไมย",5],order:["เรียงประโยค",5],reading:["บทความ / ภาษาไทย",10]}},
- e:{n:"ภาษาอังกฤษ",items:25,pass:13,full:50,c:"#2f9e7a",T:{grammar:["Grammar / Tense",10],vocab:["Vocabulary",5],conv:["Conversation",5],ereading:["Reading",5]}},
- l:{n:"ข้าราชการที่ดี",items:25,pass:15,full:50,c:"#e8964a",T:{l_admin:["ระเบียบบริหารราชการ",6],l_good:["บ้านเมืองที่ดี",4],l_proc:["วิ.ปกครอง",6],l_tort:["ละเมิด",3],l_eth:["จริยธรรม",4],l_crim:["อาญา (เจ้าพนักงาน)",2]}}};
+ a:{n:"คิดวิเคราะห์",items:50,pass:30,full:100,goal:34,c:"#e0607e",T:{series:["อนุกรม",5],math:["คณิตทั่วไป + โอเปอเรชัน",5],table:["ตาราง",5],symbol:["เงื่อนไขสัญลักษณ์",10],verbal:["เงื่อนไขภาษา",5],analogy:["อุปมาอุปไมย",5],order:["เรียงข้อความ",5],reading:["บทความสั้น/ยาว",10]}},
+ e:{n:"ภาษาอังกฤษ",items:25,pass:13,full:50,goal:16,c:"#2f9e7a",T:{grammar:["Grammar",5],vocab:["Vocabulary",5],conv:["Conversation",5],ereading:["Reading สั้น + ยาว",10]}},
+ l:{n:"ข้าราชการที่ดี",items:25,pass:15,full:50,goal:17,c:"#e8964a",T:{l_admin:["ระเบียบบริหารราชการ",6],l_good:["บ้านเมืองที่ดี",6],l_proc:["วิ.ปกครอง",6],l_tort:["ละเมิด",2],l_eth:["จริยธรรม",3],l_crim:["อาญา (เจ้าพนักงาน)",2]}}};
+// เป้าที่ควรทำได้ต่อหัวข้อ (เผื่อพลาดเกินเกณฑ์ผ่าน) และจำนวนข้อที่ควรฝึกขั้นต่ำต่อหัวข้อ
+const tgtOf=(s,k)=>Math.ceil(BP[s].T[k][1]*BP[s].goal/BP[s].items-0.001),MINPRACT=k=>Math.max(30,BP[secOf(k)].T[k][1]*8);
 // ผลสอบจริงที่ผู้ใช้จดไว้ (ได้/เต็ม) ใช้เป็นจุดตั้งต้น
 const PRIOR_NOTE={series:[3,5],math:[0,5],symbol:[8,10],verbal:[2,5],analogy:[4,5]};
 // หัวข้อ → ฝึกที่ไหน
@@ -66,8 +68,8 @@ XR.coach=()=>{const g=goToday(),{P,M,pri}=g,dt=doneToday(),h=LS.get("pred",{}),k
   <a class="pln" href="#review"><b>ทวนข้อที่ผิด</b><span>${st.wrong.length+st.wrongGen.length} ข้อค้างทวน</span></a></div>
   <p class="k" style="margin:10px 0 0">ระบบเลือกหัวข้อจากจุดที่เพิ่มโอกาสผ่านได้มากที่สุด (จำนวนข้อในข้อสอบจริง × ส่วนที่ยังพลาด × วิชาที่ยังเสี่ยง) แผนเปลี่ยนเองทุกวันตามผลฝึก</p></div>
  <div class="card"><h2>พัฒนาการ</h2>${trendSVG()}</div>
- ${["a","e","l"].map(s=>{const B=BP[s];return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${B.n}</h2><span class="k">คาด ${P[s].mu.toFixed(1)}/${B.items} ข้อ · ผ่านต้องได้ ${B.pass} ข้อ</span></div>
-  <div class="tp2">${Object.entries(B.T).map(([k,[nm,n]])=>{const m=M[k];return `<a class="tpr" href="#${TOPIC_GO[k].endsWith("%3A")?TOPIC_GO[k]+"1":TOPIC_GO[k]}"><span class="tn">${esc(nm)}<em>${n} ข้อในข้อสอบ</em></span><span class="tb"><i class="${tone(m.p)}" style="width:${pct(m.p)}%"></i></span><b class="${tone(m.p)}">${pct(m.p)}%</b><em class="tc">${m.n?`ฝึก ${m.n} ข้อ${m.n7?` · 7 วัน ${Math.round(m.ok7/m.n7*100)}%`:""}`:PRIOR_NOTE[k]?"จากผลสอบจริง":"ยังไม่มีข้อมูล"}</em></a>`}).join("")}</div></div>`}).join("")}
+ ${["a","e","l"].map(s=>{const B=BP[s];return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${B.n}</h2><span class="k">คาด ${P[s].mu.toFixed(1)}/${B.items} ข้อ · ผ่าน ${B.pass} ข้อ · เป้าแนะนำ ${B.goal} ข้อ</span></div>
+  <div class="tp2">${Object.entries(B.T).map(([k,[nm,n]])=>{const m=M[k];return `<a class="tpr" href="#${TOPIC_GO[k].endsWith("%3A")?TOPIC_GO[k]+"1":TOPIC_GO[k]}"><span class="tn">${esc(nm)}<em>${n} ข้อในข้อสอบ</em></span><span class="tb"><i class="${tone(m.p)}" style="width:${pct(m.p)}%"></i></span><b class="${tone(m.p)}">${pct(m.p)}%</b><em class="tc">${(()=>{const tg=tgtOf(s,k),exp=n*m.p,ok=exp>=tg-.05,mp=MINPRACT(k);return `เป้า ${tg}/${n} ข้อ · คาดได้ ${exp.toFixed(1)} ${ok?"<b class=ok>ถึงเป้า</b>":"<b class=bad>ยังไม่ถึง</b>"} · ฝึกแล้ว ${m.n}/${mp} ข้อ ${m.n>=mp?"<b class=ok>ฝึกพอ</b>":"<b class=mid>ฝึกอีก "+(mp-m.n)+"</b>"}${m.n7?` · 7 วันล่าสุด ${Math.round(m.ok7/m.n7*100)}%`:""}`})()}</em></a>`}).join("")}</div></div>`}).join("")}
  <div class="card"><h2>ลำดับที่ควรเน้น</h2><ol class="pri">${pri.slice(0,6).map(x=>`<li><b>${esc(x.name)}</b> <span class="k">${BP[x.s].n} · แม่น ${pct(x.p)}% · ถ้าแม่นถึง 85% ได้เพิ่มราว ${(x.n*Math.max(0,.85-x.p)).toFixed(1)} ข้อ</span></li>`).join("")}</ol></div>`};
 // การ์ดย่อบนหน้าแรก
 function coachCard(){try{const g=goToday(),dt=doneToday();snapPred();return `<a class="card coachc" href="#coach"><div class="cc1">${gauge(g.P.all,"โอกาสผ่าน")}</div><div class="cc2"><b>${g.left!=null?`อีก ${g.left} วันสอบ`:"ตั้งวันสอบเพื่อรับแผนรายวัน"}</b><span class="k">วันนี้เน้น: ${g.tasks.map(t=>`${esc(t.name)} ${Math.min(dt[t.k]||0,t.target)}/${t.target}`).join(" · ")}</span><span class="k">แตะเพื่อดูวิเคราะห์และแผนเต็ม</span></div></a>`}catch(e){return ""}}
