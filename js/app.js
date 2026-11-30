@@ -246,6 +246,7 @@ R.map=k=>{const ML=LAWS.filter(L=>L.G.length);const cur=k||"law";
  $("#app").innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">ผังความรู้</h2><div class="row"><button class="btn" onclick="mmAll(0)">ปิดทั้งหมด</button><button class="btn" onclick="mmAll(1)">เปิดทั้งหมด</button></div></div>
  <div class="tabs">${tabs.map(([t,n])=>`<a href="#map/${t}" class="${t==cur?"on":""}">${esc(n)}</a>`).join("")}</div>
  ${L?`<div class="row" style="margin-top:10px">${isLaw?`<a class="btn p" href="#read/${L.k}">อ่านตัวบทฉบับเต็ม</a>`:""}<a class="btn" href="#practice/${isLaw?"law":L.k}">ฝึกโจทย์</a></div>`:""}</div>
+ ${DIAG[cur]?`<div class="card">${DIAG[cur]}</div>`:""}
  <div class="card mmwrap"><div class="mm">${body}</div></div>
  <div class="card note">ผังสรุปจากตัวบทจริงและข้อที่ออกสอบปี 69 แตะหัวข้อเพื่อพับหรือกาง ไอคอนประจำหัวข้อช่วยให้จำได้ว่าเป็นเรื่องอะไร บนมือถือผังเรียงลงล่าง บนจอใหญ่แตกกิ่งไปทางขวา</div>`};
 window.mmAll=o=>$$(".mm .mt").forEach(m=>{if(m.querySelector(".kids"))m.classList.toggle("shut",!o)});
