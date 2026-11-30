@@ -1,0 +1,53 @@
+// ซิงค์ข้อมูลระหว่างมือถือ / iPad / คอม ด้วยรหัสซิงค์ (ไม่ต้องสมัครสมาชิก)
+// ข้อมูลที่ซิงค์: ประวัติฝึก คะแนน แผน วันสอบ คำศัพท์ โน้ตบน PDF และสมุดโน้ต (ไม่รวมไฟล์ในชั้นหนังสือส่วนตัวและรูปที่ใส่ในแฟลชการ์ด เพราะไฟล์ใหญ่)
+const SY={busy:false,dirty:false,last:0,msg:""};
+const SKIPK=/^kp_(synccode|syncAt|mt|mockRun|noti:|nbzoom|pensize|vper|vauto)/;
+const syCode=()=>localStorage.getItem("kp_synccode")||"";
+async function syId(code){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("kp-study:"+code.trim().toUpperCase()));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,40)}
+const mtGet=()=>{try{return JSON.parse(localStorage.getItem("kp_mt")||"{}")}catch(e){return{}}};
+function syMark(k){try{const m=mtGet();m[k]=Date.now();localStorage.setItem("kp_mt",JSON.stringify(m))}catch(e){}SY.dirty=true}
+function lsDump(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("kp_")&&!SKIPK.test(k))o[k]=localStorage.getItem(k)}return{v:o,mt:mtGet()}}
+const J=s=>{try{return JSON.parse(s)}catch(e){return null}};
+// รวมข้อมูลแต่ละชนิดแบบไม่ทับกัน
+function mergeKey(k,a,b,ta,tb){const A=J(a),B=J(b);if(A==null)return b;if(B==null)return a;const name=k.slice(3);
+ if(name=="log"){const m=new Map();[...A,...B].forEach(r=>m.set(r.id+"|"+r.t,r));return JSON.stringify([...m.values()].sort((x,y)=>x.t-y.t).slice(-5000))}
+ if(name=="act"){const o={...A};for(const d in B){o[d]=o[d]||{};for(const f in B[d])o[d][f]=Math.max(o[d][f]||0,B[d][f]||0)}return JSON.stringify(o)}
+ if(["sets","prog","voc"].includes(name)){const o={...A};for(const x in B)if(!o[x]||((B[x].t||0)>(o[x].t||0)))o[x]=B[x];return JSON.stringify(o)}
+ if(name=="pred"||name=="scoresMap"){return JSON.stringify({...B,...A})}
+ if(name=="wrong")return JSON.stringify([...new Set([...A,...B])]);
+ if(name=="wrongGen"){const m=new Map();[...B,...A].forEach(q=>m.set(q.id,q));return JSON.stringify([...m.values()].slice(-200))}
+ if(name=="scores"||name=="mocks"){const m=new Map();[...A,...B].forEach(x=>m.set(JSON.stringify(x),x));const arr=[...m.values()];if(name=="mocks")arr.sort((x,y)=>(x.t||0)-(y.t||0));return JSON.stringify(arr)}
+ if(name=="deln")return JSON.stringify([...new Set([...A,...B])]);
+ if(name.startsWith("ink:"))return (tb||0)>(ta||0)?b:a;
+ return (tb||0)>(ta||0)?b:a}
+async function syncNow(manual){const code=syCode();if(!code||SY.busy)return;SY.busy=true;const say=t=>{SY.msg=t;const e=document.getElementById("systat");if(e)e.textContent=t};say("กำลังซิงค์…");
+ try{const id=await syId(code);const r=await fetch("/api/sync?id="+id,{cache:"no-store"});if(r.status==503){say("ยังไม่ได้เปิดที่เก็บข้อมูลบนเซิร์ฟเวอร์ (ดูวิธีตั้งค่าด้านล่าง)");SY.busy=false;return}if(!r.ok)throw new Error("HTTP "+r.status);const R=await r.json();
+  // localStorage
+  const L=lsDump(),rem=R.ls||{v:{},mt:{}},keys=new Set([...Object.keys(L.v),...Object.keys(rem.v||{})]);let changed=false;const mt={...rem.mt,...L.mt};
+  for(const k of keys){const a=L.v[k],b=(rem.v||{})[k];const m=mergeKey(k,a,b,(L.mt||{})[k],(rem.mt||{})[k]);if(m!=null&&m!==a){localStorage.setItem(k,m);changed=true}if((rem.mt||{})[k]>(mt[k]||0))mt[k]=rem.mt[k]}
+  localStorage.setItem("kp_mt",JSON.stringify(mt));
+  // สมุดโน้ต (IndexedDB)
+  const del=new Set(J(localStorage.getItem("kp_deln"))||[]);const loc=(await DB.all("notes")).filter(n=>!n.vimg),lm=new Map(loc.map(n=>[n.id,n]));const push=[];
+  for(const n of R.notes||[]){if(del.has(n.id))continue;const l=lm.get(n.id);if(!l||(n.t||0)>(l.t||0)){await DB.put("notes",n);changed=true}}
+  for(const n of loc){if(del.has(n.id)){await DB.del("notes",n.id,true);continue}const rr=(R.notes||[]).find(x=>x.id==n.id);if(!rr||(n.t||0)>(rr.t||0))push.push(n)}
+  // ส่งขึ้น (โน้ตแบ่งเป็นก้อนไม่เกิน ~600KB)
+  await fetch("/api/sync?id="+id,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ls:lsDump()})});
+  let chunk=[],size=0;const send=async()=>{if(chunk.length){await fetch("/api/sync?id="+id,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({notes:chunk})});chunk=[];size=0}};
+  for(const n of push){const s=JSON.stringify(n).length;if(size+s>600000)await send();chunk.push(n);size+=s}await send();
+  SY.dirty=false;SY.last=Date.now();localStorage.setItem("kp_syncAt",String(SY.last));say("ซิงค์ล่าสุด "+new Date().toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"}));
+  if(changed){try{for(const k of ["scores","log","wrong","wrongGen","sets","prog","act","mocks"])st[k]=LS.get(k,st[k])}catch(e){}if(!/^#(set|mock\/run|notes\/)/.test(location.hash)||manual)route()}}
+ catch(e){say("ซิงค์ไม่สำเร็จ: "+(e.message||e)+" (ข้อมูลในเครื่องยังอยู่ครบ)")}SY.busy=false}
+function syInit(){if(!SY.wrapped){SY.wrapped=1;try{const s=LS.set,d=LS.del;LS.set=(k,v)=>{s(k,v);if(!SKIPK.test("kp_"+k))syMark("kp_"+k)};LS.del=k=>{d(k);syMark("kp_"+k)}}catch(e){}
+ try{const dd=DB.del.bind(DB);DB.del=(st_,id,quiet)=>{if(st_=="notes"&&!quiet){const a=J(localStorage.getItem("kp_deln"))||[];a.push(id);localStorage.setItem("kp_deln",JSON.stringify(a.slice(-2000)));SY.dirty=true}return dd(st_,id)};const dp=DB.put.bind(DB);DB.put=(st_,v)=>{if(st_=="notes")SY.dirty=true;return dp(st_,v)}}catch(e){}}
+ SY.last=+localStorage.getItem("kp_syncAt")||0;if(syCode()&&!SY.timers){SY.timers=1;setTimeout(()=>syncNow(),1500);setInterval(()=>{if(SY.dirty)syncNow()},45000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden"&&SY.dirty)syncNow();if(document.visibilityState=="visible")syncNow()})}}
+addEventListener("load",syInit);
+const genCode=()=>{const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint8Array(12));return [...r].map(x=>A[x%A.length]).join("").replace(/(.{4})(.{4})(.{4})/,"$1-$2-$3")};
+window.syNew=()=>{if(syCode()&&!confirm("มีรหัสซิงค์อยู่แล้ว ต้องการสร้างรหัสใหม่?"))return;localStorage.setItem("kp_synccode",genCode());localStorage.removeItem("kp_syncAt");syInit();syncNow(true).then(()=>route())};
+window.syJoin=()=>{const c=prompt("ใส่รหัสซิงค์จากอีกเครื่อง (เช่น ABCD-EFGH-JKLM)");if(!c)return;localStorage.setItem("kp_synccode",c.trim().toUpperCase());localStorage.removeItem("kp_syncAt");syInit();syncNow(true).then(()=>route())};
+window.syOff=()=>{if(!confirm("หยุดซิงค์เครื่องนี้? (ข้อมูลในเครื่องยังอยู่)"))return;localStorage.removeItem("kp_synccode");route()};
+window.syCopy=()=>{try{navigator.clipboard.writeText(syCode());alert("คัดลอกรหัสแล้ว")}catch(e){}};
+function syncCard(){const c=syCode();return `<div class="card sync"><div class="row" style="justify-content:space-between"><h2 style="margin:0">ซิงค์ข้อมูลระหว่างเครื่อง</h2>${c?`<button class="btn p" onclick="syncNow(true)">ซิงค์ตอนนี้</button>`:""}</div>
+ ${c?`<div class="sycode"><span class="k">รหัสซิงค์ของเครื่องนี้</span><b>${esc(c)}</b><div class="row"><button class="btn" onclick="syCopy()">คัดลอกรหัส</button><button class="btn" onclick="syOff()">หยุดซิงค์</button></div></div><p class="k" id="systat">${esc(SY.msg||(SY.last?"ซิงค์ล่าสุด "+new Date(SY.last).toLocaleString("th-TH"):"ยังไม่เคยซิงค์"))}</p>
+  <p class="k" style="margin:0">ที่เครื่องอื่น (มือถือ / iPad) เปิดหน้านี้แล้วกด "ใช้รหัสจากอีกเครื่อง" ใส่รหัสด้านบน ทุกเครื่องที่ใช้รหัสเดียวกันจะเห็นประวัติฝึก แผน คำศัพท์ และสมุดโน้ตเดียวกัน ซิงค์เองเมื่อเปิดแอปและทุก 45 วินาทีที่มีการเปลี่ยน · เก็บรหัสเป็นความลับ ใครมีรหัสจะเห็นข้อมูลนี้</p>`
+ :`<p class="k">ตอนนี้ข้อมูลอยู่แยกในแต่ละเครื่อง สร้างรหัสซิงค์ที่เครื่องที่มีข้อมูลมากที่สุดก่อน แล้วนำรหัสไปใส่ในเครื่องอื่น ไม่ต้องสมัครสมาชิก</p><div class="row"><button class="btn p" onclick="syNew()">สร้างรหัสซิงค์</button><button class="btn" onclick="syJoin()">ใช้รหัสจากอีกเครื่อง</button></div><p class="k" id="systat">${esc(SY.msg)}</p>`}
+ <p class="k" style="margin:8px 0 0">ไม่ซิงค์: ไฟล์ในชั้นหนังสือส่วนตัวและรูปในแฟลชการ์ด (ไฟล์ใหญ่) ให้เพิ่มแยกในแต่ละเครื่อง</p></div>`}
