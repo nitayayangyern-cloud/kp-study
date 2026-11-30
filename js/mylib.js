@@ -1,0 +1,83 @@
+// ชั้นหนังสือส่วนตัว + สมุดโน้ต + ดูวิดีโอพร้อมจดโน้ต
+// ไฟล์ทั้งหมดเก็บใน IndexedDB ของเครื่องนี้เท่านั้น ไม่ถูกอัปโหลดขึ้นเว็บ
+const DB={_p:null,open(){return this._p||(this._p=new Promise((ok,no)=>{const r=indexedDB.open("kpdb",1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("files",{keyPath:"id"});d.createObjectStore("notes",{keyPath:"id"})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))},
+ async tx(st,mode,fn){const d=await this.open();return new Promise((ok,no)=>{const t=d.transaction(st,mode),s=t.objectStore(st);let out;const r=fn(s);if(r)r.onsuccess=()=>out=r.result;t.oncomplete=()=>ok(out);t.onerror=()=>no(t.error)})},
+ all(st){return this.tx(st,"readonly",s=>s.getAll())},get(st,id){return this.tx(st,"readonly",s=>s.get(id))},put(st,v){return this.tx(st,"readwrite",s=>s.put(v))},del(st,id){return this.tx(st,"readwrite",s=>s.delete(id))}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fmtMB=b=>b>1e6?(b/1e6).toFixed(1)+" MB":Math.max(1,Math.round(b/1e3))+" KB";
+
+// ---------- ชั้นหนังสือส่วนตัว ----------
+const MYL={meta:null};
+async function myMeta(){if(!MYL.meta){const a=await DB.all("files");MYL.meta=a.map(({blob,...m})=>m)}return MYL.meta}
+function yearOf(n){const m=n.match(/(25[5-7]\d)/);if(m)return m[1];const k=n.match(/(?:ปี|_)\s*(\d\d)(?:_|\b|\.)/);return k&&+k[1]>=50&&+k[1]<=79?"25"+k[1]:""}
+function kindOf(path){return /เฉลย|คำตอบ|answer|solution/i.test(path)?"เฉลย":/ข้อสอบ|exam/i.test(path)?"ข้อสอบ":""}
+function loadJSZip(){if(window.JSZip)return Promise.resolve(JSZip);return new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";s.onload=()=>ok(JSZip);s.onerror=()=>no(new Error("โหลดตัวแตกไฟล์ zip ไม่ได้"));document.head.appendChild(s)})}
+async function sha(buf){try{const h=await crypto.subtle.digest("SHA-256",buf);return [...new Uint8Array(h)].slice(0,12).map(b=>b.toString(16).padStart(2,"0")).join("")}catch(e){return buf.byteLength+"-"+Date.now()}}
+const OKTYPE=n=>/\.(pdf|png|jpe?g|webp|gif)$/i.test(n);
+const mimeOf=n=>/\.pdf$/i.test(n)?"application/pdf":/\.png$/i.test(n)?"image/png":/\.webp$/i.test(n)?"image/webp":/\.gif$/i.test(n)?"image/gif":"image/jpeg";
+window.myUpload=async inp=>{const files=[...inp.files];inp.value="";if(!files.length)return;const st=$("#mystat");const say=t=>st&&(st.textContent=t);
+ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+ const have=new Set((await myMeta()).map(m=>m.hash));let add=0,dup=0,skip=0;
+ const save=async(name,path,buf)=>{const hash=await sha(buf);if(have.has(hash)){dup++;return}have.add(hash);
+  const folder=path.includes("/")?path.split("/").slice(-2,-1)[0]:"ไฟล์ที่เพิ่มเอง";const rec={id:uid(),name:name.replace(/\.[^.]+$/,"").replace(/_/g," "),file:name,type:mimeOf(name),size:buf.byteLength,hash,folder,year:yearOf(name)||yearOf(path),kind:kindOf(path)||kindOf(name),added:Date.now(),blob:new Blob([buf],{type:mimeOf(name)})};
+  await DB.put("files",rec);add++;say(`กำลังเพิ่ม… ${add} ไฟล์`)};
+ for(const f of files){
+  if(/\.zip$/i.test(f.name)){say("กำลังแตกไฟล์ "+f.name);const Z=await loadJSZip();const td=new TextDecoder("utf-8");
+   const z=await Z.loadAsync(await f.arrayBuffer(),{decodeFileName:b=>td.decode(b)});
+   for(const e of Object.values(z.files)){if(e.dir)continue;const base=e.name.split("/").pop();if(!OKTYPE(base)||base.startsWith(".")){skip++;continue}await save(base,f.name.replace(/\.zip$/i,"")+"/"+e.name,await e.async("arraybuffer"))}}
+  else if(OKTYPE(f.name))await save(f.name,f.name,await f.arrayBuffer());else skip++}
+ MYL.meta=null;say(`เพิ่ม ${add} ไฟล์${dup?` · ข้ามไฟล์ซ้ำ ${dup}`:""}${skip?` · ข้ามไฟล์ที่ไม่รองรับ ${skip}`:""}`);setTimeout(()=>{if(location.hash.startsWith("#mylib"))R.mylib(st&&st.textContent)},300)};
+window.myDel=async id=>{if(!confirm("ลบไฟล์นี้ออกจากเครื่อง? (โน้ตที่ขีดไว้จะหายด้วย)"))return;await DB.del("files",id);MYL.meta=null;try{Object.keys(localStorage).filter(k=>k.startsWith("kp_ink:my:"+id+":")).forEach(k=>localStorage.removeItem(k))}catch(e){}R.mylib()};
+window.myDelAll=async()=>{if(!confirm("ลบไฟล์ทั้งหมดในชั้นหนังสือส่วนตัว?"))return;for(const m of await myMeta())await DB.del("files",m.id);MYL.meta=null;R.mylib()};
+XR.mylib=async(msg)=>{const ms=await myMeta();let est="";try{const e=await navigator.storage.estimate();est=`ใช้พื้นที่ ${fmtMB(e.usage||0)}`}catch(e){}
+ const yrs={},rest={};ms.forEach(m=>{if(m.year&&m.kind){(yrs[m.year]=yrs[m.year]||{})[m.kind]=(yrs[m.year][m.kind]||[]).concat(m)}else (rest[m.folder]=rest[m.folder]||[]).push(m)});
+ const btn=m=>`<a class="btn ${m.kind=="ข้อสอบ"?"p":""}" href="#read/my:${m.id}">${esc(m.kind||"เปิด")}</a>`;
+ const row=m=>`<div class="myf"><span class="ic">${m.type=="application/pdf"?"PDF":"IMG"}</span><a href="#read/my:${m.id}"><b>${esc(m.name)}</b><span class="k">${fmtMB(m.size)}${notesOf("my:"+m.id)?` · มีโน้ต ${notesOf("my:"+m.id)} หน้า`:""}</span></a><button class="btn" onclick="myDel('${m.id}')" aria-label="ลบ">ลบ</button></div>`;
+ $("#app").innerHTML=`<div class="hero"><div style="position:relative;z-index:1"><h2>ชั้นหนังสือส่วนตัว</h2><p>เพิ่มไฟล์ PDF รูปภาพ หรือ zip ที่มีอยู่แล้ว เปิดอ่าน ขีดเขียน ไฮไลต์ได้เหมือนตัวบท ไฟล์เก็บในเครื่องนี้เท่านั้น ไม่ถูกส่งขึ้นเว็บ</p></div></div>
+ <div class="card"><div class="row"><label class="btn p">เลือกไฟล์ (PDF / รูป / zip)<input type="file" multiple accept=".pdf,.zip,image/*,application/pdf,application/zip" onchange="myUpload(this)" hidden></label><span id="mystat" class="k">${esc(msg||"")}</span></div>
+ <p class="k" style="margin:10px 0 0">ไฟล์ซ้ำ (เนื้อหาเหมือนกัน) จะถูกข้ามให้อัตโนมัติ ไฟล์ที่ชื่อมีปี พ.ศ. และอยู่ในโฟลเดอร์ "ข้อสอบ" / "เฉลย" หรือ "คำตอบ" จะจับคู่เป็นตารางรายปีให้เอง · ${est} · ต้องเพิ่มแยกในแต่ละเครื่อง (iPad / มือถือ)</p></div>
+ ${Object.keys(yrs).length?`<div class="card"><h2>ข้อสอบรายปี</h2><div class="yrs">${Object.keys(yrs).sort().reverse().map(y=>{const Y=yrs[y];const all=[...(Y["ข้อสอบ"]||[]),...(Y["เฉลย"]||[])];
+   const sub=n=>n.replace(/.*?25\d\d\s*/,"").replace(/ข้อสอบ|กพ|ปี/g,"").trim().replace(/รอบ\s*(\d{2,4})$/,(m,d)=>"รอบ "+(d.length==2?d[0]+"–"+d[1]:d.length==3?d[0]+"–"+d.slice(1):d.slice(0,2)+"–"+d.slice(2)));
+   return `<div class="yr"><b>${y}</b><div class="yrb">${(Y["ข้อสอบ"]||[]).map(m=>{const a=(Y["เฉลย"]||[]).find(x=>sub(x.name)==sub(m.name));return `<div class="yrp">${sub(m.name)?`<span class="k">${esc(sub(m.name))}</span>`:""}${btn(m)}${a?btn(a):""}</div>`}).join("")}${(Y["เฉลย"]||[]).filter(a=>!(Y["ข้อสอบ"]||[]).some(m=>sub(m.name)==sub(a.name))).map(a=>`<div class="yrp">${btn(a)}</div>`).join("")}</div></div>`}).join("")}</div></div>`:""}
+ ${Object.entries(rest).map(([f,list])=>`<div class="card"><h2>${esc(f)}</h2>${list.sort((a,b)=>a.name.localeCompare(b.name,"th")).map(row).join("")}</div>`).join("")}
+ ${ms.length?`<div class="card"><details><summary class="k">ไฟล์ทั้งหมด ${ms.length} ไฟล์ (จัดการ / ลบ)</summary>${ms.map(row).join("")}<button class="btn" style="margin-top:10px" onclick="myDelAll()">ลบทั้งหมด</button></details></div>`:`<div class="card k">ยังไม่มีไฟล์ กด "เลือกไฟล์" เพื่อเพิ่ม เลือกหลายไฟล์พร้อมกันได้</div>`}`};
+// ให้ตัวอ่าน PDF เปิดไฟล์ส่วนตัวได้: แปลงเป็น blob URL ก่อน
+async function myReadable(k){const id=k.slice(3),r=await DB.get("files",id);if(!r)return null;if(MYL.url)URL.revokeObjectURL(MYL.url);MYL.url=URL.createObjectURL(r.blob);
+ return {k,s:r.name,n:r.name,f:MYL.url,img:r.type.startsWith("image/"),c:"#6c63d9",G:[]}}
+
+// ---------- สมุดโน้ต ----------
+const NB={cur:null,tmo:0};
+async function nbAll(){return (await DB.all("notes")).filter(n=>!n.vid).sort((a,b)=>b.t-a.t)}
+window.nbNew=async()=>{const n={id:uid(),title:"หน้าใหม่",text:"",ink:[],h:1,t:Date.now()};await DB.put("notes",n);location.hash="notes/"+n.id};
+window.nbDel=async id=>{if(!confirm("ลบหน้านี้?"))return;await DB.del("notes",id);location.hash="notes"};
+function nbSave(){clearTimeout(NB.tmo);NB.tmo=setTimeout(async()=>{if(!NB.cur)return;NB.cur.t=Date.now();await DB.put("notes",NB.cur);const s=$("#nbst");if(s)s.textContent="บันทึกแล้ว"},400)}
+window.nbMore=()=>{if(!NB.cur)return;NB.cur.h=(NB.cur.h||1)+1;nbSave();const c=$("canvas.nbpad");c.style.height=(NB.cur.h*+c.dataset.u)+"px";SCR.pads.forEach(p=>p.size())};
+XR.notes=async id=>{const list=await nbAll();if(!id&&list.length&&innerWidth>820)id=list[0].id;const n=id?await DB.get("notes",id):null;NB.cur=n;
+ $("#app").innerHTML=`<div class="nbw ${n?"open":""}"><div class="card nbl"><div class="row" style="justify-content:space-between"><h2 style="margin:0">สมุดโน้ต</h2><button class="btn p" onclick="nbNew()">+ เพิ่มหน้า</button></div>
+ <div class="nbli">${list.map(x=>`<a href="#notes/${x.id}" class="${n&&x.id==n.id?"on":""}"><b>${esc(x.title||"ไม่มีชื่อ")}</b><span class="k">${thd(x.t)}${x.ink&&x.ink.length?" · มีลายมือ":""}</span></a>`).join("")||`<p class="k">ยังไม่มีหน้า กด "+ เพิ่มหน้า"</p>`}</div>
+ <p class="k" style="margin:10px 0 0">โน้ตของวิดีโอแต่ละคลิปอยู่ในหน้า <a href="#videos">วิดีโอติวฟรี</a></p></div>
+ ${n?`<div class="card nbe"><div class="row" style="flex-wrap:nowrap"><a class="btn nbback" href="#notes">รายการ</a><input id="nbt" class="nbt" value="${esc(n.title)}" placeholder="ชื่อหน้า"><button class="btn" onclick="nbDel('${n.id}')">ลบ</button></div>
+ <textarea id="nbx" class="nbx" placeholder="พิมพ์โน้ตตรงนี้…">${esc(n.text||"")}</textarea>
+ <div class="row" style="justify-content:space-between;margin:12px 0 8px"><b>เขียนด้วยมือ</b><span id="nbst" class="k"></span></div>${inkBar("nbbar")}
+ <canvas class="spad nbpad" data-key="nb" data-u="700" style="height:${(n.h||1)*700}px"></canvas><button class="btn" style="margin-top:8px;width:100%" onclick="nbMore()">เพิ่มพื้นที่เขียนลงไปอีก</button></div>`:""}</div>`;
+ if(n){$("#nbt").oninput=e=>{n.title=e.target.value;nbSave()};$("#nbx").oninput=e=>{n.text=e.target.value;nbSave()};
+  SCR.pads=[];const cv=$("canvas.nbpad");const p=Ink(cv,{on:()=>true,abs:true,palm:true,strokes:n.ink||[],change:s=>{n.ink=s.slice();nbSave()}});SCR.pads.push(p);window._inkTarget=()=>p}};
+
+// ---------- ดูวิดีโอพร้อมจดโน้ต ----------
+const YTP={p:null,ready:null};
+function ytApi(){return YTP.ready||(YTP.ready=new Promise(ok=>{window.onYouTubeIframeAPIReady=()=>ok(window.YT);const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s)}))}
+const tsFmt=t=>{t=Math.floor(t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
+const tsSec=x=>x.split(":").reduce((a,b)=>a*60+ +b,0);
+function vidInfo(id){for(const g of VIDS)for(const v of g.v)if(v[0]==id)return {t:v[1],g:g.n,ch:v[3]||""};return {t:"วิดีโอ",g:"",ch:""}}
+XR.watch=async id=>{if(!id){location.hash="videos";return}const info=vidInfo(id),nid="v:"+id;let n=await DB.get("notes",nid);if(!n)n={id:nid,vid:id,title:info.t,text:"",ink:[],h:1,t:Date.now()};NB.cur=n;
+ $("#app").innerHTML=`<div class="wch"><div class="wv"><div class="vf"><div id="ytp"></div></div><div class="card" style="margin-top:12px"><b>${esc(info.t)}</b><div class="k">${esc(info.g)}${info.ch?" · "+esc(info.ch):""}</div><div class="row" style="margin-top:8px"><a class="btn" href="#videos">กลับรายการวิดีโอ</a><a class="btn" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">เปิดใน YouTube</a></div></div></div>
+ <div class="card wn"><div class="row" style="justify-content:space-between"><h2 style="margin:0">โน้ตของคลิปนี้</h2><span id="nbst" class="k"></span></div>
+ <div class="row" style="margin:10px 0"><button class="btn p" onclick="wStamp()">แทรกเวลาตอนนี้</button><span class="k">กดเวลาในรายการด้านล่างเพื่อกระโดดไปช่วงนั้น</span></div>
+ <textarea id="nbx" class="nbx" placeholder="จดสรุปขณะดู เช่น [12:30] สูตรลัดอนุกรมยกกำลัง">${esc(n.text||"")}</textarea><div id="tsl" class="tsl"></div>
+ <details style="margin-top:10px"><summary><b>เขียนด้วยมือ</b></summary>${inkBar("nbbar","",true)}<canvas class="spad nbpad" data-key="nb" data-u="500" style="height:${(n.h||1)*500}px"></canvas><button class="btn" style="margin-top:8px;width:100%" onclick="nbMore()">เพิ่มพื้นที่เขียน</button></details></div></div>`;
+ const tx=$("#nbx"),tsl=()=>{const m=[...(tx.value.matchAll(/\[(\d+(?::\d\d){1,2})\]\s*([^\n]*)/g))];$("#tsl").innerHTML=m.map(x=>`<button onclick="wSeek(${tsSec(x[1])})"><b>${x[1]}</b> ${esc(x[2]).slice(0,60)}</button>`).join("")};
+ tx.oninput=()=>{n.text=tx.value;nbSave();tsl()};tsl();
+ SCR.pads=[];const det=$(".wn details");det.addEventListener("toggle",()=>{if(det.open&&!SCR.pads.length){const p=Ink($("canvas.nbpad"),{on:()=>true,abs:true,palm:true,strokes:n.ink||[],change:s=>{n.ink=s.slice();nbSave()}});SCR.pads.push(p);window._inkTarget=()=>p}});
+ try{const Y=await ytApi();if(!$("#ytp"))return;YTP.p=new Y.Player("ytp",{host:"https://www.youtube-nocookie.com",videoId:id,playerVars:{rel:0,playsinline:1,modestbranding:1}})}catch(e){$("#ytp").outerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1" allowfullscreen></iframe>`}};
+window.wStamp=()=>{const t=YTP.p&&YTP.p.getCurrentTime?YTP.p.getCurrentTime():0,tx=$("#nbx");const ins=(tx.value&&!tx.value.endsWith("\n")?"\n":"")+"["+tsFmt(t)+"] ";const pos=tx.value.length;tx.value+=ins;tx.focus();tx.setSelectionRange(pos+ins.length,pos+ins.length);tx.dispatchEvent(new Event("input"))};
+window.wSeek=s=>{if(YTP.p&&YTP.p.seekTo){YTP.p.seekTo(s,true);YTP.p.playVideo&&YTP.p.playVideo()}};
