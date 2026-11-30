@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เตรียมสอบ ก.พ. ภาค ก</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f4fc;--card:#fff;--ink:#23213a;--mut:#7a7891;--line:#ecebf4;--pri:#6c63d9;--pri2:#efedff;--grad:linear-gradient(135deg,#8b85f0 0%,#6c63d9 55%,#5b54c9 100%);--ok:#2f9e7a;--ok2:#e6f6f0;--red:#e0607e;--red2:#fdeef2;--amb:#e8964a;--amb2:#fff3e6;--r:20px}
+*{box-sizing:border-box}body{margin:0;font-family:"IBM Plex Sans Thai",system-ui,sans-serif;background:radial-gradient(1200px 500px at 90% -10%,#e9e5ff 0,transparent 60%),radial-gradient(900px 400px at -10% 110%,#ffe9ef 0,transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font-size:15px;line-height:1.65;min-height:100vh}
+.shell{display:flex;max-width:1180px;margin:auto;gap:20px;padding:20px}
+aside{width:210px;flex:none;background:#fff;border-radius:var(--r);padding:20px 12px;position:sticky;top:20px;height:calc(100vh - 40px);display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(108,99,217,.06)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;padding:0 10px 18px;font-size:16px}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:13px}
+aside a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;color:var(--mut);text-decoration:none;font-size:14px;margin:1px 0}
+aside a:hover{background:#f7f6fd}aside a.on{background:var(--pri2);color:var(--pri);font-weight:500}
+aside a svg,.bn a svg{width:18px;height:18px;flex:none}
+.upg{margin-top:auto;background:var(--pri2);border-radius:16px;padding:14px;font-size:13px;color:var(--mut);text-align:center}
+main{flex:1;min-width:0}
+.card{background:var(--card);border-radius:var(--r);padding:20px;margin-bottom:16px;box-shadow:0 8px 30px rgba(108,99,217,.06)}
+.hero{background:var(--grad);color:#fff;border-radius:24px;padding:24px;margin-bottom:16px;display:flex;align-items:center;gap:16px;position:relative;overflow:hidden}
+.hero h2{color:#fff;font-size:22px;margin:0}.hero p{margin:4px 0 0;opacity:.85;font-size:14px}
+.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.08)}
+.bubble{background:rgba(255,255,255,.2);border-radius:999px;padding:4px 12px;font-size:12px;display:inline-block;margin-bottom:8px}
+h2{font-size:18px;margin:0 0 14px;font-weight:600}h3{font-size:15px;margin:0 0 6px;font-weight:600}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.tile{background:#fff;border-radius:18px;padding:16px;text-align:center;box-shadow:0 8px 30px rgba(108,99,217,.06)}
+.tile .ic{width:40px;height:40px;border-radius:12px;margin:0 auto 6px;display:grid;place-items:center;font-weight:600;font-size:14px}
+.k{font-size:13px;color:var(--mut)}.v{font-size:26px;font-weight:600;line-height:1.2}
+.bar{height:8px;background:#efeef6;border-radius:9px;position:relative;margin:8px 0 4px}
+.bar i{display:block;height:100%;border-radius:9px}.bar b{position:absolute;top:-4px;width:2px;height:16px;background:var(--ink);opacity:.5}
+.pills{display:flex;gap:5px;margin:10px 0}.pills span{flex:1;height:9px;border-radius:9px;background:rgba(255,255,255,.3)}.pills span.on{background:#ffb36b}
+.prog{background:linear-gradient(135deg,#4f48b8,#6c63d9);color:#fff;border-radius:22px;padding:18px 20px;margin-bottom:16px}
+.prog .k{color:rgba(255,255,255,.8)}.chip{display:inline-block;background:rgba(255,255,255,.15);border-radius:999px;padding:3px 12px;font-size:12px;margin:4px 6px 0 0}
+.streak{display:flex;justify-content:space-between;background:var(--red2);border-radius:999px;padding:8px 10px;margin:10px 0}
+.streak div{text-align:center;font-size:12px;color:var(--mut);width:36px}.streak i{display:block;width:26px;height:26px;border-radius:50%;margin:2px auto 0;background:#fff;border:2px solid #f5c6d2}.streak i.on{background:var(--red);border-color:var(--red)}.streak i.today{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--red)}
+.tag{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;background:var(--pri2);color:var(--pri);margin-right:4px}
+.ok{color:var(--ok)}.bad{color:var(--red)}.warn{color:var(--amb)}
+.btn{border:1px solid var(--line);background:#fff;padding:8px 16px;border-radius:12px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink);text-decoration:none;display:inline-block}
+.btn.p{background:var(--pri);border-color:var(--pri);color:#fff}.hero .btn{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.4);color:#fff}
+select,input{font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.q{white-space:pre-wrap;font-size:16px;margin:8px 0 14px}
+.ch{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:#faf9ff;font:inherit;cursor:pointer}
+.ch:hover{border-color:#cdc9f5}.ch.r{background:var(--ok2);border-color:var(--ok)}.ch.w{background:var(--red2);border-color:var(--red)}
+.ex{background:var(--pri2);border-radius:14px;padding:12px 16px;margin-top:10px;font-size:14px}
+.pad{border:1px dashed #cdc9f5;border-radius:14px;background:#fff;touch-action:none;width:100%;height:240px;display:block}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:500}
+details{border-top:1px solid var(--line);padding:12px 0}details:first-of-type{border-top:0}summary{cursor:pointer;font-weight:500}
+.note{background:var(--amb2);border-radius:14px;padding:12px 16px;font-size:14px}
+a{color:var(--pri)}ul{padding-left:20px;margin:6px 0}li{margin:4px 0}
+.timer{font-variant-numeric:tabular-nums;font-weight:600}
+.doc{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}.doc:first-of-type{border-top:0}
+.doc .ic{width:40px;height:48px;border-radius:10px;background:var(--pri2);color:var(--pri);display:grid;place-items:center;font-size:11px;font-weight:600;flex:none}
+.bn{display:none}.mtop{display:none}
+@media(max-width:820px){.shell{padding:12px;display:block}aside{display:none}.mtop{display:flex;align-items:center;gap:10px;font-weight:600;padding:4px 4px 12px}
+.bn{display:flex;position:fixed;bottom:10px;left:10px;right:10px;background:#fff;border-radius:22px;box-shadow:0 10px 30px rgba(60,50,150,.15);padding:6px;z-index:9;justify-content:space-around}
+.bn a{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mut);text-decoration:none;padding:6px 8px;border-radius:16px;flex:1}.bn a.on{background:var(--pri2);color:var(--pri)}
+main{padding-bottom:90px}.grid.t3{grid-template-columns:repeat(3,1fr);gap:8px}.t3 .tile{padding:12px 6px}.t3 .v{font-size:20px}.t3 .k{font-size:11px}.hero{padding:20px}.hero h2{font-size:19px}}
+</style></head><body>
+<div class="shell"><aside><div class="brand"><span class="logo">ก.พ.</span>เตรียมสอบภาค ก</div><nav id="nav"></nav><div class="upg">เป้าหมายรอบปี 2570<br><b style="color:var(--pri)">ผ่านครบ 3 วิชา</b></div></aside>
+<main><div class="mtop"><span class="logo">ก.พ.</span>เตรียมสอบภาค ก</div><div id="app"></div></main></div><div class="bn" id="bn"></div>
+<script>const SUBJ={calc:"คิดวิเคราะห์ · คำนวณ",logic:"คิดวิเคราะห์ · เหตุผล",thai:"คิดวิเคราะห์ · ภาษาไทย",eng:"ภาษาอังกฤษ",law:"ข้าราชการที่ดี"};
+const GROUP={calc:"analytic",logic:"analytic",thai:"analytic",eng:"eng",law:"law"};
+const P1="การออมเงินไม่ได้ขึ้นอยู่กับรายได้มากหรือน้อย แต่ขึ้นอยู่กับวินัยในการใช้จ่าย ผู้ที่มีรายได้สูงแต่ใช้จ่ายเกินตัวก็อาจไม่มีเงินเก็บ ขณะที่ผู้มีรายได้น้อยแต่แบ่งเงินออมทุกเดือนก็สามารถสร้างความมั่นคงทางการเงินได้";
+const P2="ป่าชายเลนเป็นแหล่งอนุบาลสัตว์น้ำวัยอ่อน ช่วยลดความรุนแรงของคลื่นและป้องกันการกัดเซาะชายฝั่ง อีกทั้งยังดูดซับคาร์บอนได้มากกว่าป่าบกหลายชนิด การบุกรุกป่าชายเลนจึงส่งผลเสียทั้งต่อเศรษฐกิจประมงและสิ่งแวดล้อม";
+const P3="หน่วยงานรัฐหลายแห่งเริ่มให้บริการผ่านระบบออนไลน์ ทำให้ประชาชนไม่ต้องเดินทางมาติดต่อด้วยตนเอง อย่างไรก็ตาม ผู้สูงอายุจำนวนไม่น้อยยังไม่คุ้นเคยกับการใช้เทคโนโลยี";
+const DS="ข้อมูลเพียงพอหรือไม่: ก. ใช้ข้อ (1) อย่างเดียวพอ  ข. ใช้ข้อ (2) อย่างเดียวพอ  ค. ต้องใช้ทั้ง (1) และ (2)  ง. ใช้ทั้งสองข้อก็ยังไม่พอ";
+const Q=[
+// ---------- คำนวณ ----------
+{id:"c1",s:"calc",t:"อนุกรม",lv:1,q:"2, 5, 10, 17, 26, ?",c:["35","36","37","38"],a:2,x:"ผลต่างเพิ่มทีละ 2: +3 +5 +7 +9 ตัวถัดไป +11 → 26+11 = 37"},
+{id:"c2",s:"calc",t:"อนุกรม",lv:1,q:"3, 6, 12, 24, ?",c:["36","42","48","54"],a:2,x:"คูณ 2 ทุกตัว → 24×2 = 48"},
+{id:"c3",s:"calc",t:"อนุกรม",lv:1,q:"81, 27, 9, 3, ?",c:["0","1","2","3"],a:1,x:"หาร 3 ทุกตัว → 3÷3 = 1"},
+{id:"c4",s:"calc",t:"อนุกรม",lv:1,q:"1, 1, 2, 3, 5, 8, ?",c:["11","12","13","14"],a:2,x:"สองตัวหน้าบวกกัน (ฟีโบนักชี) → 5+8 = 13"},
+{id:"c5",s:"calc",t:"อนุกรม",lv:2,q:"2, 3, 5, 9, 17, ?",c:["25","31","33","34"],a:2,x:"ผลต่าง 1, 2, 4, 8 (คูณ 2) ตัวถัดไปบวก 16 → 17+16 = 33"},
+{id:"c6",s:"calc",t:"อนุกรม",lv:2,q:"1, 10, 3, 9, 5, 8, 7, ?",c:["6","7","9","11"],a:1,x:"อนุกรมซ้อน 2 ชุด ตำแหน่งคี่ 1,3,5,7 (+2) ตำแหน่งคู่ 10,9,8 (−1) ตัวถัดไปอยู่ตำแหน่งคู่ → 7"},
+{id:"c7",s:"calc",t:"อนุกรม",lv:2,q:"2, 6, 15, 31, 56, ?",c:["81","88","92","97"],a:2,x:"ผลต่าง 4, 9, 16, 25 คือ 2², 3², 4², 5² ตัวถัดไป +6² = 36 → 56+36 = 92"},
+{id:"c8",s:"calc",t:"ร้อยละ",lv:1,q:"สินค้าราคา 800 บาท ลดราคา 15% ต้องจ่ายกี่บาท",c:["665","680","685","720"],a:1,x:"จ่าย 85% ของ 800 → 800×0.85 = 680"},
+{id:"c9",s:"calc",t:"ร้อยละ",lv:1,q:"ซื้อของมา 500 บาท ขายไป 600 บาท ได้กำไรกี่เปอร์เซ็นต์",c:["10%","16.7%","20%","25%"],a:2,x:"กำไรคิดจากทุน: (600−500)÷500×100 = 20%"},
+{id:"c10",s:"calc",t:"ร้อยละ",lv:2,q:"ขายสินค้าได้ 1,080 บาท กำไร 20% ถ้าต้องการกำไร 35% ต้องขายกี่บาท",c:["1,215","1,242","1,296","1,350"],a:0,x:"ทุน = 1,080÷1.2 = 900 ขายให้กำไร 35% = 900×1.35 = 1,215 (กับดัก: อย่าเอา 1,080 ไปคูณต่อ)"},
+{id:"c11",s:"calc",t:"อัตราส่วน",lv:1,q:"อัตราส่วนชายต่อหญิงเป็น 3 : 5 มีคนรวม 40 คน มีผู้หญิงกี่คน",c:["15","24","25","30"],a:2,x:"รวม 8 ส่วน = 40 คน → ส่วนละ 5 คน หญิง 5 ส่วน = 25"},
+{id:"c12",s:"calc",t:"ค่าเฉลี่ย",lv:2,q:"ค่าเฉลี่ยของ 5 จำนวนเท่ากับ 24 เพิ่มอีก 1 จำนวน ค่าเฉลี่ยกลายเป็น 25 จำนวนที่เพิ่มคือเท่าไร",c:["25","26","29","30"],a:3,x:"ผลรวมใหม่ 6×25 = 150 ผลรวมเดิม 5×24 = 120 → จำนวนที่เพิ่ม = 30"},
+{id:"c13",s:"calc",t:"โจทย์งาน",lv:2,q:"ก ทำงานชิ้นหนึ่งเสร็จใน 6 วัน ข ทำเสร็จใน 3 วัน ถ้าช่วยกันทำจะเสร็จในกี่วัน",c:["1.5","2","2.5","4.5"],a:1,x:"วันละ 1/6 + 1/3 = 1/2 ของงาน → 2 วัน"},
+{id:"c14",s:"calc",t:"ตาราง/ข้อมูล",lv:1,q:"ยอดขายปี 2566 = 120 ล้านบาท ปี 2567 = 150 ล้านบาท เพิ่มขึ้นกี่เปอร์เซ็นต์",c:["20%","25%","30%","35%"],a:1,x:"(150−120)÷120×100 = 25% (หารด้วยปีฐาน คือปีเก่า)"},
+{id:"c15",s:"calc",t:"ข้อมูลเพียงพอ",lv:2,q:"x เป็นจำนวนเต็มบวก x มากกว่า 5 หรือไม่\n(1) x² > 16\n(2) x < 7\n"+DS,c:["ก","ข","ค","ง"],a:3,x:"(1) ได้ x ≥ 5 (x อาจเป็น 5 หรือ 6...) ไม่พอ (2) x < 7 ไม่พอ รวมกันได้ x = 5 หรือ 6 ยังตอบไม่ได้ → ง"},
+{id:"c16",s:"calc",t:"ร้อยละ",lv:1,q:"25% ของ 360 เท่ากับเท่าไร",c:["80","90","95","120"],a:1,x:"25% = 1/4 → 360÷4 = 90"},
+{id:"c17",s:"calc",t:"ความเร็ว",lv:2,q:"ขับรถ 60 กม./ชม. นาน 2.5 ชม. แล้ว 80 กม./ชม. นาน 1.5 ชม. อัตราเร็วเฉลี่ยตลอดทางเท่าไร",c:["67.5","70","72.5","75"],a:0,x:"ระยะทาง 150+120 = 270 กม. เวลา 4 ชม. → 270÷4 = 67.5 (ห้ามเฉลี่ย 60 กับ 80 ตรงๆ)"},
+// ---------- เหตุผล ----------
+{id:"l1",s:"logic",t:"อุปมาอุปไมย",lv:1,q:"ครู : โรงเรียน :: แพทย์ : ?",c:["ยา","โรงพยาบาล","คนไข้","พยาบาล"],a:1,x:"ความสัมพันธ์ = อาชีพ : สถานที่ทำงาน"},
+{id:"l2",s:"logic",t:"อุปมาอุปไมย",lv:1,q:"ปากกา : เขียน :: กรรไกร : ?",c:["กระดาษ","ตัด","คม","เหล็ก"],a:1,x:"สิ่งของ : หน้าที่ของสิ่งนั้น"},
+{id:"l3",s:"logic",t:"อุปมาอุปไมย",lv:1,q:"3 : 9 :: 5 : ?",c:["10","15","20","25"],a:3,x:"ยกกำลังสอง 3² = 9 → 5² = 25"},
+{id:"l4",s:"logic",t:"เงื่อนไขสัญลักษณ์",lv:1,q:"กำหนด A > B, B = C, C ≥ D\nข้อสรุป I: A > D\nข้อสรุป II: B ≥ D",c:["I ถูกเท่านั้น","II ถูกเท่านั้น","ถูกทั้ง I และ II","ไม่แน่ชัดทั้งคู่"],a:2,x:"ต่อสาย A > B = C ≥ D → A > D ถูก, B ≥ D ถูก"},
+{id:"l5",s:"logic",t:"เงื่อนไขสัญลักษณ์",lv:2,q:"กำหนด M > N, N < O, O = P\nข้อสรุป I: M > O\nข้อสรุป II: P > N",c:["I ถูกเท่านั้น","II ถูกเท่านั้น","ถูกทั้ง I และ II","ไม่แน่ชัดทั้งคู่"],a:1,x:"M กับ O ต่อสายกันไม่ได้ (ทิศเครื่องหมายสวนกันที่ N) → I ไม่แน่ชัด ส่วน P = O > N → II ถูก"},
+{id:"l6",s:"logic",t:"เงื่อนไขสัญลักษณ์",lv:2,q:"กำหนด P ≥ Q > R, S ≤ R\nข้อสรุป I: P > S\nข้อสรุป II: Q ≥ S",c:["I ถูกเท่านั้น","II ถูกเท่านั้น","ถูกทั้ง I และ II","ไม่แน่ชัดทั้งคู่"],a:2,x:"P ≥ Q > R ≥ S → P > S ถูก, Q > S ดังนั้น Q ≥ S ก็ถูก"},
+{id:"l7",s:"logic",t:"เงื่อนไขภาษา",lv:1,q:"ข้าราชการทุกคนต้องผ่านภาค ก. นายเอเป็นข้าราชการ ข้อใดสรุปได้",c:["นายเอยังไม่ผ่านภาค ก.","นายเอผ่านภาค ก.","คนที่ผ่านภาค ก. ทุกคนเป็นข้าราชการ","สรุปไม่ได้"],a:1,x:"ทุกคนในกลุ่มข้าราชการผ่านภาค ก. นายเออยู่ในกลุ่มนั้น จึงผ่าน (ข้อ ค เป็นการกลับทิศ ผิด)"},
+{id:"l8",s:"logic",t:"เงื่อนไขภาษา",lv:2,q:"นักกีฬาบางคนเป็นครู ครูทุกคนชอบอ่านหนังสือ ข้อใดสรุปได้แน่นอน",c:["นักกีฬาทุกคนชอบอ่านหนังสือ","นักกีฬาบางคนชอบอ่านหนังสือ","คนชอบอ่านหนังสือทุกคนเป็นครู","ครูบางคนไม่ใช่นักกีฬา"],a:1,x:"นักกีฬาส่วนที่เป็นครูต้องชอบอ่านหนังสือ จึงสรุปได้ว่า 'บางคน' เท่านั้น"},
+{id:"l9",s:"logic",t:"เงื่อนไขภาษา",lv:2,q:"ไม่มีแมวตัวใดเป็นสุนัข สัตว์เลี้ยงบางตัวเป็นแมว ข้อใดสรุปได้",c:["สัตว์เลี้ยงทุกตัวไม่ใช่สุนัข","สัตว์เลี้ยงบางตัวไม่ใช่สุนัข","สุนัขบางตัวเป็นแมว","สัตว์เลี้ยงบางตัวเป็นสุนัข"],a:1,x:"สัตว์เลี้ยงส่วนที่เป็นแมวไม่ใช่สุนัขแน่นอน → 'บางตัวไม่ใช่สุนัข' ส่วนข้อ ง อาจจริงแต่สรุปจากข้อมูลไม่ได้"},
+{id:"l10",s:"logic",t:"จัดกลุ่ม",lv:1,q:"ข้อใดต่างจากพวก",c:["ส้ม","มะม่วง","ทุเรียน","แครอท"],a:3,x:"แครอทเป็นผัก ที่เหลือเป็นผลไม้"},
+{id:"l11",s:"logic",t:"จัดลำดับ",lv:2,q:"ก สูงกว่า ข, ค เตี้ยกว่า ข, ง สูงกว่า ก, จ สูงอยู่ระหว่าง ข กับ ค ใครเตี้ยที่สุด",c:["ก","ข","ค","จ"],a:2,x:"เรียงได้ ง > ก > ข > จ > ค → ค เตี้ยสุด (วาดเส้นเรียงช่วยเสมอ)"},
+{id:"l12",s:"logic",t:"อุปมาอุปไมย",lv:2,q:"เมล็ด : ต้นไม้ :: ไข่ : ?",c:["รัง","ไก่","เปลือก","อาหาร"],a:1,x:"สิ่งเริ่มต้น : สิ่งที่เติบโตออกมา"},
+// ---------- ภาษาไทย ----------
+{id:"t1",s:"thai",t:"จับใจความ",lv:1,q:"อ่านข้อความแล้วตอบ\n\""+P1+"\"\n\nใจความสำคัญคือข้อใด",c:["คนรายได้สูงมักไม่มีเงินเก็บ","การออมขึ้นอยู่กับวินัยในการใช้จ่าย","ควรแบ่งเงินออมทุกเดือน","รายได้เป็นปัจจัยหลักของความมั่นคง"],a:1,x:"ประโยคแรกบอกแก่นไว้แล้ว ที่เหลือคือตัวอย่างสนับสนุน"},
+{id:"t2",s:"thai",t:"อนุมาน",lv:2,q:"อ่านข้อความแล้วตอบ\n\""+P1+"\"\n\nข้อใดอนุมานได้จากข้อความ",c:["คนรายได้น้อยไม่ควรใช้จ่ายเลย","คนรายได้น้อยก็มีเงินออมได้ถ้ามีวินัย","คนรายได้สูงทุกคนใช้จ่ายเกินตัว","การออมต้องเริ่มเมื่อมีรายได้สูง"],a:1,x:"ข้อความบอกว่าคนรายได้น้อยที่แบ่งออมก็มั่นคงได้ ตัวเลือกอื่นพูดเกินหรือขัดข้อความ"},
+{id:"t3",s:"thai",t:"จุดประสงค์ผู้เขียน",lv:1,q:"อ่านข้อความแล้วตอบ\n\""+P2+"\"\n\nผู้เขียนต้องการสื่ออะไรเป็นหลัก",c:["เล่าประวัติป่าชายเลน","ชี้ให้เห็นคุณค่าของป่าชายเลน","เปรียบเทียบป่าบกกับป่าชายเลน","สอนวิธีปลูกป่าชายเลน"],a:1,x:"ทั้งข้อความไล่ประโยชน์แล้วสรุปผลเสียของการบุกรุก → ชี้คุณค่า"},
+{id:"t4",s:"thai",t:"รายละเอียด",lv:1,q:"อ่านข้อความแล้วตอบ\n\""+P2+"\"\n\nข้อใดไม่ได้กล่าวถึง",c:["เป็นแหล่งอนุบาลสัตว์น้ำ","ลดความรุนแรงของคลื่น","เป็นแหล่งท่องเที่ยวสำคัญ","ดูดซับคาร์บอน"],a:2,x:"ข้อความไม่พูดถึงการท่องเที่ยวเลย (ข้อสอบชอบใส่ตัวเลือกที่ 'ฟังดูจริง' แต่ไม่อยู่ในบทความ)"},
+{id:"t5",s:"thai",t:"เรียงประโยค",lv:1,q:"เรียงลำดับให้ได้ใจความ\nก. จึงควรตรวจสอบแหล่งที่มาก่อนแชร์ทุกครั้ง\nข. ปัจจุบันข้อมูลข่าวสารแพร่กระจายรวดเร็วผ่านสื่อสังคมออนไลน์\nค. แต่ข้อมูลจำนวนมากยังไม่ได้รับการพิสูจน์ความถูกต้อง",c:["ก-ข-ค","ข-ก-ค","ข-ค-ก","ค-ข-ก"],a:2,x:"ประโยคแรกต้องไม่ขึ้นด้วยคำเชื่อม (แต่, จึง) → ข แล้วตามด้วยข้อแย้ง ค และข้อสรุป ก"},
+{id:"t6",s:"thai",t:"เติมคำเชื่อม",lv:1,q:"เขาตั้งใจอ่านหนังสือทุกวัน ______ สอบผ่านในที่สุด",c:["แต่","จึง","หรือ","แม้"],a:1,x:"เหตุ → ผล ใช้ 'จึง'"},
+{id:"t7",s:"thai",t:"เติมคำเชื่อม",lv:1,q:"______ ฝนจะตกหนัก เขาก็ยังมาทำงานตรงเวลา",c:["เพราะ","ดังนั้น","แม้ว่า","ถ้า"],a:2,x:"ข้อความขัดแย้งกัน (ฝนตกหนักแต่ยังมา) คู่กับ 'ก็' → แม้ว่า...ก็"},
+{id:"t8",s:"thai",t:"การสะกดคำ",lv:2,q:"ข้อใดสะกดถูกทุกคำ",c:["อนุญาติ คุกกี้ ศีรษะ","อนุญาต ผลัดเปลี่ยน กะเพรา","กระเพรา บิณฑบาต โอกาส","สังเกตุ ลายเซ็น อนุญาต"],a:1,x:"คำที่มักผิด: อนุญาต (ไม่มี ิ), กะเพรา (ไม่มี ร), สังเกต (ไม่มี ุ)"},
+{id:"t9",s:"thai",t:"สำนวน",lv:1,q:"'น้ำขึ้นให้รีบตัก' หมายถึงข้อใด",c:["ต้องรีบทำงานให้เสร็จ","มีโอกาสควรรีบทำ","ประหยัดน้ำ","ทำอะไรต้องรอบคอบ"],a:1,x:"เมื่อมีโอกาสดีควรรีบฉวยไว้"},
+{id:"t10",s:"thai",t:"อนุมาน",lv:2,q:"อ่านข้อความแล้วตอบ\n\""+P3+"\"\n\nข้อใดสอดคล้องกับข้อความมากที่สุด",c:["ควรยกเลิกบริการที่สำนักงาน","ผู้สูงอายุไม่ต้องใช้บริการรัฐ","ควรมีช่องทางเดิมควบคู่หรือช่วยให้ผู้สูงอายุใช้ระบบออนไลน์ได้","ระบบออนไลน์ไม่มีประโยชน์"],a:2,x:"ข้อความชี้ทั้งข้อดีและข้อจำกัด ข้อสรุปที่สมเหตุสมผลต้องแก้ข้อจำกัดโดยไม่ทิ้งข้อดี"},
+{id:"t11",s:"thai",t:"เรียงประโยค",lv:2,q:"ข้อใดควรเป็นประโยคแรก\nก. ดังนั้นการนอนให้เพียงพอจึงสำคัญไม่แพ้การอ่านหนังสือ\nข. สมองต้องใช้เวลานอนในการจัดเก็บสิ่งที่เรียนมาเป็นความจำระยะยาว\nค. หากอดนอน ข้อมูลที่อ่านมาทั้งวันอาจจำได้ไม่ดี",c:["ก","ข","ค","ข้อใดก็ได้"],a:1,x:"ข เป็นข้อเท็จจริงตั้งต้น ค เป็นผลถ้าไม่ทำ ก เป็นข้อสรุป (ขึ้นด้วย 'ดังนั้น' จึงเป็นประโยคแรกไม่ได้)"},
+{id:"t12",s:"thai",t:"ใช้คำ",lv:2,q:"ข้อใดใช้คำได้เหมาะสมที่สุด",c:["ผลงานของเขาเป็นที่ประจักษ์แก่สาธารณชน","เขามีความประจักษ์ในงานมาก","งานนี้ประจักษ์ให้เสร็จเร็ว","ฉันประจักษ์ว่าพรุ่งนี้ฝนตก"],a:0,x:"'ประจักษ์' แปลว่า ปรากฏชัด เห็นชัด ใช้กับสิ่งที่คนอื่นเห็นได้ชัด"},
+// ---------- อังกฤษ ----------
+{id:"e1",s:"eng",t:"Conversation",lv:1,q:"A: Thank you so much for your help.\nB: ______",c:["You're welcome.","Yes, please.","Never mind.","I'm afraid not."],a:0,x:"ตอบรับคำขอบคุณ = You're welcome / No problem / My pleasure"},
+{id:"e2",s:"eng",t:"Grammar",lv:1,q:"She ______ to work every day.",c:["go","goes","going","gone"],a:1,x:"Present simple ประธานเอกพจน์บุรุษที่ 3 เติม -es"},
+{id:"e3",s:"eng",t:"Grammar",lv:1,q:"I have lived here ______ 2020.",c:["for","since","from","in"],a:1,x:"since + จุดเวลาเริ่ม / for + ช่วงเวลา"},
+{id:"e4",s:"eng",t:"Grammar",lv:2,q:"If it ______ tomorrow, we will stay home.",c:["rain","rains","rained","will rain"],a:1,x:"If type 1: If + present simple, will + V1"},
+{id:"e5",s:"eng",t:"Vocabulary",lv:1,q:"The meeting was postponed. 'postponed' means ______.",c:["cancelled","delayed","started","finished"],a:1,x:"postpone = เลื่อนออกไป (ไม่ใช่ยกเลิก)"},
+{id:"e6",s:"eng",t:"Grammar",lv:2,q:"The report ______ by the committee yesterday.",c:["approves","approved","was approved","has approve"],a:2,x:"รายงานถูกอนุมัติ = passive, yesterday = อดีต → was + V3"},
+{id:"e7",s:"eng",t:"Conversation",lv:1,q:"A: Could you tell me where the restroom is?\nB: ______",c:["Yes, I could.","It's at the end of the hall.","I'm fine, thanks.","Go ahead."],a:1,x:"ถามทาง ต้องตอบตำแหน่ง"},
+{id:"e8",s:"eng",t:"Vocabulary",lv:2,q:"He was reluctant to sign the contract. 'reluctant' is closest to ______.",c:["eager","unwilling","ready","proud"],a:1,x:"reluctant = ไม่เต็มใจ"},
+{id:"e9",s:"eng",t:"Grammar",lv:1,q:"She is interested ______ public policy.",c:["on","at","in","for"],a:2,x:"interested in"},
+{id:"e10",s:"eng",t:"Reading",lv:1,q:"Notice: The office will be closed on Monday due to a public holiday. Services resume on Tuesday at 8:30 a.m.\nWhen can people get service again?",c:["Monday 8:30 a.m.","Tuesday 8:30 a.m.","Monday afternoon","Wednesday"],a:1,x:"resume = กลับมาเปิดอีกครั้ง → Tuesday 8:30"},
+// ---------- ข้าราชการที่ดี ----------
+{id:"g1",s:"law",t:"ระเบียบบริหารราชการแผ่นดิน",lv:1,q:"ราชการบริหารส่วนภูมิภาค ได้แก่ข้อใด",c:["กระทรวงและกรม","จังหวัดและอำเภอ","เทศบาลและ อบต.","กรุงเทพมหานครและเมืองพัทยา"],a:1,x:"ส่วนภูมิภาค = จังหวัด อำเภอ / ส่วนท้องถิ่น = อบจ. เทศบาล อบต. กทม. พัทยา"},
+{id:"g2",s:"law",t:"ระเบียบบริหารราชการแผ่นดิน",lv:1,q:"ข้อใดไม่มีฐานะเป็นนิติบุคคล",c:["กระทรวง","กรม","จังหวัด","อำเภอ"],a:3,x:"อำเภอไม่เป็นนิติบุคคล (จังหวัดเป็น) ข้อสอบชอบออกจุดนี้"},
+{id:"g3",s:"law",t:"ระเบียบบริหารราชการแผ่นดิน",lv:2,q:"ผู้ว่าราชการจังหวัดเป็นข้าราชการพลเรือนสังกัดกระทรวงใด",c:["สำนักนายกรัฐมนตรี","กระทรวงมหาดไทย","กระทรวงการคลัง","กระทรวงยุติธรรม"],a:1,x:"ผู้ว่าราชการจังหวัดสังกัดกระทรวงมหาดไทย"},
+{id:"g4",s:"law",t:"บริหารกิจการบ้านเมืองที่ดี",lv:1,q:"ตาม พ.ร.ฎ. บริหารกิจการบ้านเมืองที่ดี 2546 เมื่อประชาชนถามหรือร้องเรียน ส่วนราชการต้องตอบหรือแจ้งผลภายในกี่วัน",c:["7 วัน","15 วัน","30 วัน","60 วัน"],a:1,x:"ภายใน 15 วัน (หรือตามที่กำหนดไว้)"},
+{id:"g5",s:"law",t:"บริหารกิจการบ้านเมืองที่ดี",lv:2,q:"ข้อใดไม่ใช่เป้าหมายตาม พ.ร.ฎ. บริหารกิจการบ้านเมืองที่ดี 2546",c:["เกิดประโยชน์สุขของประชาชน","ไม่มีขั้นตอนเกินความจำเป็น","เพิ่มจำนวนข้าราชการให้เพียงพอ","มีการประเมินผลอย่างสม่ำเสมอ"],a:2,x:"เป้าหมาย 7 ข้อไม่มีเรื่องเพิ่มคน (ดูชีทหัวข้อนี้)"},
+{id:"g6",s:"law",t:"วิธีปฏิบัติราชการทางปกครอง",lv:1,q:"คู่กรณีต้องอุทธรณ์คำสั่งทางปกครองภายในกี่วันนับแต่ได้รับแจ้งคำสั่ง",c:["7 วัน","15 วัน","30 วัน","90 วัน"],a:1,x:"อุทธรณ์ภายใน 15 วัน"},
+{id:"g7",s:"law",t:"วิธีปฏิบัติราชการทางปกครอง",lv:2,q:"เจ้าหน้าที่ผู้ทำคำสั่งต้องพิจารณาอุทธรณ์และแจ้งผู้อุทธรณ์ภายในกี่วันนับแต่ได้รับอุทธรณ์",c:["15 วัน","30 วัน","45 วัน","60 วัน"],a:1,x:"30 วัน ถ้าไม่เห็นด้วยให้รายงานผู้มีอำนาจพิจารณาอุทธรณ์ ซึ่งต้องพิจารณาให้เสร็จใน 30 วัน ขยายได้ไม่เกิน 30 วัน"},
+{id:"g8",s:"law",t:"วิธีปฏิบัติราชการทางปกครอง",lv:1,q:"คำสั่งทางปกครองทำได้ในรูปแบบใด",c:["หนังสือเท่านั้น","วาจาเท่านั้น","หนังสือ วาจา หรือสื่อความหมายรูปแบบอื่น","ต้องประกาศในราชกิจจาฯ"],a:2,x:"ทำเป็นหนังสือ วาจา หรือโดยการสื่อความหมายในรูปแบบอื่นได้"},
+{id:"g9",s:"law",t:"วิธีปฏิบัติราชการทางปกครอง",lv:2,q:"ส่งหนังสือแจ้งทางไปรษณีย์ตอบรับในประเทศ ให้ถือว่าได้รับเมื่อใด",c:["วันที่ส่ง","ครบ 3 วันนับแต่วันส่ง","ครบ 7 วันนับแต่วันส่ง","ครบ 15 วันนับแต่วันส่ง"],a:2,x:"ครบ 7 วันนับแต่วันส่ง (ในประเทศ)"},
+{id:"g10",s:"law",t:"ความรับผิดทางละเมิด",lv:1,q:"เจ้าหน้าที่ทำละเมิดระหว่างปฏิบัติหน้าที่ ผู้เสียหายต้องฟ้องใคร",c:["เจ้าหน้าที่คนนั้น","หน่วยงานของรัฐ","ผู้บังคับบัญชา","ฟ้องได้ทั้งเจ้าหน้าที่และหน่วยงาน"],a:1,x:"ฟ้องหน่วยงานของรัฐโดยตรง ฟ้องเจ้าหน้าที่ไม่ได้"},
+{id:"g11",s:"law",t:"ความรับผิดทางละเมิด",lv:2,q:"หน่วยงานจะเรียกให้เจ้าหน้าที่ชดใช้ (ไล่เบี้ย) ได้เมื่อใด",c:["ทุกกรณี","เมื่อประมาทเลินเล่อเล็กน้อย","เมื่อจงใจหรือประมาทเลินเล่ออย่างร้ายแรง","ไม่มีสิทธิไล่เบี้ย"],a:2,x:"ไล่เบี้ยได้เฉพาะจงใจหรือประมาทเลินเล่ออย่างร้ายแรง อายุความ 1 ปีนับแต่หน่วยงานจ่ายค่าสินไหม"},
+{id:"g12",s:"law",t:"มาตรฐานทางจริยธรรม",lv:1,q:"พ.ร.บ. มาตรฐานทางจริยธรรม 2562 กำหนดมาตรฐานทางจริยธรรมไว้กี่ประการ",c:["5","7","9","10"],a:1,x:"7 ประการ (ดูชีท)"},
+{id:"g13",s:"law",t:"มาตรฐานทางจริยธรรม",lv:2,q:"ข้อใดไม่ใช่มาตรฐานทางจริยธรรมตาม พ.ร.บ. 2562",c:["ซื่อสัตย์สุจริต มีจิตสำนึกที่ดี","มุ่งผลสัมฤทธิ์ของงาน","ปฏิบัติตามคำสั่งผู้บังคับบัญชาทุกกรณี","ไม่เลือกปฏิบัติ"],a:2,x:"มาตรฐานคือกล้าทำในสิ่งที่ถูกต้องชอบธรรม ไม่ใช่ทำตามคำสั่งทุกกรณี"},
+{id:"g14",s:"law",t:"สถานการณ์จริยธรรม",lv:1,q:"เพื่อนสนิทมาติดต่อราชการและขอให้คุณช่วยลัดคิว ควรทำอย่างไร",c:["ช่วยลัดคิวเพราะเป็นเพื่อน","ปฏิเสธอย่างสุภาพและให้รอตามคิว","ให้เพื่อนกลับมาวันอื่น","บอกหัวหน้าให้ตัดสินใจแทน"],a:1,x:"หลักไม่เลือกปฏิบัติ ประโยชน์ส่วนรวมมาก่อน แต่ยังสุภาพ (ข้อสอบสถานการณ์ เลือกข้อที่ถูกหลักและไม่สุดโต่ง)"},
+{id:"g15",s:"law",t:"สถานการณ์จริยธรรม",lv:2,q:"ประชาชนโทรมาตำหนิด้วยถ้อยคำรุนแรงเรื่องบริการล่าช้า ข้อใดเหมาะสมที่สุด",c:["วางสายทันที","ตอบโต้ให้รู้ว่าเจ้าหน้าที่ก็งานยุ่ง","รับฟัง ขอโทษ แจ้งสาเหตุและกำหนดเวลาที่จะแก้ไข","บอกให้ไปร้องเรียนหน่วยงานอื่น"],a:2,x:"จิตบริการ + มุ่งแก้ปัญหา + ให้ข้อมูลที่ตรวจสอบได้"}
+];
+const SHEETS=[
+{s:"calc",h:"คำนวณ (เชิงปริมาณ)",b:[
+["อนุกรม: ไล่ 5 แบบนี้ตามลำดับ","1) ผลต่างคงที่ 2) ผลต่างของผลต่าง (ชั้นที่ 2) 3) คูณ/หารคงที่ 4) ยกกำลัง (1,4,9,16 / 1,8,27) 5) อนุกรมซ้อน 2 ชุด (ดูตำแหน่งคี่-คู่แยกกัน) ถ้าตัวเลขกระโดดขึ้นลงสลับ ให้สงสัยแบบที่ 5 ก่อน"],
+["ร้อยละ / กำไรขาดทุน","กำไร% = กำไร ÷ ทุน × 100 (หารทุนเสมอ) · ขาย = ทุน × (1 + กำไร%) · ลดราคา x% = จ่าย (100−x)% · ลด 2 ต่อ เช่น 20% แล้ว 10% ≠ 30% (ได้ 0.8×0.9 = 0.72 คือลด 28%)"],
+["อัตราส่วน","แปลงเป็น 'ส่วน' ก่อน: 3:5 รวม 8 ส่วน · ถ้ามีหลายคู่ ทำให้ตัวกลางเท่ากัน เช่น A:B = 2:3, B:C = 4:5 → A:B:C = 8:12:15"],
+["ค่าเฉลี่ย","ผลรวม = ค่าเฉลี่ย × จำนวน ใช้สูตรนี้แก้โจทย์เพิ่ม/ลดตัวเลขได้แทบทุกข้อ"],
+["ความเร็ว / งาน","อัตราเร็วเฉลี่ย = ระยะทางรวม ÷ เวลารวม (ห้ามเฉลี่ยความเร็วตรงๆ) · งานร่วม: บวก 'ส่วนของงานต่อวัน' 1/a + 1/b"],
+["ตาราง / กราฟ","อ่านหัวตารางกับหน่วยก่อนเสมอ · % เปลี่ยนแปลง = (ใหม่−เก่า) ÷ เก่า · ถ้าตัวเลือกห่างกันมาก ประมาณค่าได้ไม่ต้องคิดละเอียด"],
+["ข้อมูลเพียงพอ","ดูข้อ (1) เดี่ยว → (2) เดี่ยว → รวมกัน ถ้ายังได้คำตอบได้มากกว่า 1 ค่าคือ 'ไม่พอ' ลองแทนตัวเลขขอบๆ เช่น 0, 1, ค่าที่พอดีเส้น"]]},
+{s:"logic",h:"เหตุผล (เชิงนามธรรม)",b:[
+["เงื่อนไขสัญลักษณ์ (คะแนนง่ายที่สุด)","ต่อเป็นสายเดียว เช่น A > B = C ≥ D · สรุปได้เมื่อเครื่องหมายไปทางเดียวกันตลอดสาย · ถ้ามี > ปนกับ ≥ ผลลัพธ์เป็น > · ถ้าเครื่องหมายสวนทางกัน (A > B < C) → A กับ C 'ไม่แน่ชัด'"],
+["เงื่อนไขภาษา","วาดวงกลม (Venn) ทุกครั้ง · 'ทุก' = วงหนึ่งอยู่ในอีกวง · 'บาง' = วงซ้อนกันบางส่วน · 'ไม่มี' = แยกกัน · คำตอบที่ถูกต้อง 'จริงทุกกรณี' ไม่ใช่แค่ 'อาจจริง'"],
+["อุปมาอุปไมย","แต่งประโยคเชื่อมคู่แรก เช่น 'ครู ทำงานที่ โรงเรียน' แล้วใช้ประโยคเดิมกับคู่หลัง · ความสัมพันธ์ที่เจอบ่อย: หน้าที่, ส่วนประกอบ, เหตุ-ผล, ตรงข้าม, ประเภท"],
+["จัดลำดับ / ตำแหน่ง","วาดเส้นตรงแล้ววางทีละเงื่อนไข เริ่มจากเงื่อนไขที่ 'ตายตัว' ที่สุดก่อน"],
+["อนุกรมรูปภาพ","ดูทีละองค์ประกอบ: จำนวน, การหมุน (90°/45°), สีสลับ, ตำแหน่งเลื่อน แยกดูทีละอย่าง อย่าดูทั้งรูปพร้อมกัน"]]},
+{s:"thai",h:"ภาษาไทย (เชิงภาษา)",b:[
+["อ่านบทความให้ทัน","อ่านคำถามก่อนแล้วค่อยอ่านบทความ · ใจความสำคัญมักอยู่ประโยคแรกหรือประโยคสุดท้าย · คำว่า 'ดังนั้น/จึง/สรุปได้ว่า' มักนำไปสู่ใจความ"],
+["กับดักตัวเลือก","ตัวเลือกที่ 'ฟังดูจริง' แต่บทความไม่ได้พูด = ผิด · คำเหมารวม เช่น ทุกคน/เสมอ/ไม่เคย มักผิด · ข้อ 'อนุมาน' ต้องสรุปได้จากบทความโดยไม่เติมความรู้ตัวเอง"],
+["เรียงประโยค","ประโยคแรกไม่ขึ้นด้วยคำเชื่อม (แต่ ดังนั้น จึง อย่างไรก็ตาม) และไม่มีคำแทน (เขา สิ่งนี้) ที่ยังไม่รู้ว่าหมายถึงใคร"],
+["คำเชื่อม","เหตุ→ผล: จึง ดังนั้น · ขัดแย้ง: แต่ แม้ว่า...ก็ · เงื่อนไข: ถ้า...ก็ · เพิ่มเติม: อีกทั้ง นอกจากนี้"],
+["คำที่สะกดผิดบ่อย","อนุญาต · สังเกต · กะเพรา · ผลัดเปลี่ยน · บิณฑบาต · ศีรษะ · โอกาส · ลายเซ็น · ปรากฏ · อนุมัติ"]]},
+{s:"eng",h:"ภาษาอังกฤษ",b:[
+["ทำได้อยู่แล้ว เน้นรักษาระดับ","ปี 69 ได้ 32 / 38 / 28 จาก 50 ผ่านทุกรอบ ใช้เวลาวิชานี้ไม่เกิน 30–35 นาทีในห้องสอบ"],
+["Conversation","ดูประโยคก่อนหน้าว่าเป็น ขอบคุณ / ขอโทษ / ขออนุญาต / ถามทาง แล้วเลือกคำตอบที่ 'ตอบตรงหน้าที่' ไม่ต้องสวย"],
+["Grammar ที่ออกบ่อย","since/for · If type 1 · passive (be + V3) · S เอกพจน์ + V-s · preposition คู่คำ: interested in, responsible for, depend on"],
+["Reading","อ่านคำถามก่อน หา keyword แล้วสแกนหาในข้อความ ไม่ต้องแปลทุกคำ"]]},
+{s:"law",h:"ข้าราชการที่ดี + กฎระเบียบ",b:[
+["พ.ร.บ. ระเบียบบริหารราชการแผ่นดิน 2534","3 ส่วน: ส่วนกลาง (สำนักนายกฯ กระทรวง ทบวง กรม) · ส่วนภูมิภาค (จังหวัด อำเภอ) · ส่วนท้องถิ่น (อบจ. เทศบาล อบต. กทม. พัทยา) · จังหวัดเป็นนิติบุคคล อำเภอไม่เป็น · ผู้ว่าฯ สังกัดมหาดไทย"],
+["พ.ร.ฎ. บริหารกิจการบ้านเมืองที่ดี 2546","เป้าหมาย 7 ข้อ: 1) ประโยชน์สุขของประชาชน 2) ผลสัมฤทธิ์ต่อภารกิจของรัฐ 3) มีประสิทธิภาพและคุ้มค่า 4) ไม่มีขั้นตอนเกินจำเป็น 5) ปรับปรุงภารกิจให้ทันสถานการณ์ 6) อำนวยความสะดวกและตอบสนองประชาชน 7) ประเมินผลสม่ำเสมอ · ตอบคำถาม/แจ้งผลประชาชนภายใน 15 วัน"],
+["พ.ร.บ. วิธีปฏิบัติราชการทางปกครอง 2539","คำสั่งทางปกครองทำเป็นหนังสือ วาจา หรือสื่อความหมายอื่นได้ · อุทธรณ์ภายใน 15 วัน · เจ้าหน้าที่พิจารณาอุทธรณ์ใน 30 วัน ถ้าไม่เห็นด้วยส่งผู้มีอำนาจพิจารณาภายใน 30 วัน ขยายได้ไม่เกิน 30 วัน · ไปรษณีย์ตอบรับในประเทศ ถือว่าได้รับเมื่อครบ 7 วันนับแต่วันส่ง"],
+["พ.ร.บ. ความรับผิดทางละเมิดของเจ้าหน้าที่ 2539","ผู้เสียหายฟ้องหน่วยงานของรัฐ ฟ้องเจ้าหน้าที่ไม่ได้ · ไล่เบี้ยเจ้าหน้าที่ได้เมื่อจงใจหรือประมาทเลินเล่ออย่างร้ายแรง · อายุความไล่เบี้ย 1 ปีนับแต่หน่วยงานจ่ายค่าสินไหม"],
+["พ.ร.บ. มาตรฐานทางจริยธรรม 2562 (7 ประการ)","1) ยึดมั่นในสถาบันหลักของประเทศ 2) ซื่อสัตย์สุจริต มีจิตสำนึกที่ดี รับผิดชอบต่อหน้าที่ 3) กล้าตัดสินใจและกระทำในสิ่งที่ถูกต้องชอบธรรม 4) คิดถึงประโยชน์ส่วนรวมมากกว่าส่วนตัว มีจิตสาธารณะ 5) มุ่งผลสัมฤทธิ์ของงาน 6) ปฏิบัติหน้าที่อย่างเป็นธรรม ไม่เลือกปฏิบัติ 7) ดำรงตนเป็นแบบอย่างที่ดีและรักษาภาพลักษณ์ราชการ"],
+["ข้อสอบสถานการณ์","เลือกข้อที่ถูกกฎหมาย + ประโยชน์ส่วนรวม + สุภาพ/ไม่สุดโต่ง ตัดข้อที่โยนความรับผิดชอบหรือใช้อารมณ์"]]}
+];
+const RES=[
+["ประกาศและรับสมัครสอบ ก.พ. (ทางการ)","https://job3.ocsc.go.th","เช็กวันสมัคร วันสอบ และเกณฑ์ล่าสุดจากที่นี่เท่านั้น"],
+["ข้อสอบเสมือนจริง ภาค ก · ภาษาไทย (ทรูปลูกปัญญา)","https://www.trueplookpanya.com/knowledge/content/82717-teaartcar-teaart-","ฟรี มีเฉลยและคำอธิบาย แยกไทย เหตุผล คำนวณ"],
+["ข้อสอบเสมือนจริง · เหตุผล (ทรูปลูกปัญญา)","https://www.trueplookpanya.com/examination2/start-exam/13567","ฟรี มีเฉลย"],
+["ข้อสอบเสมือนจริง · คำนวณ (ทรูปลูกปัญญา)","https://www.trueplookpanya.com/examination2/start-exam/13568","ฟรี มีเฉลย"],
+["OCSC Learning Space (สำนักงาน ก.พ.)","https://www.ocsc.go.th/LearningPortal","คอร์สออนไลน์ฟรีของ ก.พ. ใช้ทวนเรื่องจริยธรรมและการเป็นข้าราชการ"],
+["คู่มือ พ.ร.บ. มาตรฐานทางจริยธรรม 2562 (ศูนย์ส่งเสริมจริยธรรม ก.พ.)","https://op.mahidol.ac.th/la/wp-content/uploads/2023/11/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD-%E0%B8%9E%E0%B8%A3%E0%B8%9A-%E0%B8%A1%E0%B8%B2%E0%B8%95%E0%B8%A3%E0%B8%90%E0%B8%B2%E0%B8%99%E0%B8%97%E0%B8%B2%E0%B8%87%E0%B8%88%E0%B8%A3%E0%B8%B4%E0%B8%A2%E0%B8%98%E0%B8%A3%E0%B8%A3%E0%B8%A1-%E0%B8%A0%E0%B8%B2%E0%B8%A9%E0%B8%B2%E0%B9%84%E0%B8%97%E0%B8%A2.pdf","ตัวบทเต็มพร้อมคำอธิบาย"]
+];
+const DOCS=[
+{g:"ตัวบทกฎหมายและคู่มือทางการ",t:"PDF",n:"คู่มือ พ.ร.บ. วิธีปฏิบัติราชการทางปกครอง 2539",d:"สำนักงานคณะกรรมการกฤษฎีกา · ความเป็นมาและสาระสำคัญ",u:"https://www.ocs.go.th/f/a23a7a"},
+{g:"ตัวบทกฎหมายและคู่มือทางการ",t:"PDF",n:"คู่มือ พ.ร.บ. มาตรฐานทางจริยธรรม 2562",d:"ตัวบทเต็มพร้อมคำอธิบาย",u:"https://op.mahidol.ac.th/la/wp-content/uploads/2023/11/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD-%E0%B8%9E%E0%B8%A3%E0%B8%9A-%E0%B8%A1%E0%B8%B2%E0%B8%95%E0%B8%A3%E0%B8%90%E0%B8%B2%E0%B8%99%E0%B8%97%E0%B8%B2%E0%B8%87%E0%B8%88%E0%B8%A3%E0%B8%B4%E0%B8%A2%E0%B8%98%E0%B8%A3%E0%B8%A3%E0%B8%A1-%E0%B8%A0%E0%B8%B2%E0%B8%A9%E0%B8%B2%E0%B9%84%E0%B8%97%E0%B8%A2.pdf"},
+{g:"ตัวบทกฎหมายและคู่มือทางการ",t:"WEB",n:"ค้นตัวบทกฎหมายฉบับล่าสุด (กฤษฎีกา)",d:"พ.ร.บ.ระเบียบบริหารราชการแผ่นดิน, พ.ร.ฎ.บ้านเมืองที่ดี, พ.ร.บ.ละเมิด",u:"https://www.krisdika.go.th"},
+{g:"คอร์สฟรีและประกาศ",t:"WEB",n:"OCSC Learning Space",d:"คอร์สออนไลน์ฟรีของสำนักงาน ก.พ.",u:"https://www.ocsc.go.th/LearningPortal"},
+{g:"คอร์สฟรีและประกาศ",t:"WEB",n:"ประกาศรับสมัครและผลสอบ ก.พ.",d:"เช็กวันสมัคร วันสอบ เกณฑ์ล่าสุด",u:"https://job3.ocsc.go.th"},
+{g:"ข้อสอบเสมือนจริงฟรี มีเฉลย",t:"TEST",n:"ภาค ก · ภาษาไทย",d:"ทรูปลูกปัญญา",u:"https://www.trueplookpanya.com/knowledge/content/82717-teaartcar-teaart-"},
+{g:"ข้อสอบเสมือนจริงฟรี มีเฉลย",t:"TEST",n:"ภาค ก · เหตุผล",d:"ทรูปลูกปัญญา",u:"https://www.trueplookpanya.com/examination2/start-exam/13567"},
+{g:"ข้อสอบเสมือนจริงฟรี มีเฉลย",t:"TEST",n:"ภาค ก · คำนวณ",d:"ทรูปลูกปัญญา",u:"https://www.trueplookpanya.com/examination2/start-exam/13568"}
+];
+</script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem("kp_"+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem("kp_"+k,JSON.stringify(v))}catch(e){}}};
+const SUBJ_FULL={analytic:{n:"คิดวิเคราะห์",max:100,pass:60},eng:{n:"ภาษาอังกฤษ",max:50,pass:25},law:{n:"ข้าราชการที่ดี",max:50,pass:30}};
+const DEF_SCORES=[{d:"2569 e-Exam",a:40,e:32,l:26},{d:"2569 ภาค ก. พิเศษ",a:46,e:38,l:20},{d:"2569 กระดาษ",a:46,e:28,l:30}];
+let st={scores:LS.get("scores",DEF_SCORES),log:LS.get("log",[]),wrong:LS.get("wrong",[])};
+function save(){LS.set("scores",st.scores);LS.set("log",st.log);LS.set("wrong",st.wrong)}
+const IC={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',practice:'<path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2zm4-12h7M8 11h7"/>',mock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',review:'<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/>',sheet:'<path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h6"/>',docs:'<path d="M3 6h7l2 2h9v12H3z"/>',plan:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',res:'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',rules:'<path d="M12 2l8 4v6c0 5-4 9-8 10-4-1-8-5-8-10V6z"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
+const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+const PAGES=[["home","ภาพรวม"],["practice","ฝึกทำโจทย์"],["mock","สอบจำลอง"],["review","ข้อที่ผิด"],["sheet","ชีทสรุป"],["docs","คลังเอกสาร"],["plan","แผนและทริค"],["res","ข้อสอบฟรี"],["rules","เกณฑ์สอบ"]];
+const BN=[["home","หน้าแรก"],["practice","ฝึก"],["mock","สอบ"],["sheet","ชีท"],["more","เพิ่มเติม"]];
+function route(){const p=(location.hash.slice(1)||"home");$("#nav").innerHTML=PAGES.map(([k,n])=>`<a href="#${k}" class="${k==p?"on":""}">${ico(k)}${n}</a>`).join("");
+$("#bn").innerHTML=BN.map(([k,n])=>`<a href="#${k}" class="${k==p||(k=="more"&&!BN.some(b=>b[0]==p))?"on":""}">${ico(k)}${n}</a>`).join("");clearInterval(window._t);(R[p]||R.home)();window.scrollTo(0,0)}
+window.onhashchange=route;
+function bar(v,max,pass,col){const pct=Math.min(100,v/max*100);return `<div class="bar"><i style="width:${pct}%;background:${col}"></i><b style="left:${pass/max*100}%"></b></div>`}
+function topicStats(){const m={};st.log.forEach(r=>{const q=Q.find(x=>x.id==r.id);if(!q)return;const k=q.s+"|"+q.t;m[k]=m[k]||{s:q.s,t:q.t,n:0,ok:0};m[k].n++;if(r.ok)m[k].ok++});return Object.values(m)}
+const R={};
+const MASCOT=`<svg width="96" height="96" viewBox="0 0 120 120" style="flex:none;position:relative;z-index:1"><ellipse cx="60" cy="112" rx="30" ry="5" fill="rgba(0,0,0,.12)"/><path d="M60 20c26 0 40 20 40 46s-16 42-40 42-40-16-40-42 14-46 40-46z" fill="#fff"/><path d="M28 30l10 14M92 30l-10 14" stroke="#fff" stroke-width="10" stroke-linecap="round"/><circle cx="46" cy="60" r="12" fill="#efedff"/><circle cx="74" cy="60" r="12" fill="#efedff"/><circle cx="47" cy="61" r="5" fill="#23213a"/><circle cx="75" cy="61" r="5" fill="#23213a"/><path d="M55 74l5 5 5-5z" fill="#ffb36b"/><path d="M40 86h40v14H40z" fill="#ffb36b" rx="3"/><path d="M40 86l20 6 20-6" stroke="#e8964a" stroke-width="2" fill="none"/></svg>`;
+const GOAL=20;
+function dayKey(t){const d=new Date(t);return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()}
+R.home=()=>{const last=st.scores[st.scores.length-1]||{a:0,e:0,l:0};
+const rows=[["analytic","a","var(--red)","var(--red2)","คิด"],["eng","e","var(--ok)","var(--ok2)","EN"],["law","l","var(--amb)","var(--amb2)","กม."]];
+const ts=topicStats().filter(x=>x.n>=2).sort((a,b)=>a.ok/a.n-b.ok/b.n);
+const done=st.log.length,okc=st.log.filter(r=>r.ok).length,today=st.log.filter(r=>dayKey(r.t)==dayKey(Date.now())).length;
+const days=new Set(st.log.map(r=>dayKey(r.t)));let streak=0;for(let i=0;;i++){if(days.has(dayKey(Date.now()-i*864e5)))streak++;else if(i>0||!days.has(dayKey(Date.now())))break}
+const now=new Date(),wk=[...Array(7)].map((_,i)=>{const d=new Date(now);d.setDate(now.getDate()-now.getDay()+i);return d});
+const seg=Math.min(5,Math.floor(today/(GOAL/5)));
+$("#app").innerHTML=`
+<div class="hero">${MASCOT}<div style="position:relative;z-index:1"><span class="bubble">ค่อยๆ ไปทีละนิด</span><h2>สวัสดี นิตยา</h2><p>อีกประมาณ 7 ข้อในวิชาคิดวิเคราะห์ ก็ผ่านแล้ว วันนี้ฝึกกันต่อ</p><div class="row" style="margin-top:12px"><a class="btn" href="#practice">เริ่มฝึก</a><a class="btn" href="#mock">สอบจำลอง</a></div></div></div>
+<div class="grid t3" style="margin-bottom:16px">${rows.map(([g,k,c,c2,lb])=>{const S=SUBJ_FULL[g],v=last[k],ok=v>=S.pass;return `<div class="tile"><div class="ic" style="background:${c2};color:${c}">${lb}</div><div class="k">${S.n}</div><div class="v ${ok?"ok":"bad"}">${v}<span class="k"> / ${S.max}</span></div>${bar(v,S.max,S.pass,c)}<div class="k">${ok?"ผ่านเกณฑ์":"ขาดอีก "+(S.pass-v)+" คะแนน"}</div></div>`}).join("")}</div>
+<div class="prog"><div class="row" style="justify-content:space-between"><b>เป้าวันนี้</b><span>${Math.min(today,GOAL)}/${GOAL} ข้อ</span></div><div class="pills">${[0,1,2,3,4].map(i=>`<span class="${i<seg?"on":""}"></span>`).join("")}</div><span class="chip">ทำต่อเนื่อง ${streak} วัน</span><span class="chip">ถูก ${done?Math.round(okc/done*100):0}% จากทั้งหมด ${done} ข้อ</span><span class="chip">ข้อผิดรอทวน ${st.wrong.length}</span></div>
+<div class="card"><h2>สัปดาห์นี้</h2><div class="streak">${wk.map(d=>`<div>${"อา จ อ พ พฤ ศ ส".split(" ")[d.getDay()]}<i class="${days.has(dayKey(d))?"on":""} ${dayKey(d)==dayKey(now)?"today":""}"></i></div>`).join("")}</div><p class="k" style="margin:0">วงกลมสีชมพูคือวันที่ได้ฝึก ฝึกวันละ ${GOAL} ข้อให้ติดต่อกันสำคัญกว่าทำทีเดียวเยอะ</p></div>
+<div class="card"><h2>หัวข้อที่ควรฝึกเพิ่ม</h2>${ts.length?`<table>${ts.slice(0,6).map(x=>`<tr><td>${SUBJ[x.s]}</td><td>${esc(x.t)}</td><td class="${x.ok/x.n<.6?"bad":"ok"}">${Math.round(x.ok/x.n*100)}%</td></tr>`).join("")}</table>`:`<p class="k">ทำแบบฝึกหัดสักชุด ระบบจะจัดอันดับหัวข้อที่อ่อนให้อัตโนมัติ</p>`}</div>
+<div class="card"><h2>ประวัติคะแนนสอบจริง</h2>
+<table><tr><th>รอบ</th><th>คิดฯ</th><th>อังกฤษ</th><th>ข้าราชฯ</th><th></th></tr>
+${st.scores.map((s,i)=>`<tr><td>${esc(s.d)}</td><td class="${s.a>=60?"ok":"bad"}">${s.a}</td><td class="${s.e>=25?"ok":"bad"}">${s.e}</td><td class="${s.l>=30?"ok":"bad"}">${s.l}</td><td><button class="btn" onclick="delScore(${i})">ลบ</button></td></tr>`).join("")}</table>
+<div class="row" style="margin-top:12px"><input id="sd" placeholder="รอบ เช่น 2570 e-Exam" style="flex:2;min-width:150px"><input id="sa" type="number" placeholder="คิดฯ" style="width:80px"><input id="se" type="number" placeholder="อังกฤษ" style="width:80px"><input id="sl" type="number" placeholder="ข้าราชฯ" style="width:80px"><button class="btn p" onclick="addScore()">บันทึก</button></div>
+<div class="row" style="margin-top:12px"><button class="btn" onclick="if(confirm('ล้างผลฝึกทั้งหมด?')){st.log=[];st.wrong=[];save();route()}">ล้างผลฝึก</button></div></div>`};
+R.more=()=>{$("#app").innerHTML=`<div class="card"><h2>เมนูทั้งหมด</h2>${PAGES.map(([k,n])=>`<a href="#${k}" class="doc" style="text-decoration:none;color:inherit;align-items:center"><span class="ic" style="height:40px">${ico(k)}</span>${n}</a>`).join("")}</div>`};
+R.docs=()=>{const g={};DOCS.forEach(d=>(g[d.g]=g[d.g]||[]).push(d));$("#app").innerHTML=`<div class="hero"><div style="position:relative;z-index:1"><h2>คลังเอกสาร</h2><p>ตัวบทกฎหมาย คู่มือทางการ และข้อสอบเสมือนจริงฟรี กดแล้วเปิดจากแหล่งต้นฉบับ</p></div></div>`+Object.entries(g).map(([h,ds])=>`<div class="card"><h2>${esc(h)}</h2>${ds.map(d=>`<a class="doc" href="${esc(d.u)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="ic">${esc(d.t)}</span><span><b>${esc(d.n)}</b><br><span class="k">${esc(d.d)}</span></span></a>`).join("")}</div>`).join("")+`<div class="card note">ชีทของติวเตอร์และสำนักพิมพ์มีลิขสิทธิ์ เว็บนี้จึงลิงก์ไปที่ต้นฉบับแทนการคัดลอกมาเก็บ ส่วนสรุปที่อ่านง่ายอยู่ในหน้า "ชีทสรุป"</div>`};
+window.addScore=()=>{const d=$("#sd").value.trim(),a=+$("#sa").value,e=+$("#se").value,l=+$("#sl").value;if(!d)return alert("ใส่ชื่อรอบ");st.scores.push({d,a,e,l});save();route()};
+window.delScore=i=>{st.scores.splice(i,1);save();route()};
+
+// ---------- ฝึก ----------
+let P={list:[],i:0,ans:{}};
+function pad(){return `<details style="border:0;padding:0;margin-top:12px"><summary class="k">กระดาษทด</summary><canvas class="pad" id="pad"></canvas><div class="row" style="margin-top:6px"><button class="btn" onclick="clrPad()">ล้าง</button></div></details>`}
+function initPad(){const c=$("#pad");if(!c)return;const r=()=>{const b=c.getBoundingClientRect();c.width=b.width*devicePixelRatio;c.height=b.height*devicePixelRatio;const x=c.getContext("2d");x.scale(devicePixelRatio,devicePixelRatio);x.lineWidth=2;x.lineCap="round";x.strokeStyle="#334"};c.closest("details").addEventListener("toggle",r,{once:true});let d=false;const x=()=>c.getContext("2d"),pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};c.onpointerdown=e=>{d=true;c.setPointerCapture(e.pointerId);const[a,b]=pt(e);x().beginPath();x().moveTo(a,b)};c.onpointermove=e=>{if(!d)return;const[a,b]=pt(e);x().lineTo(a,b);x().stroke()};c.onpointerup=()=>d=false}
+window.clrPad=()=>{const c=$("#pad");c.getContext("2d").clearRect(0,0,c.width,c.height)};
+R.practice=()=>{$("#app").innerHTML=`<div class="card"><h2>ฝึกทำโจทย์</h2><div class="row">
+<select id="fs"><option value="">ทุกวิชา</option>${Object.entries(SUBJ).map(([k,n])=>`<option value="${k}">${n}</option>`).join("")}</select>
+<select id="ft"><option value="">ทุกหัวข้อ</option></select>
+<select id="fl"><option value="">ทุกระดับ</option><option value="1">ง่าย</option><option value="2">ยาก</option></select>
+<button class="btn p" onclick="startP()">เริ่ม</button></div><p class="k" style="margin:8px 0 0">มีทั้งหมด ${Q.length} ข้อ ตอบแล้วเห็นเฉลยทันที ข้อที่ผิดจะเก็บไว้ทวน</p></div><div id="qa"></div>`;
+const fill=()=>{const s=$("#fs").value,ts=[...new Set(Q.filter(q=>!s||q.s==s).map(q=>q.t))];$("#ft").innerHTML=`<option value="">ทุกหัวข้อ</option>`+ts.map(t=>`<option>${esc(t)}</option>`).join("")};$("#fs").onchange=fill;fill()};
+window.startP=(list)=>{const s=$("#fs")?.value,t=$("#ft")?.value,l=$("#fl")?.value;P.list=list||Q.filter(q=>(!s||q.s==s)&&(!t||q.t==t)&&(!l||q.lv==l)).sort(()=>Math.random()-.5);P.i=0;showQ()};
+function showQ(){const box=$("#qa");if(!P.list.length){box.innerHTML=`<div class="card">ไม่มีโจทย์ตามที่เลือก</div>`;return}
+if(P.i>=P.list.length){box.innerHTML=`<div class="card"><h2>จบชุดแล้ว</h2><p>ไปดูหัวข้อที่อ่อนได้ที่หน้าภาพรวม</p><a class="btn p" href="#home" style="text-decoration:none">ดูภาพรวม</a></div>`;return}
+const q=P.list[P.i];box.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><span><span class="tag">${SUBJ[q.s]}</span><span class="tag">${esc(q.t)}</span><span class="tag">${q.lv==1?"ง่าย":"ยาก"}</span></span><span class="k">${P.i+1} / ${P.list.length}</span></div>
+<div class="q">${esc(q.q)}</div><div id="chs">${q.c.map((c,i)=>`<button class="ch" onclick="pick(${i})">${"กขคง"[i]}. ${esc(c)}</button>`).join("")}</div><div id="ex"></div>${pad()}</div>`;initPad()}
+window.pick=i=>{const q=P.list[P.i];if($("#ex").innerHTML)return;const ok=i==q.a;document.querySelectorAll(".ch").forEach((b,j)=>{if(j==q.a)b.classList.add("r");else if(j==i)b.classList.add("w")});
+st.log.push({id:q.id,ok,t:Date.now()});if(!ok&&!st.wrong.includes(q.id))st.wrong.push(q.id);if(ok&&P.fromReview)st.wrong=st.wrong.filter(x=>x!=q.id);save();
+$("#ex").innerHTML=`<div class="ex"><b class="${ok?"ok":"bad"}">${ok?"ถูกต้อง":"ยังไม่ถูก คำตอบคือ "+"กขคง"[q.a]}</b><br>${esc(q.x)}</div><div class="row" style="margin-top:10px"><button class="btn p" onclick="P.i++;showQ()">ข้อต่อไป</button></div>`};
+
+// ---------- สอบจำลอง ----------
+R.mock=()=>{$("#app").innerHTML=`<div class="card"><h2>สอบจำลอง</h2><p>สุ่มโจทย์ทุกวิชาตามสัดส่วนข้อสอบจริง (คิดวิเคราะห์ 50% อังกฤษ 25% ข้าราชการที่ดี 25%) จับเวลา ไม่เห็นเฉลยจนกว่าจะส่ง</p>
+<div class="row"><select id="mn"><option value="20">20 ข้อ · 36 นาที</option><option value="40">40 ข้อ · 72 นาที</option></select><button class="btn p" onclick="startM()">เริ่มสอบ</button></div>
+<p class="k">เวลาเทียบจากของจริง 100 ข้อ 3 ชั่วโมง (≈1.8 นาทีต่อข้อ) โจทย์ในเว็บมีจำกัด ใช้ข้อสอบเสมือนจริงในหน้า "แหล่งฟรี" เสริมด้วย</p></div><div id="qa"></div>`};
+let M=null;
+window.startM=()=>{const n=+$("#mn").value,pick=(arr,k)=>arr.sort(()=>Math.random()-.5).slice(0,k);
+const an=Q.filter(q=>GROUP[q.s]=="analytic"),en=Q.filter(q=>q.s=="eng"),lw=Q.filter(q=>q.s=="law");
+const list=[...pick(lw,n/4),...pick(en,n/4),...pick(an,n/2)];M={list,ans:{},end:Date.now()+n*1.8*60000};
+$("#qa").innerHTML=`<div class="card" style="position:sticky;top:96px;z-index:2"><div class="row" style="justify-content:space-between"><span>เหลือเวลา <span class="timer" id="tm"></span></span><button class="btn p" onclick="submitM()">ส่งคำตอบ</button></div></div>`+
+list.map((q,k)=>`<div class="card"><div class="k">ข้อ ${k+1} · ${SUBJ[q.s]}</div><div class="q">${esc(q.q)}</div>${q.c.map((c,i)=>`<label class="ch"><input type="radio" name="m${k}" value="${i}" onchange="M.ans[${k}]=${i}"> ${"กขคง"[i]}. ${esc(c)}</label>`).join("")}</div>`).join("")+`<div class="card">${pad()}</div>`;initPad();
+const tick=()=>{const s=Math.max(0,Math.round((M.end-Date.now())/1000));$("#tm").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");if(!s)submitM()};tick();window._t=setInterval(tick,1000)};
+window.submitM=()=>{clearInterval(window._t);const g={analytic:[0,0],eng:[0,0],law:[0,0]};
+M.list.forEach((q,k)=>{const ok=M.ans[k]==q.a;g[GROUP[q.s]][1]++;if(ok)g[GROUP[q.s]][0]++;st.log.push({id:q.id,ok,t:Date.now()});if(!ok&&!st.wrong.includes(q.id))st.wrong.push(q.id)});save();
+const th={analytic:.6,eng:.5,law:.6};
+$("#qa").innerHTML=`<div class="card"><h2>ผลสอบจำลอง</h2><table><tr><th>วิชา</th><th>ถูก</th><th>%</th><th>เกณฑ์</th></tr>${Object.entries(g).map(([k,[o,n]])=>`<tr><td>${SUBJ_FULL[k].n}</td><td>${o}/${n}</td><td class="${o/n>=th[k]?"ok":"bad"}">${Math.round(o/n*100)}%</td><td>ไม่ต่ำกว่า ${th[k]*100}%</td></tr>`).join("")}</table></div>`+
+M.list.map((q,k)=>{const a=M.ans[k],ok=a==q.a;return `<div class="card"><div class="k">ข้อ ${k+1} · <span class="${ok?"ok":"bad"}">${ok?"ถูก":"ผิด"}</span></div><div class="q">${esc(q.q)}</div><div>ตอบ: ${a==null?"ไม่ได้ตอบ":"กขคง"[a]+". "+esc(q.c[a])} · เฉลย: <b>${"กขคง"[q.a]}. ${esc(q.c[q.a])}</b></div><div class="ex">${esc(q.x)}</div></div>`}).join("");window.scrollTo(0,0)};
+
+// ---------- ทวนข้อผิด ----------
+R.review=()=>{const ws=Q.filter(q=>st.wrong.includes(q.id));$("#app").innerHTML=`<div class="card"><h2>ข้อที่เคยผิด (${ws.length})</h2>${ws.length?`<p class="k">ทำใหม่จนถูก ข้อนั้นจะหายจากรายการเอง</p><button class="btn p" onclick="P.fromReview=1;startP(Q.filter(q=>st.wrong.includes(q.id)))">ทำข้อที่ผิดใหม่</button>`:`<p>ยังไม่มีข้อที่ผิด</p>`}</div><div id="qa"></div>`};
+
+// ---------- ชีท ----------
+R.sheet=()=>{$("#app").innerHTML=SHEETS.map(s=>`<div class="card"><h2>${esc(s.h)}</h2>${s.b.map(([h,b])=>`<details><summary>${esc(h)}</summary><p style="margin:8px 0 0">${esc(b)}</p></details>`).join("")}<div class="row" style="margin-top:8px"><button class="btn" onclick="location.hash='practice';setTimeout(()=>{$('#fs').value='${s.s}';$('#fs').onchange();startP()},50)">ฝึกหัวข้อนี้</button></div></div>`).join("")};
+
+// ---------- แผน ----------
+R.plan=()=>{$("#app").innerHTML=`
+<div class="card"><h2>วิเคราะห์จากคะแนนปี 69</h2><ul>
+<li><b>จุดแข็ง</b> ภาษาอังกฤษ 28–38/50 ผ่านทุกรอบ ไม่ต้องทุ่มเวลาเพิ่ม แค่รักษามือ</li>
+<li><b>จุดอ่อนหลัก</b> คิดวิเคราะห์ 40–46/100 ขาดราว 7–10 ข้อ ข่าวดีคือขยับมาจาก 40 เป็น 46 แล้ว</li>
+<li><b>จุดเสี่ยง</b> ข้าราชการที่ดี 20–30/50 ผันผวน แปลว่ายังจำตัวบทไม่แม่น เป็นวิชาที่ท่องแล้วได้คะแนนเร็วที่สุด</li></ul></div>
+<div class="card"><h2>แผน 8 สัปดาห์</h2><table>
+<tr><th>สัปดาห์</th><th>เน้น</th></tr>
+<tr><td>1–2</td><td>ท่องชีทกฎหมาย 5 ฉบับให้ได้ตัวเลข (15 วัน, 30 วัน, 7 ประการ) + เงื่อนไขสัญลักษณ์ทุกวัน</td></tr>
+<tr><td>3–4</td><td>อนุกรม 5 แบบ + ร้อยละ/กำไรขาดทุน วันละ 20 ข้อ จับเวลา ข้อละไม่เกิน 1.5 นาที</td></tr>
+<tr><td>5–6</td><td>ภาษาไทยอ่านจับใจความ + เงื่อนไขภาษา (วาดวงกลม) + ข้อมูลเพียงพอ</td></tr>
+<tr><td>7–8</td><td>สอบจำลองเต็มชุดสัปดาห์ละ 2 ครั้ง ทวนเฉพาะข้อที่ผิด</td></tr></table>
+<p class="k">วันละ 60–90 นาทีพอ ทำต่อเนื่องสำคัญกว่าทำยาว</p></div>
+<div class="card"><h2>ทริคในห้องสอบ</h2><ul>
+<li>ทำ <b>ข้าราชการที่ดี</b> ก่อน (~25 นาที) แล้ว <b>อังกฤษ</b> (~30 นาที) เหลือเวลาราว 2 ชั่วโมงให้คิดวิเคราะห์</li>
+<li>ในคิดวิเคราะห์ เก็บ <b>เงื่อนไขสัญลักษณ์ อุปมาอุปไมย ภาษาไทย</b> ก่อน เพราะเร็วและแม่น แล้วค่อยไปคำนวณ</li>
+<li>ข้อไหนเกิน 2 นาที ข้ามทันที ทำเครื่องหมายไว้ กลับมาทีหลัง</li>
+<li>ไม่มีหักคะแนน ห้ามเว้นว่าง เหลือ 5 นาทีสุดท้ายให้เดาที่เหลือทั้งหมด</li>
+<li>ข้อคำนวณ ดูตัวเลือกก่อน ถ้าห่างกันมาก ประมาณค่าแทนคิดละเอียด</li>
+<li>ข้อสถานการณ์จริยธรรม ตัดข้อสุดโต่ง เลือกข้อที่ถูกกฎ + ประโยชน์ส่วนรวม + สุภาพ</li></ul></div>`};
+
+// ---------- แหล่งฟรี ----------
+R.res=()=>{$("#app").innerHTML=`<div class="card"><h2>แหล่งเรียนและข้อสอบฟรี</h2>${RES.map(([n,u,d])=>`<details open><summary><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></summary><p class="k" style="margin:4px 0 0">${esc(d)}</p></details>`).join("")}</div>
+<div class="card note">ข้อสอบจริงของ ก.พ. ไม่เปิดเผยต่อสาธารณะ โจทย์ในเว็บนี้เป็น "แนวข้อสอบ" ที่เขียนขึ้นตามโครงสร้างและหัวข้อจริง เฉลยตรวจแล้วทุกข้อ</div>`};
+
+// ---------- เกณฑ์ ----------
+R.rules=()=>{$("#app").innerHTML=`<div class="card"><h2>โครงสร้างข้อสอบภาค ก ระดับปริญญาตรี</h2>
+<table><tr><th>วิชา</th><th>ข้อ</th><th>คะแนน</th><th>เกณฑ์ผ่าน</th></tr>
+<tr><td>ความสามารถในการคิดวิเคราะห์ (ภาษา นามธรรม ปริมาณ)</td><td>50</td><td>100</td><td>ไม่ต่ำกว่า 60%</td></tr>
+<tr><td>ภาษาอังกฤษ</td><td>25</td><td>50</td><td>ไม่ต่ำกว่า 50%</td></tr>
+<tr><td>ความรู้และลักษณะการเป็นข้าราชการที่ดี</td><td>25</td><td>50</td><td>ไม่ต่ำกว่า 60%</td></tr></table>
+<p class="k">รวม 100 ข้อ 200 คะแนน เวลา 3 ชั่วโมง ต้องผ่านทุกวิชา ตรวจสอบเกณฑ์ล่าสุดกับประกาศที่ job3.ocsc.go.th ก่อนสมัครเสมอ</p></div>
+<div class="card"><h2>หัวข้อข้าราชการที่ดีที่ต้องอ่าน</h2><ul><li>พ.ร.บ. ระเบียบบริหารราชการแผ่นดิน 2534</li><li>พ.ร.ฎ. หลักเกณฑ์และวิธีการบริหารกิจการบ้านเมืองที่ดี 2546</li><li>พ.ร.บ. วิธีปฏิบัติราชการทางปกครอง 2539</li><li>พ.ร.บ. ความรับผิดทางละเมิดของเจ้าหน้าที่ 2539</li><li>พ.ร.บ. มาตรฐานทางจริยธรรม 2562</li><li>เจตคติ จริยธรรม และสถานการณ์การทำงาน</li></ul><a class="btn" href="#sheet" style="text-decoration:none">ไปที่ชีทสรุป</a></div>`};
+route();
+</script></body></html>
