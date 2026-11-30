@@ -396,33 +396,58 @@ So far, so good.|conv.|จนถึงตอนนี้ก็ดีอยู่
 Could be better.|conv.|ก็ไม่ค่อยดีเท่าไร
 Can't complain.|conv.|ก็โอเค ไม่มีอะไรให้บ่น`};
 const VOC=[];Object.entries(VOC_RAW).forEach(([g,t])=>t.trim().split("\n").forEach(l=>{const[w,p,m]=l.split("|");if(w&&m)VOC.push({w:w.trim(),p:p.trim(),m:m.trim(),g})}));
-const VGROUPS=Object.keys(VOC_RAW);
+// เพิ่มคำพื้นฐาน NGSL แบ่งระดับตามความถี่ (ข้ามคำที่มีในหมวดด้านบนแล้ว)
+const LEVELS=[[500,"ระดับ 1 · คำใช้บ่อยที่สุด 1–500"],[1000,"ระดับ 2 · คำที่ 501–1000"],[1500,"ระดับ 3 · คำที่ 1001–1500"],[2000,"ระดับ 4 · คำที่ 1501–2000"],[2500,"ระดับ 5 · คำที่ 2001–2500"],[9999,"ระดับ 6 · คำที่ 2501–2809"]];
+(()=>{if(typeof NGSL_RAW=="undefined")return;const have=new Set(VOC.map(v=>v.w.toLowerCase()));NGSL_RAW.split("|").forEach((r,i)=>{const[w,p,m]=r.split("~");if(!w||have.has(w.toLowerCase()))return;const g=LEVELS.find(l=>i<l[0])[1];VOC.push({w,p,m,g,rk:i+1})})})();
+const VGROUPS=[...new Set(VOC.map(v=>v.g))];
+const vslug=w=>w.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"").slice(0,60);
 
 // ---------- แฟลชการ์ด (ทบทวนแบบกล่อง Leitner 5 กล่อง) ----------
 const BOXDAYS=[0,1,2,4,7,15];
 const VS={get(){return LS.get("voc",{})},set(v){LS.set("voc",v)}};
 const vDue=(r)=>!r||r.due<=Date.now();
-function vQueue(g){const st=VS.get(),list=VOC.filter(x=>!g||x.g==g);const due=list.filter(x=>st[x.w]&&vDue(st[x.w])),fresh=list.filter(x=>!st[x.w]);return [...due.sort(()=>Math.random()-.5),...fresh.slice(0,Math.max(0,20-due.length))]}
-const say=w=>{try{const u=new SpeechSynthesisUtterance(w.replace(/\.\.\.|…/g," ").replace(/\(.*?\)/g,""));u.lang="en-US";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+function vQueue(g){const st=VS.get(),list=VOC.filter(x=>!g||x.g==g);const due=list.filter(x=>st[x.w]&&vDue(st[x.w])),fresh=list.filter(x=>!st[x.w]);const per=LS.get("vper",20);return [...due.sort(()=>Math.random()-.5),...fresh.slice(0,Math.max(0,per-due.length))]}
+// เสียง: ไฟล์เสียงที่สร้างไว้ก่อน (OmniVoice) ถ้าไม่มีใช้เสียงของเครื่อง เลือกเสียงอังกฤษที่ชัดที่สุด
+let _vAudio=null;
+function ttsVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));const pref=[/Samantha/i,/Ava/i,/Google US English/i,/Aria/i,/Jenny/i,/Zira/i,/en-US/i];for(const p of pref){const v=vs.find(x=>p.test(x.name)||p.test(x.lang));if(v)return v}return vs[0]||null}
+const sayTTS=w=>{try{const u=new SpeechSynthesisUtterance(w.replace(/\.\.\.|…/g," ").replace(/\(.*?\)/g,""));u.lang="en-US";const v=ttsVoice();if(v)u.voice=v;u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+const say=w=>{try{if(_vAudio)_vAudio.pause();const a=new Audio(`audio/voc/${vslug(w)}.mp3`);_vAudio=a;a.onerror=()=>sayTTS(w);a.play().catch(()=>sayTTS(w))}catch(e){sayTTS(w)}};
 window.vSay=i=>say(VC.q[i]?VC.q[i].w:"");
+// รูปประกอบที่ผู้ใช้ใส่เอง (เก็บในเครื่อง)
+const VIMG={};
+async function vImg(w){if(VIMG[w]!==undefined)return VIMG[w];try{const r=await DB.get("notes","vimg:"+w);VIMG[w]=r&&r.blob?URL.createObjectURL(r.blob):null}catch(e){VIMG[w]=null}return VIMG[w]}
+window.vAddImg=async inp=>{const f=inp.files[0];if(!f)return;const w=VC.q[VC.i].w;await DB.put("notes",{id:"vimg:"+w,vimg:1,blob:f,t:Date.now()});VIMG[w]=URL.createObjectURL(f);vShow()};
+window.vDelImg=async()=>{const w=VC.q[VC.i].w;await DB.del("notes","vimg:"+w);VIMG[w]=null;vShow()};
+// สีตามชนิดคำ + ภาพประกอบตามหมวด
+const POSC={"n.":["#6c63d9","#8b85f0","คำนาม"],"v.":["#2f9e7a","#55c49a","คำกริยา"],"adj.":["#e8964a","#f2b56f","คุณศัพท์"],"adv.":["#e0607e","#f08aa2","กริยาวิเศษณ์"],"phr.v.":["#3b82c4","#62a5e0","กริยาวลี"],"phr.":["#3b82c4","#62a5e0","วลี"],"conv.":["#0f9bb0","#3cc2d4","ประโยคสนทนา"],"prep.":["#7a5bd1","#9d84e6","บุพบท"],"conj.":["#a0569b","#c47dbf","คำเชื่อม"]};
+const posOf=p=>POSC[p]||POSC[p.split("/")[0]]||["#5b6275","#8a90a2","คำ"];
+const GIC=[[/ราชการ|สำนักงาน/,'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>'],[/กริยา/,'<circle cx="13" cy="4" r="2"/><path d="M8 21l3-7 3 3v5M7 12l4-4 4 2 3 3"/>'],[/คุณศัพท์/,'<path d="M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3.2-5.4 3.2 1.3-6L3.3 9.2l6.1-.6z"/>'],[/นาม/,'<path d="M4 4h16v16H4zM4 9h16M9 4v16"/>'],[/วลี/,'<path d="M4 12h6M14 12h6M10 9l4 3-4 3"/>'],[/สนทนา/,'<path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'],[/ระดับ/,'<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>']];
+const gIco=g=>{const f=GIC.find(x=>x[0].test(g));return f?f[1]:GIC[6][1]};
 const VC={q:[],i:0,g:"",flip:false,mode:"card",ok:0,n:0};
-XR.vocab=(g,mode)=>{g=VGROUPS[+g]!==undefined&&g!==""?VGROUPS[+g]:"";VC.g=g;VC.mode=mode=="quiz"?"quiz":"card";const st=VS.get();
+XR.vocab=(g,mode)=>{g=g!==undefined&&g!==""&&VGROUPS[+g]?VGROUPS[+g]:"";VC.g=g;VC.mode=mode=="quiz"?"quiz":"card";const st=VS.get();
  const cnt=b=>VOC.filter(x=>(!g||x.g==g)&&(st[x.w]?st[x.w].b:0)==b).length,learned=VOC.filter(x=>(!g||x.g==g)&&st[x.w]&&st[x.w].b>=4).length,tot=VOC.filter(x=>!g||x.g==g).length;
- VC.q=vQueue(g);VC.i=0;VC.flip=false;VC.ok=0;VC.n=0;const gi=g?VGROUPS.indexOf(g):"";
- $("#app").innerHTML=`<div class="card"><h2>คำศัพท์</h2><div class="chips" style="margin-top:0">${[["",""],...VGROUPS.map((x,i)=>[x,i])].map(([x,i])=>`<a href="#vocab/${i}${VC.mode=="quiz"?"/quiz":""}" class="${x==g?"on":""}">${x||"ทุกหมวด"}</a>`).join("")}</div>
- <div class="vbox">${[0,1,2,3,4,5].map(b=>`<div><b>${cnt(b)}</b><span>${b==0?"ยังไม่เริ่ม":b>=4?"กล่อง "+b+" (จำได้)":"กล่อง "+b}</span></div>`).join("")}</div>
- ${bar(learned,tot,null,"var(--ok)")}<p class="k" style="margin:6px 0 0">จำได้แล้ว ${learned}/${tot} คำ · ตอบถูกคำจะเลื่อนกล่อง ทบทวนห่างขึ้น (1, 2, 4, 7, 15 วัน) ตอบผิดกลับกล่อง 1 · วันนี้มี ${VC.q.length} คำ</p>
- <div class="row" style="margin-top:12px"><a class="btn ${VC.mode=="card"?"p":""}" href="#vocab/${gi}">แฟลชการ์ด</a><a class="btn ${VC.mode=="quiz"?"p":""}" href="#vocab/${gi}/quiz">ทดสอบเลือกคำตอบ</a><a class="btn" href="#vocab/${gi}/list" onclick="event.preventDefault();vList()">ดูคำทั้งหมด</a></div></div><div id="vc"></div>`;
+ VC.q=vQueue(g);VC.i=0;VC.flip=false;VC.ok=0;VC.n=0;const gi=g?VGROUPS.indexOf(g):"";const per=LS.get("vper",20);
+ $("#app").innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">คำศัพท์ ${VOC.length.toLocaleString()} คำ</h2><span class="k">จำได้แล้ว ${VOC.filter(x=>st[x.w]&&st[x.w].b>=4).length} คำ</span></div>
+ <div class="row" style="margin-top:12px"><select onchange="location.hash='vocab/'+this.value+'${VC.mode=="quiz"?"/quiz":""}'"><option value="">ทุกหมวด (${VOC.length})</option>${VGROUPS.map((x,i)=>`<option value="${i}" ${x==g?"selected":""}>${esc(x)} (${VOC.filter(v=>v.g==x).length})</option>`).join("")}</select>
+ <select onchange="LS.set('vper',+this.value);route()">${[10,20,30,50].map(n=>`<option value="${n}" ${n==per?"selected":""}>คำใหม่วันละ ${n} คำ</option>`).join("")}</select></div>
+ <div class="vbox">${[0,1,2,3,4,5].map(b=>`<div class="b${b}"><b>${cnt(b)}</b><span>${b==0?"ยังไม่เริ่ม":b>=4?"กล่อง "+b+" จำได้":"กล่อง "+b}</span></div>`).join("")}</div>
+ ${bar(learned,tot,null,"var(--ok)")}<p class="k" style="margin:6px 0 0">ตอบถูกคำจะเลื่อนกล่อง และทบทวนห่างขึ้นเป็น 1, 2, 4, 7, 15 วัน ตอบผิดกลับไปกล่อง 1 · รอบนี้มี ${VC.q.length} คำ</p>
+ <div class="row" style="margin-top:12px"><a class="btn ${VC.mode=="card"?"p":""}" href="#vocab/${gi}">แฟลชการ์ด</a><a class="btn ${VC.mode=="quiz"?"p":""}" href="#vocab/${gi}/quiz">ทดสอบเลือกคำตอบ</a><button class="btn" onclick="vList()">ดูคำทั้งหมด</button></div></div><div id="vc"></div>
+ <p class="k" style="text-align:center">รายการคำพื้นฐาน: New General Service List (CC BY-SA 4.0) · เสียงอ่านสร้างด้วย OmniVoice (Apache-2.0)</p>`;
  if(mode=="list")return vList();vShow()};
 function vMark(w,ok){const st=VS.get(),r=st[w]||{b:0};r.b=ok?Math.min(5,(r.b||0)+1):1;r.due=Date.now()+BOXDAYS[r.b]*864e5-36e5;r.t=Date.now();st[w]=r;VS.set(st);act("q");if(ok)act("ok")}
-function vShow(){const box=$("#vc");if(!box)return;if(VC.i>=VC.q.length){box.innerHTML=`<div class="card" style="text-align:center"><h2>ครบรอบวันนี้แล้ว</h2>${VC.n?`<p>ถูก ${VC.ok}/${VC.n}</p>`:""}<p class="k">กลับมาพรุ่งนี้ คำที่ถึงรอบทบทวนจะขึ้นมาเอง หรือเลือกหมวดอื่นด้านบน</p><button class="btn p" onclick="route()">เริ่มรอบใหม่</button></div>`;return}
- const x=VC.q[VC.i],head=`<div class="row" style="justify-content:space-between"><span class="k">${VC.i+1} / ${VC.q.length} · ${esc(x.g)}</span><button class="btn" onclick="vSay(${VC.i})">ฟังเสียง</button></div>`;
- if(VC.mode=="card"){box.innerHTML=`<div class="card">${head}<div class="fc ${VC.flip?"f":""}" onclick="vFlip()"><div class="fcf"><b>${esc(x.w)}</b><span class="k">${esc(x.p)}</span><span class="k" style="margin-top:14px">แตะเพื่อดูความหมาย</span></div><div class="fcb"><b>${esc(x.m)}</b><span class="k">${esc(x.w)} · ${esc(x.p)}</span></div></div>
-  <div class="row" style="justify-content:center;margin-top:12px">${VC.flip?`<button class="btn" onclick="vAns(0)">ยังจำไม่ได้</button><button class="btn p" onclick="vAns(1)">จำได้</button>`:`<button class="btn p" onclick="vFlip()">เปิดดูความหมาย</button>`}</div></div>`}
+async function vShow(){const box=$("#vc");if(!box)return;if(VC.i>=VC.q.length){box.innerHTML=`<div class="card" style="text-align:center"><h2>ครบรอบนี้แล้ว</h2>${VC.n?`<p>ถูก ${VC.ok}/${VC.n}</p>`:""}<p class="k">คำที่ถึงรอบทบทวนจะขึ้นมาเองในวันถัดไป หรือเลือกหมวดอื่นด้านบน</p><button class="btn p" onclick="route()">เริ่มรอบใหม่</button></div>`;return}
+ const x=VC.q[VC.i],[c1,c2,pn]=posOf(x.p),img=await vImg(x.w);if(VC.q[VC.i]!==x)return;
+ const head=`<div class="row" style="justify-content:space-between"><span class="k">${VC.i+1} / ${VC.q.length} · ${esc(x.g)}</span><div class="row" style="gap:6px"><button class="btn" onclick="vSay(${VC.i})">ฟังเสียง</button><label class="btn">${img?"เปลี่ยนรูป":"ใส่รูป"}<input type="file" accept="image/*" hidden onchange="vAddImg(this)"></label>${img?`<button class="btn" onclick="vDelImg()">ลบรูป</button>`:""}</div></div>`;
+ const art=img?`<img class="fci" src="${img}" alt="">`:`<svg class="fcg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${gIco(x.g)}</svg>`;
+ if(VC.mode=="card"){box.innerHTML=`<div class="card">${head}<div class="fc ${VC.flip?"f":""}" onclick="vFlip()" style="--c1:${c1};--c2:${c2}"><div class="fcf">${art}<span class="pos">${pn} · ${esc(x.p)}</span><b>${esc(x.w)}</b><span class="tap">แตะเพื่อดูความหมาย</span></div><div class="fcb">${img?`<img class="fci sm" src="${img}" alt="">`:""}<span class="pos">${pn}</span><b>${esc(x.m)}</b><span class="k">${esc(x.w)}${x.rk?" · อันดับความถี่ "+x.rk:""}</span></div></div>
+  <div class="row" style="justify-content:center;margin-top:12px">${VC.flip?`<button class="btn bad" onclick="vAns(0)">ยังจำไม่ได้</button><button class="btn p" onclick="vAns(1)">จำได้</button>`:`<button class="btn p" onclick="vFlip()">เปิดดูความหมาย</button>`}</div></div>`;if(!VC.flip&&LS.get("vauto",1))say(x.w)}
  else{if(!x._o){const pool=VOC.filter(y=>y.w!=x.w&&y.p.split("/")[0]==x.p.split("/")[0]);const ds=[];while(ds.length<3&&pool.length){const y=pool.splice(Math.floor(Math.random()*pool.length),1)[0];if(!ds.some(d=>d.m==y.m)&&y.m!=x.m)ds.push(y)}x._o=[x,...ds].sort(()=>Math.random()-.5)}
-  box.innerHTML=`<div class="card">${head}<div class="q" style="font-size:26px;text-align:center;margin:18px 0">${esc(x.w)} <span class="k">${esc(x.p)}</span></div><div id="chs">${x._o.map((o,i)=>`<button class="ch" onclick="vPick(${i})"><span class="cl">${"กขคง"[i]}</span>${esc(o.m)}</button>`).join("")}</div><div id="vex"></div></div>`}}
-window.vFlip=()=>{VC.flip=!VC.flip;if(VC.flip)say(VC.q[VC.i].w);vShow()};
+  box.innerHTML=`<div class="card">${head}<div class="fcq" style="--c1:${c1};--c2:${c2}">${art}<b>${esc(x.w)}</b><span>${pn} · ${esc(x.p)}</span></div><div id="chs">${x._o.map((o,i)=>`<button class="ch" onclick="vPick(${i})"><span class="cl">${"กขคง"[i]}</span>${esc(o.m)}</button>`).join("")}</div><div id="vex"></div></div>`;say(x.w)}}
+window.vFlip=()=>{VC.flip=!VC.flip;vShow()};
 window.vAns=ok=>{const x=VC.q[VC.i];vMark(x.w,ok);VC.n++;if(ok)VC.ok++;else VC.q.push({...x,_o:null});VC.i++;VC.flip=false;vShow()};
-window.vPick=i=>{const x=VC.q[VC.i];if($("#vex").innerHTML)return;const ok=x._o[i]==x;$$("#chs .ch").forEach((b,j)=>{b.disabled=true;if(x._o[j]==x)b.classList.add("r");else if(j==i)b.classList.add("w")});say(x.w);
+window.vPick=i=>{const x=VC.q[VC.i];if($("#vex").innerHTML)return;const ok=x._o[i]==x;$$("#chs .ch").forEach((b,j)=>{b.disabled=true;if(x._o[j]==x)b.classList.add("r");else if(j==i)b.classList.add("w")});
  vMark(x.w,ok);VC.n++;if(ok)VC.ok++;$("#vex").innerHTML=`<div class="row" style="margin-top:10px"><button class="btn p" onclick="VC.i++;vShow()">ข้อต่อไป</button></div>`};
-window.vList=()=>{const st=VS.get(),list=VOC.filter(x=>!VC.g||x.g==VC.g);$("#vc").innerHTML=`<div class="card"><div class="tw"><table class="vt"><tr><th>คำ</th><th>ความหมาย</th><th>กล่อง</th></tr>${list.map(x=>`<tr><td><b>${esc(x.w)}</b> <span class="k">${esc(x.p)}</span></td><td>${esc(x.m)}</td><td>${st[x.w]?st[x.w].b:"-"}</td></tr>`).join("")}</table></div></div>`};
+window.vList=()=>{const st=VS.get(),list=VOC.filter(x=>!VC.g||x.g==VC.g);$("#vc").innerHTML=`<div class="card"><input id="vsrch" placeholder="ค้นหาคำหรือความหมาย" style="width:100%;margin-bottom:10px" oninput="vFilter(this.value)"><div class="tw"><table class="vt" id="vtb">${list.map(x=>{const[c1]=posOf(x.p);return `<tr><td><button class="btn sm" onclick="say('${x.w.replace(/'/g,"\\'")}')" aria-label="ฟัง">ฟัง</button></td><td><b>${esc(x.w)}</b> <span class="posb" style="--c1:${c1}">${esc(x.p)}</span></td><td>${esc(x.m)}</td><td>${st[x.w]?st[x.w].b:"-"}</td></tr>`}).join("")}</table></div></div>`};
+window.vFilter=q=>{q=q.trim().toLowerCase();$$("#vtb tr").forEach(r=>r.hidden=q&&!r.textContent.toLowerCase().includes(q))};
+window.say=say;
