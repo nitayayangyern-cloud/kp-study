@@ -43,7 +43,7 @@ const GOAL=20;
 
 // ---------- ชุดฝึก ----------
 const CATS=[["calc","คำนวณ"],["logic","เหตุผล"],["thai","ภาษาไทย"],["eng","อังกฤษ"],["law","กฎหมาย"],["real","ข้อสอบจริงปี 69"]];
-const GENCAT={calc:["series","percent","word"],logic:["symbol"]};
+const GENCAT={calc:["series","percent","word","math","table"],logic:["symbol","verbal"],eng:["tense","sva"]};
 const lawName=k=>{const L=LAWS.find(l=>l.k==k);return L?(k=="rule2566"?"วิ.ปกครอง":L.a):null};
 function bankSets(cat){const qs=cat=="real"?Q.filter(q=>q.t==REAL):Q.filter(q=>q.s==cat&&q.t!=REAL);
  const key=q=>cat=="real"?SUBJ[q.s].replace("คิดวิเคราะห์ · ",""):cat=="law"?(q.r?lawName(q.r):q.t):q.t;
@@ -86,7 +86,7 @@ function showQ(){if(P.i>=P.list.length)return finishSet();const q=P.list[P.i],n=
  $("#app").innerHTML=`<div class="card sticky qhead"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b class="rt">${esc(P.title)}</b><span class="k" style="flex:none">ข้อ ${P.i+1} / ${n} · ตอบแล้ว ${P.ans.filter(a=>a!=null).length}</span></div>${bar(P.i,n,null,"var(--pri)")}<div class="row"><button class="btn" onclick="openScratch()">ทดเลข</button>${TIPS[q.t]?`<button class="btn" onclick="$('#tip').hidden=!$('#tip').hidden">ทริค</button>`:""}<span style="flex:1"></span><a class="btn" href="#practice/${P.id.split(":")[1]||""}">ออก</a></div></div>
  ${P.resumed?`<div class="card note row" style="justify-content:space-between">ทำต่อจากที่ค้างไว้ ตอบไปแล้ว ${P.i}/${n} ข้อ ถูก ${P.ok} ข้อ<button class="btn" onclick="restartSet(P.id)">เริ่มชุดนี้ใหม่</button></div>`:""}
  ${re&&P.i==0?`<div class="card note">กำลังทำซ้ำ ชุดนี้เคยได้ ${re.ok}/${re.n} เมื่อทำจบ คะแนนใหม่จะแทนที่คะแนนเดิม</div>`:""}
- <div class="card"><div>${tagsOf(q)}</div><div id="tip" class="ex" hidden><b>ทริค</b> ${esc(TIPS[q.t]||"")}</div><div class="q">${esc(q.q)}</div><div id="chs">${q.c.map((c,i)=>`<button class="ch" onclick="pick(${i})"><span class="cl">${"กขคง"[i]}</span>${esc(c)}</button>`).join("")}</div><div id="ex"></div></div><div class="card">${padHTML(q.id)}</div>`;mountPads()}
+ <div class="card"><div>${tagsOf(q)}</div><div id="tip" class="ex" hidden><b>ทริค</b> ${esc(TIPS[q.t]||"")}</div><div class="q">${qTxt(q)}</div><div id="chs">${q.c.map((c,i)=>`<button class="ch" onclick="pick(${i})"><span class="cl">${"กขคง"[i]}</span>${esc(c)}</button>`).join("")}</div><div id="ex"></div></div><div class="card">${padHTML(q.id)}</div>`;mountPads()}
 window.pick=i=>{const q=P.list[P.i];if($("#ex").innerHTML)return;const ok=i==q.a;$$(".ch").forEach((b,j)=>{b.disabled=true;if(j==q.a)b.classList.add("r");else if(j==i)b.classList.add("w")});
  P.ans[P.i]=i;if(ok)P.ok++;logAns(q,ok,P.fromReview);saveProg();
  $("#ex").innerHTML=`<div class="ex"><b class="${ok?"ok":"bad"}">${ok?"ถูกต้อง":"ยังไม่ถูก คำตอบคือ "+"กขคง"[q.a]}</b><br>${esc(q.x).replace(/\n/g,"<br>")}${q.r?`<div style="margin-top:6px"><a href="#read/${q.r}">เปิดอ่านตัวบท ${esc((LAWS.find(l=>l.k==q.r)||{}).s||"")}</a></div>`:""}</div><div class="row" style="margin-top:10px"><button class="btn p" onclick="P.i++;P.resumed=false;showQ();scrollTo(0,0)">${P.i+1<P.list.length?"ข้อต่อไป":"ดูผล"}</button></div>`};
@@ -97,7 +97,7 @@ function finishSet(){const n=P.list.length,ok=P.ok,pct=Math.round(ok/n*100);if(P
  const back=P.id.split(":")[1]||"";const wrongs=P.list.map((q,i)=>[q,P.ans[i]]).filter(([q,a])=>a!=q.a);
  $("#app").innerHTML=`<div class="card"><h2>จบชุดแล้ว</h2><div class="v ${pct>=60?"ok":"bad"}">${ok}/${n} <span class="k">(${pct}%)</span></div>${bar(ok,n,n*.6,pct>=60?"var(--ok)":"var(--red)")}<p class="k">${pct>=80?"แม่นมาก ไปชุดถัดไปได้เลย":pct>=60?"ผ่านเกณฑ์ ทวนข้อที่ผิดอีกรอบจะยิ่งแน่น":"ยังต่ำกว่าเกณฑ์ 60% อ่านเฉลยข้อที่ผิดด้านล่างแล้วลองทำซ้ำ"}</p>
  <div class="row">${P.next?`<a class="btn p" href="#set/${encodeURIComponent(P.next)}">ทำชุดถัดไป</a>`:""}${P.id!="custom"?`<button class="btn" onclick="const id=P.id;P.id=null;R.set(id)">ทำซ้ำ (รีคะแนน)</button>`:""}<a class="btn" href="#practice/${back}">กลับหน้ารวมชุด</a></div></div>
- ${wrongs.length?`<div class="card"><h2>ข้อที่ผิดในชุดนี้</h2>${wrongs.map(([q,a])=>`<div class="rv"><div class="q">${esc(q.q)}</div><div>ตอบ: ${a==null?"-":esc(q.c[a])} · เฉลย: <b>${esc(q.c[q.a])}</b></div><div class="ex">${esc(q.x).replace(/\n/g,"<br>")}</div></div>`).join("")}</div>`:""}`;window.scrollTo(0,0)}
+ ${wrongs.length?`<div class="card"><h2>ข้อที่ผิดในชุดนี้</h2>${wrongs.map(([q,a])=>`<div class="rv"><div class="q">${qTxt(q)}</div><div>ตอบ: ${a==null?"-":esc(q.c[a])} · เฉลย: <b>${esc(q.c[q.a])}</b></div><div class="ex">${esc(q.x).replace(/\n/g,"<br>")}</div></div>`).join("")}</div>`:""}`;window.scrollTo(0,0)}
 
 // ---------- หน้าแรก ----------
 function nextSuggestion(){for(const[c]of CATS)for(const s of bankSets(c))if(!st.sets[s.id])return s;return null}
@@ -159,7 +159,7 @@ function showMock(){const q=M.list[M.i],n=M.list.length,answered=Object.keys(M.a
  <div class="row" style="margin-top:8px"><button class="btn" onclick="$('#nav2').hidden=!$('#nav2').hidden">ผังข้อสอบ</button><button class="btn" onclick="openScratch()">ทดเลข</button><button class="btn ${M.flag[M.i]?"p":""}" onclick="M.flag[M.i]=!M.flag[M.i];saveM();showMock()">${M.flag[M.i]?"ทำเครื่องหมายแล้ว":"ทำเครื่องหมาย"}</button></div>
  <div id="nav2" class="ngrid sm" hidden>${M.list.map((x,i)=>`${i==0||M.list[i-1].s!=x.s?`<div class="nsec">${secName(x.s)}</div>`:""}<a onclick="M.i=${i};saveM();showMock()" class="${i==M.i?"cur":""} ${M.ans[i]!=null?"good":""} ${M.flag[i]?"flag":""}">${i+1}</a>`).join("")}</div></div>
  <div id="sub"></div>
- <div class="card"><div class="k">ข้อ ${M.i+1} · ${secName(q.s)}</div><div class="q">${esc(q.q)}</div>${q.c.map((c,i)=>`<button class="ch ${M.ans[M.i]==i?"sel":""}" onclick="M.ans[M.i]=${i};saveM();showMock()"><span class="cl">${"กขคง"[i]}</span>${esc(c)}</button>`).join("")}
+ <div class="card"><div class="k">ข้อ ${M.i+1} · ${secName(q.s)}</div><div class="q">${qTxt(q)}</div>${q.c.map((c,i)=>`<button class="ch ${M.ans[M.i]==i?"sel":""}" onclick="M.ans[M.i]=${i};saveM();showMock()"><span class="cl">${"กขคง"[i]}</span>${esc(c)}</button>`).join("")}
  <div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn" ${M.i?"":"disabled"} onclick="M.i--;saveM();showMock()">ข้อก่อนหน้า</button>${M.ans[M.i]!=null?`<button class="btn" onclick="delete M.ans[M.i];saveM();showMock()">ล้างคำตอบ</button>`:""}<button class="btn p" ${M.i<n-1?"":"disabled"} onclick="M.i++;saveM();showMock()">ข้อถัดไป</button></div></div><div class="card">${padHTML("mock"+M.start+"-"+M.i)}</div>`;mountPads();
  clearInterval(window._t);const tick=()=>{const s=Math.max(0,Math.round((M.end-Date.now())/1000)),el=$("#tm");if(!el){clearInterval(window._t);return}el.textContent=(s>=3600?Math.floor(s/3600)+":":"")+pad2(Math.floor(s%3600/60))+":"+pad2(s%60);el.classList.toggle("bad",s<600);if(!s)submitMock()};tick();window._t=setInterval(tick,1000)}
 function saveM(){LS.set("mockRun",M)}
@@ -174,7 +174,7 @@ function showMockResult(onlyWrong){const r=M.r,th={analytic:.6,eng:.5,law:.6};co
  $("#app").innerHTML=`<div class="card"><h2>ผลสอบจำลอง ${esc(MOCKS[M.mode].n)}</h2><div class="v ${M.pass?"ok":"bad"}">${M.pass?"ผ่านทุกวิชา":"ยังไม่ผ่าน"}</div><p class="k">ใช้เวลา ${Math.floor(mm/60)} ชม. ${mm%60} นาที จาก ${MOCKS[M.mode].min} นาที</p>
  ${Object.entries(r).map(([k,[o,n]])=>`<div class="row" style="justify-content:space-between;margin-top:8px"><span>${SUBJ_FULL[k].n}</span><span class="${o/n>=th[k]?"ok":"bad"}">${o}/${n} (${Math.round(o/n*100)}%) เกณฑ์ ${th[k]*100}%</span></div>${bar(o,n,n*th[k],o/n>=th[k]?"var(--ok)":"var(--red)")}`).join("")}
  <div class="row" style="margin-top:12px"><button class="btn ${onlyWrong?"":"p"}" onclick="showMockResult(false)">เฉลยทุกข้อ</button><button class="btn ${onlyWrong?"p":""}" onclick="showMockResult(true)">เฉพาะข้อที่ผิด</button><button class="btn" onclick="M=null;location.hash='mock'">สอบใหม่</button></div></div>`+
- M.list.map((q,i)=>[q,i]).filter(([q,i])=>!onlyWrong||M.ans[i]!=q.a).map(([q,i])=>{const a=M.ans[i],ok=a==q.a;return `<div class="card"><div class="k">ข้อ ${i+1} · ${secName(q.s)} · <span class="${ok?"ok":"bad"}">${ok?"ถูก":"ผิด"}</span></div><div class="q">${esc(q.q)}</div><div>ตอบ: ${a==null?"ไม่ได้ตอบ":esc(q.c[a])} · เฉลย: <b>${esc(q.c[q.a])}</b></div><div class="ex">${esc(q.x).replace(/\n/g,"<br>")}</div></div>`}).join("");window.scrollTo(0,0)}
+ M.list.map((q,i)=>[q,i]).filter(([q,i])=>!onlyWrong||M.ans[i]!=q.a).map(([q,i])=>{const a=M.ans[i],ok=a==q.a;return `<div class="card"><div class="k">ข้อ ${i+1} · ${secName(q.s)} · <span class="${ok?"ok":"bad"}">${ok?"ถูก":"ผิด"}</span></div><div class="q">${qTxt(q)}</div><div>ตอบ: ${a==null?"ไม่ได้ตอบ":esc(q.c[a])} · เฉลย: <b>${esc(q.c[q.a])}</b></div><div class="ex">${esc(q.x).replace(/\n/g,"<br>")}</div></div>`}).join("");window.scrollTo(0,0)}
 window.showMockResult=showMockResult;
 
 // ---------- ทวนข้อผิด ----------

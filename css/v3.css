@@ -157,3 +157,7 @@ body.nosel #app input,body.nosel #app textarea{-webkit-user-select:text;user-sel
 .fc.f .fcf{transform:rotateY(180deg)}.fc.f .fcb{transform:rotateY(360deg)}
 .vt td,.vt th{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line);font-size:14px}
 @media(max-width:420px){.vbox{grid-template-columns:repeat(3,1fr)}.fcf b{font-size:26px}}
+
+.qtb{margin:4px 0 12px;white-space:normal}.qtb table{border-collapse:collapse;min-width:100%;font-size:14px}.qtb caption{text-align:left;font-weight:600;padding:0 0 6px;color:var(--pri)}
+.qtb th,.qtb td{border:1px solid var(--line);padding:6px 10px;text-align:right}.qtb tr>th:first-child{text-align:left;background:var(--soft)}.qtb tr:first-child th{background:var(--pri2);text-align:center}
+@media(max-width:420px){.qtb th,.qtb td{padding:5px 6px;font-size:12.5px}}.qtb tr>th:first-child{white-space:nowrap}
