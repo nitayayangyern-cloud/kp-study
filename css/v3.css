@@ -236,3 +236,5 @@ body.nosel #app input,body.nosel #app textarea{-webkit-user-select:text;user-sel
 .vbox .b1 b{color:var(--red)}.vbox .b2 b,.vbox .b3 b{color:var(--amb)}.vbox .b4 b,.vbox .b5 b{color:var(--ok)}
 .posb{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--c1);color:#fff}
 .btn.sm{padding:3px 10px;font-size:12.5px}.btn.bad{border-color:var(--red);color:var(--red)}
+.newb{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;background:var(--red);color:#fff;vertical-align:middle}
+.tabs{flex-wrap:nowrap;overflow-x:auto}
