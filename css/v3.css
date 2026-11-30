@@ -114,3 +114,13 @@ aside .backbtn{margin:0 4px 12px;align-self:flex-start}
 
 body.nosel #app,body.anno .pv,.padwrap,.inkbar,.qhead,.mbar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.nosel #app input,body.nosel #app textarea{-webkit-user-select:text;user-select:text}
+
+.tlact{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:6px}
+.tlact a,.tlact button{font:inherit;font-size:12.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--pri);color:var(--pri);background:var(--card);text-decoration:none;cursor:pointer}
+.tlact .k{font-size:12px}
+.alertc{display:flex;flex-direction:column;gap:10px;padding:14px}
+.al{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.al.hot{border-color:var(--pri);background:var(--pri2)}
+.alw{flex:none;min-width:62px;text-align:center;font-weight:600;color:var(--pri);background:var(--card);border-radius:12px;padding:6px 8px;font-size:13px}
+.alt{flex:1;min-width:0;display:flex;flex-direction:column}.alt b{font-size:14.5px}
+@media(max-width:420px){.al{flex-wrap:wrap}.al .btn{width:100%}}

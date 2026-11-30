@@ -33,7 +33,7 @@ function Ink(cv,opt){
   e.preventDefault();try{getSelection().removeAllRanges()}catch(_){}try{cv.setPointerCapture(e.pointerId)}catch(_){}
   pid=e.pointerId;size();rect=cv.getBoundingClientRect();const[x,y]=pt(e),t=INK.tool;window._inkTarget=()=>api;const m=sizeMul();
   cur=t=="eraser"?{t:"x",w:+(26*m).toFixed(2),p:[x,y]}:{t:t=="hl"?"h":"p",c:t=="hl"?INK.hl:INK.color,w:+((t=="hl"?16:(e.pointerType=="pen"?2.2:2.8))*m).toFixed(2),p:[x,y]};
-  cur.pt=e.pointerType;if(cur.t=="x")ring=[e.clientX-rect.left,e.clientY-rect.top,cur.w*W()/REF/2];sched()});
+  cur.pt=e.pointerType;if(cur.t=="x")ring=[e.clientX-rect.left,e.clientY-rect.top,cur.w*W()/REF/2];if(raf){cancelAnimationFrame(raf);raf=0}frame()});
  cv.addEventListener("pointermove",e=>{if(!cur||e.pointerId!==pid)return;e.preventDefault();
   const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];if(!evs.length)evs.push(e);const min=.6/rect.width;
   for(const ev of evs){const[x,y]=pt(ev),n=cur.p.length;if(Math.abs(cur.p[n-2]-x)+Math.abs(cur.p[n-1]-y)>min)cur.p.push(x,y)}
