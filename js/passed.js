@@ -36,7 +36,7 @@ const PTOP=[["series","อนุกรม",5],["math","คณิตทั่ว�
   Q.push({id:"x69e"+(i+1),s:"eng",t,lv:2,o:1,set:"eng69",q,c:o.map(k=>c[k]),a:o.indexOf(0),x})})})();
 window.startEng69=()=>startList("อังกฤษตามโครงข้อสอบจริง 25 ข้อ (เขียนใหม่)",Q.filter(q=>q.set=="eng69"));
 XR.passed=()=>{const M=typeof mastery=="function"?mastery():null;const map={series:"series",math:"math",table:"table",symbol:"symbol",verbal:"verbal",analogy:"analogy"};
- const card=([id,t,ch])=>`<a class="pv" href="#watch/${id}"><img loading="lazy" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt=""><span><b>${esc(t)}</b><em>${esc(ch)}</em></span></a>`;
+ const card=([id,t,ch])=>`<a class="pvc" href="#watch/${id}"><img loading="lazy" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt=""><span><b>${esc(t)}</b><em>${esc(ch)}</em></span></a>`;
  $("#app").innerHTML=`<div class="hero"><div style="position:relative;z-index:1"><h2>เส้นทางจากคนสอบผ่าน</h2><p>คลิปที่ผู้สอบผ่านปีแรกแนะนำ (ไม่ลงคอร์ส) เรียงตามหัวข้อและจำนวนข้อในข้อสอบจริง กดคลิปเพื่อดูพร้อมจดโน้ต</p></div></div>
  <div class="card"><h2>เกณฑ์และเป้าที่ควรทำได้</h2><div class="tw"><table><tr><th>วิชา</th><th>ข้อ</th><th>ผ่าน</th><th>เป้าแนะนำ</th></tr><tr><td>คิดวิเคราะห์ (คณิต 35 + ไทย 15)</td><td>50</td><td>30 ข้อ (60%)</td><td>34 ข้อ = คณิต 26 + ไทย 8</td></tr><tr><td>ภาษาอังกฤษ</td><td>25</td><td>13 ข้อ (50%)</td><td>16 ข้อ</td></tr><tr><td>ข้าราชการที่ดี (กฎหมาย 6 ฉบับ)</td><td>25</td><td>15 ข้อ (60%)</td><td>16–17 ข้อ</td></tr></table></div>
  <p class="k" style="margin:8px 0 0">ข้อละ 2 คะแนน 100 ข้อ 3 ชั่วโมง ป.โท ต้องได้ 65% · ดูว่าตอนนี้แต่ละหัวข้อถึงเป้าหรือยังได้ที่ <a href="#coach">วิเคราะห์และแผน</a></p></div>
