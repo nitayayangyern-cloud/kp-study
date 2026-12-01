@@ -72,11 +72,26 @@ function randConcl(r,C,style){const vs=C.vars,x=r(),op=pick(r,style==2?[">","<",
  if(x<.88){const[a,b]=two();let c=pick(r,vs),d=pick(r,vs);let g=0;while((c==a||c==b||d==a||d==b||c==d)&&g++<30){c=pick(r,vs);d=pick(r,vs)}if(c==d||[a,b].includes(c)||[a,b].includes(d))return{L:{[a]:1},op,R:{[b]:1}};return{L:{[a]:1,[b]:1},op,R:{[c]:1,[d]:1}}}
  return{ext:r()<.5?"max":"min",v:pick(r,vs)}}
 
-function explain(c,res,vars){const s=cStr(c);
- if(res.v=="U")return `"${s}" ไม่แน่ชัด: ชุดค่าที่เข้าเงื่อนไขทั้งหมดมีทั้งแบบที่ข้อสรุปจริง เช่น ${intVals(res.xt,vars)} และแบบที่ข้อสรุปเท็จ เช่น ${intVals(res.xf,vars)}`;
- if(res.v=="T")return `"${s}" เป็นจริงเสมอ: ลองหาชุดค่าที่เข้าเงื่อนไขแต่ทำให้ข้อสรุปผิด ไม่มีเลย ตัวอย่างค่าที่เข้าเงื่อนไข ${intVals(res.xt,vars)}`;
- return `"${s}" เป็นเท็จเสมอ: ทุกชุดค่าที่เข้าเงื่อนไขทำให้ข้อสรุปผิด เช่น ${intVals(res.xf,vars)}`}
-const TIP="วิธีคิดเร็ว: ไล่สายเงื่อนไขจากตัวหนึ่งไปอีกตัว ถ้าเครื่องหมายหันทางเดียวกันตลอดสรุปได้ ถ้าสวนทางกัน = ไม่แน่ชัด ข้อสรุปที่มีผลบวกหรือตัวคูณ ให้เทียบทีละพจน์ (เช่น A > C และ B > D จึงได้ A + B > C + D) ถ้าเทียบไม่ได้ทุกพจน์ ลองแทนตัวเลขสองชุดดู";
+// ไล่สายเงื่อนไขระหว่างสองพจน์ (ใช้กับข้อสรุปที่เทียบพจน์ที่มีอยู่ในเงื่อนไขโดยตรง)
+const nk=s=>String(s).replace(/[\s\u00a0()]/g,"");
+const ek=e=>Object.keys(e).filter(v=>e[v]).sort().map(v=>(e[v]==1?"":e[v])+v).join("+");
+const FLIP={">":"<","≥":"≤","=":"=","<":">","≤":"≥","≠":"≠","≯":"≮","≮":"≯"};
+function chainPath(C,from,to){const adj={},add=(a,b,o,lab)=>{(adj[a]=adj[a]||[]).push([b,o,lab])};C.chains.forEach(ch=>ch.O.forEach((o,i)=>{const a=ek(ch.T[i].e),b=ek(ch.T[i+1].e);add(a,b,o,ch.T[i+1].s);add(b,a,FLIP[o],ch.T[i].s)}));
+ // ทุกตัวมากกว่า 0: ผลบวกมากกว่าแต่ละตัวที่บวก และ 2X มากกว่า X
+ C.chains.forEach(ch=>ch.T.forEach(t=>{const ks=Object.keys(t.e);if(ks.length>1||t.e[ks[0]]>1)ks.forEach(v=>{add(ek(t.e),v,">",v+"*");add(v,ek(t.e),"<",t.s+"*")})}));
+ const st=ek(from),en=ek(to);if(!adj[st]||!adj[en])return null;const prev={[st]:null},q=[st];while(q.length){const u=q.shift();if(u==en)break;for(const[v,o,lab]of adj[u])if(!(v in prev)){prev[v]=[u,o,lab];q.push(v)}}
+ if(!(en in prev))return null;const steps=[];let u=en;while(prev[u]){const[p,o,lab]=prev[u];steps.unshift([o,lab]);u=p}return steps}
+function chainVerdict(steps){const ops=steps.map(s=>s[0]).map(o=>o=="≯"?"≤":o=="≮"?"≥":o);if(ops.some(o=>o=="≠"))return null;const up=ops.every(o=>[">","≥","="].includes(o)),dn=ops.every(o=>["<","≤","="].includes(o));
+ if(up&&dn)return"=";if(up)return ops.includes(">")?">":"≥";if(dn)return ops.includes("<")?"<":"≤";return"mix"}
+function explain(c,res,vars,C){const s=cStr(c);let walk="";
+ if(C&&!c.ext){const steps=chainPath(C,c.L,c.R);if(steps&&steps.length){const path=tStr(c.L)+steps.map(([o,l])=>` ${o} ${l}`).join("")+(steps.some(([o,l])=>String(l).endsWith("*"))?" (* ทุกตัวมากกว่า 0 ผลบวกหรือตัวคูณจึงมากกว่าตัวเดียวเสมอ)":"");const cv=chainVerdict(steps);
+  walk=cv=="mix"?`ไล่สายจาก ${tStr(c.L)} ไป ${tStr(c.R)}: ${path} เครื่องหมายหันสวนทางกัน จึงเทียบกันตรง ๆ ไม่ได้\n   `:cv?`ไล่สายจาก ${tStr(c.L)} ไป ${tStr(c.R)}: ${path} เครื่องหมายหันทางเดียวกัน จึงได้ ${tStr(c.L)} ${cv} ${tStr(c.R)}\n   `:""}}
+ if(!walk&&!c.ext&&(Object.keys(c.L).length>1||Object.keys(c.R).length>1||Object.values({...c.L,...c.R}).some(v=>v!=1)))walk=`ข้อสรุปนี้มีผลบวกหรือตัวคูณ ให้เทียบทีละพจน์ หรือแทนตัวเลขที่เข้าเงื่อนไขลงไปตรวจ\n   `;
+ if(!walk&&c.ext)walk=`"${c.v} มีค่า${c.ext=="max"?"มาก":"น้อย"}ที่สุด" ต้องเทียบ ${c.v} กับทุกตัว ถ้ามีตัวไหนที่สรุปไม่ได้หรือ${c.ext=="max"?"มากกว่า":"น้อยกว่า"} ${c.v} ได้ ข้อสรุปนี้ก็ไม่จริงแน่นอน\n   `;
+ if(res.v=="U")return `"${s}" → ไม่แน่ชัด\n   ${walk}ลองแทนค่าที่เข้าเงื่อนไขทุกข้อ: ชุด ${intVals(res.xt,vars)} ข้อสรุปจริง แต่ชุด ${intVals(res.xf,vars)} ข้อสรุปไม่จริง ผลออกมาได้สองแบบ จึงไม่แน่ชัด`;
+ if(res.v=="T")return `"${s}" → เป็นจริง\n   ${walk}ไม่ว่าจะแทนค่าแบบไหนที่เข้าเงื่อนไข ข้อสรุปจริงทุกครั้ง เช่น ${intVals(res.xt,vars)}`;
+ return `"${s}" → เป็นเท็จ\n   ${walk}ทุกชุดค่าที่เข้าเงื่อนไขทำให้ข้อสรุปไม่จริง เช่น ${intVals(res.xf,vars)}`}
+const TIP="ไล่สายเงื่อนไขจากตัวหนึ่งไปอีกตัว ถ้าเครื่องหมายหันทางเดียวกันตลอดสรุปได้ ถ้าสวนทางกัน = ไม่แน่ชัด ข้อสรุปที่มีผลบวกหรือตัวคูณ ให้เทียบทีละพจน์ (เช่น A > C และ B > D จึงได้ A + B > C + D) ถ้าเทียบไม่ได้ทุกพจน์ ลองแทนตัวเลขสองชุดดู";
 
 // แบบ 1: เงื่อนไขชุดเดียว ข้อสรุป 2 ข้อ ตอบ 1–4 (ข้อสอบปี 65, 68, 69 รอบ 6–10)
 const C4=["ตอบ 1 ข้อสรุปทั้งสองเป็นจริง","ตอบ 2 ข้อสรุปทั้งสองเป็นเท็จ","ตอบ 3 ข้อสรุปทั้งสองไม่แน่ชัด","ตอบ 4 ผลของข้อสรุปทั้งสองไม่เหมือนกัน"];
@@ -87,14 +102,20 @@ function make2(r){if(!r._s2||r._s2.k>=5){r._s2={C:makeCond(r,1),k:0,used:new Set
   const cand={a,b,ra,rb,ans};if(!best)best=cand;if(ans==want){best=cand;break}}
  const{a,b,ra,rb,ans}=best;st.used.add(cStr(a));st.used.add(cStr(b));
  return{lv:2,fix:1,q:`เงื่อนไข: ${C.text}\nทุกตัวอักษรมีค่ามากกว่า 0\nข้อสรุปที่ 1: ${cStr(a)}\nข้อสรุปที่ 2: ${cStr(b)}`,c:C4.slice(),a:ans,
-  x:`ข้อสรุปที่ 1 ${VW[ra.v]} · ข้อสรุปที่ 2 ${VW[rb.v]} → ${C4[ans]}\n1) ${explain(a,ra,C.vars)}\n2) ${explain(b,rb,C.vars)}\n${TIP}`}}
+  h:"ไล่สายเงื่อนไขจากตัวหนึ่งไปอีกตัว ถ้าเครื่องหมายหันทางเดียวกันตลอดจึงสรุปได้ ถ้าไม่แน่ใจลองแทนตัวเลขที่เข้าเงื่อนไข 2 ชุด",x:`ขั้นที่ 1 ข้อสรุปที่ 1 ${explain(a,ra,C.vars,C)}
+ขั้นที่ 2 ข้อสรุปที่ 2 ${explain(b,rb,C.vars,C)}
+ขั้นที่ 3 ข้อสรุปที่ 1 ${VW[ra.v]} · ข้อสรุปที่ 2 ${VW[rb.v]}
+ดังนั้น ${C4[ans]}
+ทริค ${TIP}`}}
 // แบบ 2: ข้อสรุปข้อเดียว ตอบ เป็นจริง / เป็นเท็จ / ไม่แน่ชัด (ข้อสอบปี 69 รอบ 1–5)
 const C3=["เป็นจริง","เป็นเท็จ","ไม่แน่ชัด"];
 function make1(r){if(!r._s1||r._s1.k>=5){r._s1={C:makeCond(r,2),k:0,used:new Set()}}const st=r._s1;st.k++;const C=st.C;
  const want=["T","F","U"][Math.floor(r()*3)];let best=null;
  for(let g=0;g<300;g++){const a=randConcl(r,C,2),ka=cStr(a);if(st.used.has(ka))continue;const ra=verdict(C.alts,a,C.vars);const cand={a,ra};if(!best)best=cand;if(ra.v==want){best=cand;break}}
  const{a,ra}=best;st.used.add(cStr(a));
- return{lv:2,fix:1,q:`เงื่อนไข: ${C.text}\nทุกตัวอักษรมีค่ามากกว่า 0\nข้อสรุป: ${cStr(a)}`,c:C3.slice(),a:{T:0,F:1,U:2}[ra.v],x:`${explain(a,ra,C.vars)}\n${TIP}`}}
+ return{lv:2,fix:1,q:`เงื่อนไข: ${C.text}\nทุกตัวอักษรมีค่ามากกว่า 0\nข้อสรุป: ${cStr(a)}`,c:C3.slice(),a:{T:0,F:1,U:2}[ra.v],h:"ไล่สายเงื่อนไขจากตัวหนึ่งไปอีกตัว ถ้าเครื่องหมายหันทางเดียวกันตลอดจึงสรุปได้",x:`ขั้นที่ 1 ${explain(a,ra,C.vars,C)}
+ดังนั้น ${C3[{T:0,F:1,U:2}[ra.v]]}
+ทริค ${TIP}`}}
 
 GEN.sym2={s:"logic",t:"เงื่อนไขสัญลักษณ์",n:"เงื่อนไขสัญลักษณ์ แบบข้อสรุป 2 ข้อ ตอบ 1–4 (แนวปี 65, 68, 69)",make:make2};
 GEN.sym1={s:"logic",t:"เงื่อนไขสัญลักษณ์",n:"เงื่อนไขสัญลักษณ์ แบบข้อสรุปเดียว จริง/เท็จ/ไม่แน่ชัด (แนวปี 69)",make:make1};
