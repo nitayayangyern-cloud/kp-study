@@ -567,3 +567,9 @@ main,.card{max-width:100%}main img{max-width:100%}
 .ocmp>div b{color:var(--c)}
 .ocmpm{display:none;font-size:11px;font-weight:700;color:#fff;background:var(--c);border-radius:999px;padding:0 7px;margin-right:6px}
 @media(max-width:760px){.ocmp{grid-template-columns:1fr}.ocmp .ocmph{display:none}.ocmpk{margin-top:8px}.ocmpm{display:inline-block}}
+
+/* ตัวเลขที่ต้องจำในผังแต่ละฉบับ */
+.lnum{border-left:5px solid var(--c)}.lnum h3{margin:0 0 10px;font-size:16px}
+.lnumg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.lnumg a{display:flex;flex-direction:column;gap:2px;padding:9px 11px;border-radius:14px;text-decoration:none;color:var(--ink);background:color-mix(in srgb,var(--c) 8%,var(--card));border:1.5px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.lnumg b{font-size:19px;color:var(--c);line-height:1.2}.lnumg span{font-size:12.5px;line-height:1.45}.lnumg small{font-size:11.5px;color:var(--mut,#7a7891);font-weight:600}
