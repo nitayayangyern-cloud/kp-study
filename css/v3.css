@@ -345,3 +345,34 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 .plweeks>div{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:14px;background:var(--soft);border-top:5px solid var(--c)}
 .plweeks .wk{font-size:12px;font-weight:700;color:var(--c)}
 @media (max-width:600px){.plif{grid-template-columns:1fr}.plsteps .arr{display:none}.pltime b{font-size:11px}}
+.wkl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.wkl a{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;background:var(--red2);color:var(--ink);text-decoration:none}
+.wkbar{height:8px;border-radius:999px;background:rgba(0,0,0,.08);overflow:hidden}.wkbar i{display:block;height:100%;background:var(--red);border-radius:999px}
+.plava{width:56px;height:63px;flex:none}
+.plvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.plvs>div{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:16px;background:var(--soft);border-top:5px solid var(--c)}
+.plvs>div>b{font-size:17px;color:var(--c)}.plvs u{text-decoration:none;font-weight:700;color:var(--ink)}
+.plvs .avs{display:flex;gap:2px}
+.tagx{align-self:flex-start;margin-top:4px;padding:4px 12px;border-radius:999px;background:var(--card);border:1.5px solid var(--c);font-size:13px}
+.plladder{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center;padding:12px 0;border-top:1px dashed var(--line)}
+.plladder .who{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}.plladder .who b{font-size:14px;line-height:1.3}
+.plladder .mk{font-size:11px;padding:1px 8px;border-radius:999px;background:var(--pri2);color:var(--pri)}
+.plladder .steps{display:grid;gap:6px}
+.plladder .st1{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.plladder .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:12px;background:var(--c);color:#fff;font-weight:600;font-size:14px}
+.plladder .pill i{font-style:normal;font-size:11px;font-weight:400;opacity:.85}
+.plladder .st2,.plladder .st3{font-size:13px;padding:6px 10px;border-radius:10px;background:var(--soft);display:flex;gap:8px;align-items:baseline}
+.plladder .lb{flex:none;font-size:11px;font-weight:700;color:var(--c)}
+@media (max-width:600px){.plladder{grid-template-columns:1fr}.plladder .who{flex-direction:row;gap:8px;text-align:left}}
+.shlink{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink);border-left:5px solid var(--pri)}.shlink b{color:var(--pri)}
+/* ---------- โทนหนังสือ (ธีมสว่าง): กระดาษครีม + สีอิฐ แทนม่วง ---------- */
+html[data-theme=light],html:not([data-theme]){--bg:#f6f0e6;--card:#fffdf8;--ink:#2e2a24;--mut:#7d7366;--line:#ebe2d3;--pri:#b9573a;--pri2:#f9e7dd;--grad:linear-gradient(135deg,#d77c58 0%,#b9573a 55%,#9c4630 100%);--soft:#faf5ec;--hover:#f6eee1;--sh:0 6px 22px rgba(120,80,40,.08);--amb:#d4952b;--amb2:#fcf1dc}
+html[data-theme=light] body,html:not([data-theme]) body{background:radial-gradient(1100px 480px at 92% -12%,#f3e3cf 0,transparent 60%),radial-gradient(900px 420px at -12% 112%,#f1e6d6 0,transparent 60%),var(--bg);background-attachment:fixed}
+html[data-theme=light] aside,html:not([data-theme]) aside{background:var(--card);box-shadow:var(--sh);border:1px solid var(--line)}
+html[data-theme=light] .card,html:not([data-theme]) .card{box-shadow:var(--sh);border:1px solid var(--line)}
+html[data-theme=light] .bn,html:not([data-theme]) .bn{background:var(--card);box-shadow:0 10px 30px rgba(120,80,40,.16)}
+html[data-theme=light] aside a:hover,html:not([data-theme]) aside a:hover{background:var(--hover)}
+.card>h2:first-child{position:relative}
+html[data-theme=light] .card>h2:first-child:after,html:not([data-theme]) .card>h2:first-child:after{content:"";display:block;width:34px;height:3px;border-radius:2px;background:var(--pri);opacity:.55;margin-top:6px}
+html[data-theme=light] .prog,html:not([data-theme]) .prog{background:linear-gradient(135deg,#3f5f6e,#2f4a57)}
+html[data-theme=light] .bar,html:not([data-theme]) .bar{background:#efe6d8}

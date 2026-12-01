@@ -1,6 +1,6 @@
 // แผนและทริคแบบภาพ: แบ่งแท็บ ห้องสอบ / อนุกรม / ตาราง / เงื่อนไข / แผน 8 สัปดาห์ / ทริคทุกประเภท
 // เนื้อหาเรียบเรียงใหม่เอง ตัวอย่างตัวเลขแต่งขึ้นเอง ไม่คัดลอกชีทติวเตอร์
-const PL_TABS=[["exam","ในห้องสอบ"],["series","อนุกรม"],["table","โจทย์ตาราง"],["cond","เงื่อนไข"],["weeks","แผน 8 สัปดาห์"],["all","ทริคทุกประเภท"]];
+const PL_TABS=[["exam","ในห้องสอบ"],["series","อนุกรม"],["table","โจทย์ตาราง"],["cond","เงื่อนไข"],["law","กฎหมาย: ใครแทนใคร"],["weeks","แผน 8 สัปดาห์"],["all","ทริคทุกประเภท"]];
 
 // แถวตัวเลขพร้อมป้ายเครื่องหมายระหว่างตัว: nums=[...], ops=[...] (ยาว nums-1) แต่ละ op เป็น [ข้อความ, สี]
 function plRow(nums,ops,hi){return `<div class="plrow">${nums.map((n,i)=>`<span class="pn${hi&&hi.includes(i)?" hi":""}">${n}</span>${i<ops.length?`<span class="po${ops[i][0]?"":" e"}" style="--c:${ops[i][1]||"var(--pri)"}"><i>${ops[i][0]}</i></span>`:""}`).join("")}</div>`}
@@ -77,6 +77,30 @@ function plWeeks(){
 
 function plAll(){return `<div class="card"><h2>ทริครายประเภทข้อสอบ</h2>${Object.entries(TIPS).map(([t,x])=>`<details><summary>${gIcon(t)} ${esc(t)}</summary><p style="margin:8px 0 0">${esc(x)}</p></details>`).join("")}</div>`}
 
+
+// ---------- กฎหมาย: รักษาราชการแทน / ปฏิบัติราชการแทน (พ.ร.บ.ระเบียบบริหารราชการแผ่นดิน 2534) ----------
+// ตัวการ์ตูนคนวาดด้วย SVG: หัว + ตัว + ป้ายบนอก
+function plAva(c,lab,badge){return `<svg viewBox="0 0 64 72" class="plava" role="img" aria-label="${lab}"><circle cx="32" cy="20" r="13" fill="#f6d7bf" stroke="#3b2f1e" stroke-width="1.5"/><path d="M19 15c2-9 24-9 26 0-6-4-20-4-26 0z" fill="#3b2f1e"/><circle cx="27" cy="21" r="1.6" fill="#3b2f1e"/><circle cx="37" cy="21" r="1.6" fill="#3b2f1e"/><path d="M28 27q4 3 8 0" stroke="#3b2f1e" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 70c0-17 10-27 22-27s22 10 22 27z" fill="${c}"/>${badge?`<rect x="22" y="52" width="20" height="10" rx="3" fill="#fff"/><text x="32" y="60" text-anchor="middle" font-size="8" font-weight="700" fill="${c}">${badge}</text>`:""}</svg>`}
+function plLaw(){
+ const L=[["นายกรัฐมนตรี","ม. 41",PC.r,"นายก",["รองนายกรัฐมนตรี"],"คณะรัฐมนตรีมอบหมายคนหนึ่ง","ครม. มอบหมายรัฐมนตรีคนใดคนหนึ่ง"],
+  ["รัฐมนตรีว่าการกระทรวง","ม. 42",PC.r,"รมว.",["รัฐมนตรีช่วยว่าการ"],"คณะรัฐมนตรีมอบหมายคนหนึ่ง","ครม. มอบหมายรัฐมนตรีคนใดคนหนึ่ง"],
+  ["ปลัดกระทรวง","ม. 44",PC.b,"ปลัด",["รองปลัดกระทรวง"],"รัฐมนตรีว่าการแต่งตั้ง (สำนักนายกฯ = นายกฯ แต่งตั้ง)","รัฐมนตรีแต่งตั้งข้าราชการไม่ต่ำกว่าอธิบดีหรือเทียบเท่า"],
+  ["อธิบดี","ม. 46",PC.b,"อธิบดี",["รองอธิบดี"],"ปลัดกระทรวงแต่งตั้ง","ปลัดกระทรวงแต่งตั้งข้าราชการเทียบเท่ารองอธิบดี หรือหัวหน้ากองขึ้นไป"],
+  ["ผู้ว่าราชการจังหวัด","ม. 56",PC.g,"ผวจ.",["รองผู้ว่าฯ","ผู้ช่วยผู้ว่าฯ","ปลัดจังหวัด"],"ปลัดกระทรวง (มหาดไทย) แต่งตั้ง","หัวหน้าส่วนราชการประจำจังหวัดที่ปลัดกระทรวงแต่งตั้ง"]];
+ return `<div class="card"><h2>รักษาราชการแทน กับ ปฏิบัติราชการแทน ต่างกันอย่างไร</h2><div class="plvs">
+  <div style="--c:${PC.o}">${plAva(PC.o,"ผู้รักษาราชการแทน","แทน")}<b>รักษาราชการแทน</b><span class="k">ตำแหน่ง<u>ว่าง</u> หรือคนเดิม<u>ทำงานไม่ได้</u> (ลา ป่วย ไปต่างประเทศ)</span><span class="k">ลำดับคนแทนกำหนดไว้ใน<b>กฎหมาย</b> (ม. 41–47, 56) ไม่ต้องรอคำสั่ง</span><span class="tagx">ทำแทนได้<b>ทุกเรื่อง</b>ของตำแหน่งนั้น</span></div>
+  <div style="--c:${PC.p}">${plAva(PC.p,"ผู้ปฏิบัติราชการแทน","มอบ")}<b>ปฏิบัติราชการแทน</b><span class="k">คนเดิม<u>ยังอยู่</u> แต่<u>มอบอำนาจ</u>บางเรื่องให้คนอื่นทำ (ม. 38)</span><span class="k">ต้องมี<b>หนังสือมอบอำนาจ</b> ตามหลักเกณฑ์ใน พ.ร.ฎ.</span><span class="tagx">ทำได้<b>เฉพาะเรื่องที่มอบ</b></span></div></div>
+  <div class="pltip">ทั้งสองแบบ ผู้ทำแทนมีอำนาจเช่นเดียวกับผู้ที่ตนแทน (ม. 48) · ผู้รับมอบอำนาจ<b>ต้องรับมอบ</b> ปฏิเสธไม่ได้ (ม. 39)</div></div>
+ <div class="card"><h2>ใครรักษาราชการแทนใคร</h2><p class="k" style="margin:0 0 10px">อ่านจากซ้ายไปขวา: ตำแหน่ง → คนแทนลำดับแรก → ถ้ามีหลายคน ใครเลือก → ถ้าไม่มีเลย</p>
+  ${L.map(([pos,m,c,b,first,many,none])=>`<div class="plladder" style="--c:${c}"><div class="who">${plAva(c,pos,b)}<b>${pos}</b><span class="mk">${m}</span></div>
+   <div class="steps"><div class="st1">${first.map((f,i)=>`<span class="pill">${i?`<i>ถ้าไม่มี</i>`:""}${f}</span>`).join("")}</div><div class="st2"><span class="lb">มีหลายคน</span>${many}</div><div class="st3"><span class="lb">ไม่มีเลย</span>${none}</div></div></div>`).join("")}
+  <div class="pltip"><b>แพทเทิร์นที่ต้องจำ:</b> ใช้ "รอง" ก่อนเสมอ · รองมีหลายคน ให้คนที่อยู่สูงกว่าหนึ่งขั้นเลือก · ฝ่ายการเมือง (นายกฯ รัฐมนตรี) ให้ <b>ครม.</b> เลือก · ผู้ว่าฯ มีลำดับยาวที่สุด จำว่า "รอง → ช่วย → ปลัด"</div></div>
+ <div class="card"><h2>ข้าราชการการเมือง กับ ข้าราชการประจำ</h2><div class="plvs">
+  <div style="--c:${PC.r}"><div class="avs">${plAva(PC.r,"นายกรัฐมนตรี","นายก")}${plAva(PC.r,"รัฐมนตรี","รมต.")}</div><b>ข้าราชการการเมือง</b><span class="k">นายกรัฐมนตรี รองนายกฯ รัฐมนตรีว่าการ รัฐมนตรีช่วยว่าการ และตำแหน่งการเมืองอื่นตาม พ.ร.บ.ระเบียบข้าราชการการเมือง</span><span class="tagx">มาตามรัฐบาล ไปตามรัฐบาล</span></div>
+  <div style="--c:${PC.b}"><div class="avs">${plAva(PC.b,"ปลัดกระทรวง","ปลัด")}${plAva(PC.b,"อธิบดี","อธิบดี")}${plAva(PC.g,"ผู้ว่าราชการจังหวัด","ผวจ.")}</div><b>ข้าราชการประจำ</b><span class="k">ปลัดกระทรวง อธิบดี ผู้ว่าราชการจังหวัด นายอำเภอ และข้าราชการพลเรือนทั่วไป</span><span class="tagx">อยู่ตามสายบังคับบัญชา รัฐบาลเปลี่ยนก็ยังอยู่</span></div></div>
+  <div class="pltip">ในตารางรักษาราชการแทน ตำแหน่งการเมือง (แถวสีแดง) ให้คณะรัฐมนตรีเลือกคนแทน ส่วนตำแหน่งประจำ (สีน้ำเงิน เขียว) ให้ผู้บังคับบัญชาในสายแต่งตั้ง</div></div>
+ <div class="card row"><a class="btn p" href="#practice/law">ฝึกกฎหมาย</a><a class="btn" href="#read/admin">อ่านตัวบท พ.ร.บ.ระเบียบบริหารฯ</a><a class="btn" href="#map/admin">ผังความรู้</a></div>`}
+
 XR.plan=tab=>{tab=PL_TABS.some(t=>t[0]==tab)?tab:"exam";
- const body={exam:plExam,series:plSeries,table:plTable,cond:plCond,weeks:plWeeks,all:plAll}[tab]();
+ const body={law:plLaw,exam:plExam,series:plSeries,table:plTable,cond:plCond,weeks:plWeeks,all:plAll}[tab]();
  $("#app").innerHTML=`<div class="card"><h2 style="margin-bottom:6px">แผนและทริค</h2><div class="tabs" style="margin-top:0">${PL_TABS.map(([k,n])=>`<a href="#plan/${k}" class="${k==tab?"on":""}">${n}</a>`).join("")}</div></div>${body}`};
