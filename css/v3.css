@@ -542,3 +542,28 @@ main,.card{max-width:100%}main img{max-width:100%}
 .gbars>div{display:grid;grid-template-columns:minmax(0,1fr) 46px;grid-template-areas:"l b" "t b";column-gap:8px;font-size:12.5px}
 .gbl{grid-area:l}.gbars>div>b{grid-area:b;align-self:center;color:var(--c)}
 .gbt{grid-area:t;height:10px;border-radius:999px;background:var(--line);overflow:hidden}.gbt i{display:block;height:100%;background:var(--c);border-radius:999px}
+
+/* ผังคน: โซนสีแยกการเมือง/ประจำ/ท้องถิ่น */
+.of{position:relative}
+.otag{position:absolute;top:-6px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10.5px;font-weight:700;color:#fff;background:var(--c);padding:1px 7px;border-radius:999px;box-shadow:0 0 0 2px var(--card)}
+.ozone{margin:8px 0;padding:12px;border-radius:20px;border:2.5px solid var(--c);background:color-mix(in srgb,var(--c) 6%,var(--card))}
+.ozone .orow{background:var(--card)}
+.ozh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 10px}
+.ozh .ozb{font-size:15px;font-weight:700;color:#fff;background:var(--c);padding:5px 14px;border-radius:999px}
+.ozh b{color:var(--c);font-size:15px}.ozh .k{flex-basis:100%;font-size:12.5px}
+.ojoin{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12.5px;font-weight:700}
+.ojoin span{color:var(--c)}.ojoin i{flex:1;height:0;border-top:2.5px dashed var(--line);position:relative}
+.ojoin i:after{content:"";position:absolute;right:-2px;top:-7.5px;border:6px solid transparent;border-left:9px solid var(--mut,#9a98ad)}
+.opos{padding:12px;border-radius:16px;background:var(--card);border-left:6px solid var(--c)}.opos>b{color:var(--c)}
+.opos>div{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.opos span{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;padding:3px 9px 3px 3px;border-radius:999px;background:color-mix(in srgb,var(--c) 10%,var(--card))}
+.opos span i{font-style:normal;display:grid;place-items:center;min-width:20px;height:20px;border-radius:50%;background:var(--c);color:#fff;font-size:11px;font-weight:700}
+.opos p{margin:0}
+.osubh{margin:16px 0 8px;font-size:16px}
+.ocmp{display:grid;grid-template-columns:120px repeat(3,minmax(0,1fr));gap:6px}
+.ocmph{font-weight:700;color:#fff;background:var(--c);border-radius:12px;padding:8px 10px;text-align:center}.ocmph:first-child{background:none}
+.ocmpk{font-size:13px;font-weight:700;align-self:center;color:var(--ink)}
+.ocmp>div[style]:not(.ocmph){font-size:13px;line-height:1.55;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-left:4px solid var(--c)}
+.ocmp>div b{color:var(--c)}
+.ocmpm{display:none;font-size:11px;font-weight:700;color:#fff;background:var(--c);border-radius:999px;padding:0 7px;margin-right:6px}
+@media(max-width:760px){.ocmp{grid-template-columns:1fr}.ocmp .ocmph{display:none}.ocmpk{margin-top:8px}.ocmpm{display:inline-block}}

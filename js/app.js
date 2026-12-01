@@ -298,8 +298,8 @@ addEventListener("pointerdown",e=>{if(e.pointerType=="pen"){INK.penSeen=true;doc
 const node=(lab,kids,cls="",open=true)=>`<div class="mt ${open?"":"shut"}"><div class="nd ${cls}" ${kids?`onclick="this.parentNode.classList.toggle('shut')" role="button" tabindex="0"`:""}>${lab}${kids?`<i class="tg"></i>`:""}</div>${kids?`<div class="kids">${kids}</div>`:""}</div>`;
 const leaf=(m,x,c)=>`<div class="mt"><div class="nd lf"><b style="color:${c}">${esc(m)}</b> ${esc(x)}</div></div>`;
 function treeOf(L,open){return node(`<span class="lic" style="background:${L.c}22;color:${L.c}">${svgI(ICONS[L.k]||ICONS.all,18)}</span>${esc(L.s)}`,L.G.map(([h,it])=>node(`<span style="color:${L.c}">${gIcon(h)}</span> ${esc(h)}`,it.map(([m,x])=>leaf(m,x,L.c)).join(""),"gp",open)).join(""),"lw",true)}
-R.map=k=>{const ML=LAWS.filter(L=>L.G.length);const cur=k||"law";
- const tabs=[["law","กฎหมายภาพรวม"],["num","ตัวเลขกฎหมาย"],...ML.map(L=>[L.k,L.a]),...SMAPS.map(S=>[S.k,S.a])];let body,L=null;
+R.map=k=>{const ML=LAWS.filter(L=>L.G.length);const cur=k||"num";
+ const tabs=[["num","ตัวเลขกฎหมาย"],...ML.map(L=>[L.k,L.a]),...SMAPS.map(S=>[S.k,S.a])];let body,L=null;
  if(cur=="num")body=node(`<span class="lic">${svgI(ICONS.num,18)}</span>ตัวเลขและระยะเวลา`,NUMS.map(([n,it])=>node(`${gIcon("เวลา")} ${esc(n)}`,it.map(([lk,x])=>{const l=LAWS.find(z=>z.k==lk);return leaf(l.a,x,l.c)}).join(""),"gp")).join(""),"rt");
  else if(cur=="law")body=node("ข้าราชการที่ดี<br><span class='k'>แตะกล่องเพื่อเปิด/ปิด</span>",ML.map(L=>treeOf(L,false)).join(""),"rt");
  else{L=ML.find(l=>l.k==cur)||SMAPS.find(s=>s.k==cur);if(!L){location.hash="map";return}body=treeOf(L,true)}
