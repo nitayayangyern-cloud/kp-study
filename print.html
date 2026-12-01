@@ -33,6 +33,7 @@ svg.d{display:inline-block;vertical-align:middle}
 .full{column-span:all}
 </style></head><body><div id="out"></div>
 <script src="js/data.js"></script><script src="js/maps.js"></script>
+<script src="js/lawsheet.js"></script>
 <script>
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const kind=new URLSearchParams(location.search).get("s")||"law";
@@ -52,7 +53,7 @@ let h="";
 if(kind=="law"){
  h+=`<div class="pg">${head("สรุปกฎหมาย ก.พ.","ความรู้และลักษณะการเป็นข้าราชการที่ดี")}
  <div class="box full" style="--c:#e8964a"><h2>${D.pencil("#e8964a")} ตัวเลขที่ออกสอบทุกปี</h2><div class="nums">${NUMS.map(([n,it])=>`<div><b>${esc(n)}</b>${it.map(([k,x])=>`<span>${esc(LAWS.find(l=>l.k==k).a)} · ${esc(x)}</span>`).join("")}</div>`).join("")}</div></div>
- <div class="cols">${LAWS.filter(l=>l.G.length).map(box).join("")}
+ <div class="cols">${LAWS.filter(l=>LSHEET[l.k]).map((L,i)=>`<div class="box" style="--c:${L.c}"><h2>${D[IC[i%4]](L.c)} ${esc(LSHEET[L.k].n)}</h2>${LSHEET[L.k].S.map(([h,ls])=>`<h3>${esc(h)}</h3><ul>${ls.map(x=>`<li>${esc(x).replace(/==(.+?)==/g,'<span class="hl">$1</span>')}</li>`).join("")}</ul>`).join("")}</div>`).join("")}
  ${["ระเบียบบริหารราชการแผ่นดิน","บริหารกิจการบ้านเมืองที่ดี","วิธีปฏิบัติราชการทางปกครอง","ความรับผิดทางละเมิด","มาตรฐานทางจริยธรรม","สถานการณ์จริยธรรม"].filter(t=>TIPS[t]).map(t=>tip("ทริค "+t,esc(TIPS[t]))).join("")}</div>
  <div class="foot">เขียนสรุปใหม่จากตัวบท (สำนักงานคณะกรรมการกฤษฎีกา) · ตรวจฉบับแก้ไขล่าสุดที่ krisdika.go.th ก่อนสอบ</div></div>`}
 else if(kind=="ana"){
