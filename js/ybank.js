@@ -5,7 +5,7 @@ const ySecOf=s=>s=="eng"?"eng":s=="law"?"law":"ana";
 const YSECN={ana:"คิดวิเคราะห์",eng:"ภาษาอังกฤษ",law:"ข้าราชการที่ดี"};
 async function loadBank(){try{const all=await DB.all("notes");const bs=all.filter(n=>n.bank).sort((a,b)=>(a.ord||0)-(b.ord||0));
  const ids=new Set(YB.items.map(x=>x.id));for(let i=Q.length-1;i>=0;i--)if(Q[i].yr)Q.splice(i,1);
- YB.items=[];YB.years=[];bs.forEach(b=>{YB.years.push({yr:b.yr,yl:b.yl,n:b.items.length});b.items.forEach(x=>{x.yr=b.yr;x.yl=b.yl;YB.items.push(x);Q.push(x)})})}catch(e){}YB.ok=true}
+ YB.items=[];YB.years=[];bs.forEach(b=>{YB.years.push({yr:b.yr,yl:b.yl,n:b.items.length});b.items.forEach(x=>{x.yr=b.yr;x.yl=b.yl;YB.items.push(x);Q.push(x)})})}catch(e){}YB.ok=true;try{dispatchEvent(new Event("kpbank"))}catch(e){}}
 window.reloadBank=async()=>{await loadBank()};
 window.BANKP=Promise.race([loadBank(),new Promise(r=>setTimeout(r,2500))]).then(()=>{YB.ok=true});
 // นำเข้าไฟล์ .kpbank.json
