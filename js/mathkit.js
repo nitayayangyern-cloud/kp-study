@@ -7,12 +7,31 @@ function mkGrid(){let h=`<div class="mkgrid"><table><tr><th>×</th>${Array.from(
 window.mkHi=(r,c)=>{$$(".mkgrid td,.mkgrid th").forEach(e=>e.classList.remove("hi"));const t=$(".mkgrid table");if(!t)return;t.rows[r].cells[0].classList.add("hi");t.rows[0].cells[c].classList.add("hi");t.rows[r].cells[c].classList.add("hi")};
 function mkLadderUI(){return `<div class="mkbox"><p>พิมพ์ตัวเลข 2–4 ตัว คั่นด้วยเว้นวรรคหรือจุลภาค แล้วดูการตั้งหารสั้นทีละบรรทัด</p><div class="row"><input id="mkn" value="36 48 60" inputmode="numeric" style="max-width:220px"><button class="btn p" onclick="mkLad()">คำนวณ</button></div><div id="mklad"></div></div>`}
 window.mkLad=()=>{const ns=($("#mkn").value.match(/\d+/g)||[]).map(Number).filter(n=>n>0).slice(0,4);if(ns.length<2){$("#mklad").innerHTML=`<p class="k">ใส่อย่างน้อย 2 จำนวน</p>`;return}
- const g=ladder(ns,"g"),l=ladder(ns,"l");$("#mklad").innerHTML=`<div class="mkhand"><h4>ห.ร.ม. (หารด้วยเลขที่หาร "ทุกตัว" ลงตัว)</h4>${g.lines.length?g.lines.map(x=>`<div>${esc(x)}</div>`).join(""):"<div>ไม่มีเลขใดหารทุกตัวลงตัว (นอกจาก 1)</div>"}<div class="ans">${esc(g.txt)}</div>
+ const g=ladder(ns,"g"),l=ladder(ns,"l");$("#mklad").innerHTML=`<div class="ladpair"><div><h4>ห.ร.ม.</h4>${ladHTML(ns,"g")}</div><div><h4>ค.ร.น.</h4>${ladHTML(ns,"l")}</div></div><div class="mkhand"><h4>ห.ร.ม. (หารด้วยเลขที่หาร "ทุกตัว" ลงตัว)</h4>${g.lines.length?g.lines.map(x=>`<div>${esc(x)}</div>`).join(""):"<div>ไม่มีเลขใดหารทุกตัวลงตัว (นอกจาก 1)</div>"}<div class="ans">${esc(g.txt)}</div>
  <h4>ค.ร.น. (หารด้วยเลขที่หารได้ "อย่างน้อย 2 ตัว" ตัวที่หารไม่ได้ดึงลงมา)</h4>${l.lines.map(x=>`<div>${esc(x)}</div>`).join("")}<div class="ans">${esc(l.txt)}</div></div>`};
 function longDiv(a,b){const s=String(a),lines=[];let rem=0,q="";for(let i=0;i<s.length;i++){const cur=rem*10+ +s[i];const d=Math.floor(cur/b);q+=d;lines.push(`ดึง ${s[i]} ลงมา ได้ ${cur} → ${cur} ÷ ${b} = ${d} (${b} × ${d} = ${b*d}) เหลือเศษ ${cur-b*d}`);rem=cur-b*d}
  return{q:String(+q),rem,lines}}
+
+// ตั้งหารสั้นแบบเขียนจริง: ตัวหารซ้าย มีเส้น ) คั่น เส้นใต้แต่ละแถว
+function ladHTML(nums,mode){let cur=nums.slice();const rows=[],divs=[];
+ for(let guard=0;guard<40;guard++){let f=0;for(let p=2;p<=Math.max(...cur);p++){const c=cur.filter(v=>v%p==0).length;if(mode=="g"?c==cur.length:c>=2){f=p;break}}if(!f)break;rows.push([f,cur.slice(),cur.map(v=>v%f!=0)]);divs.push(f);cur=cur.map(v=>v%f==0?v/f:v)}
+ const rest=mode=="l"?cur.filter(v=>v>1):[],val=divs.reduce((a,b)=>a*b,1)*rest.reduce((a,b)=>a*b,1);
+ const td=(v,cls)=>`<td class="${cls||""}">${v}</td>`;
+ let h=`<div class="ladw"><table class="lad">`;rows.forEach(([f,r,skip])=>{h+=`<tr><th class="ldv">${f}</th>${r.map((v,i)=>td(v,skip[i]?"skip":"")).join("")}</tr>`});
+ h+=`<tr class="last"><th></th>${cur.map(v=>td(v,mode=="l"&&v>1?"rest":"")).join("")}</tr></table>`;
+ h+=`<div class="ladans">${mode=="g"?`ห.ร.ม. = คูณตัวหารด้านซ้าย = <b>${divs.join(" × ")||"1"} = ${val}</b>`:`ค.ร.น. = ตัวหารด้านซ้าย × เลขแถวล่างสุด = <b>${[...divs,...rest].join(" × ")} = ${val}</b>`}</div>`;
+ h+=`<div class="k ladk">${mode=="g"?"หารด้วยเลขที่หาร<b>ทุกตัว</b>ลงตัว หยุดเมื่อไม่มีเลขใดหารได้ทุกตัว":"หารด้วยเลขที่หารได้<b>อย่างน้อย 2 ตัว</b> ตัวที่หารไม่ลงตัวดึงลงมาเหมือนเดิม (ตัวเลขสีจาง)"}</div></div>`;return h}
+// หารยาวแบบเขียนจริง: ผลหารอยู่บน ตัวหารซ้ายมีวงเล็บ แต่ละขั้นลบแล้วดึงหลักถัดไปลงมา
+function ldivHTML(a,b){const s=String(a),n=s.length;let i=0,cur=+s[0];while(cur<b&&i<n-1){i++;cur=cur*10+ +s[i]}
+ const steps=[],q=Array(n).fill("");for(;;){const d=Math.floor(cur/b),pr=d*b,rem=cur-pr;q[i]=d;steps.push({end:i,cur,pr,rem});if(i>=n-1)break;i++;cur=rem*10+ +s[i]}
+ const cell=(txt,end,cls)=>{const t=String(txt),st=end-t.length+1;return Array.from({length:n},(_,c)=>c>=st&&c<=end?`<span class="${cls||""}">${t[c-st]}</span>`:"<span></span>").join("")};
+ let rows=`<div class="ldrow q"><span class="lds"></span>${Array.from({length:n},(_,c)=>`<span>${q[c]}</span>`).join("")}</div>`;
+ rows+=`<div class="ldrow dv"><span class="lds dsr">${b}</span>${s.split("").map(c=>`<span>${c}</span>`).join("")}</div>`;
+ steps.forEach((st,k)=>{rows+=`<div class="ldrow pr"><span class="lds mi">−</span>${cell(st.pr,st.end,"u")}</div>`;const last=k==steps.length-1;rows+=`<div class="ldrow rm"><span class="lds"></span>${last?cell(st.rem,st.end,"rem"):cell(String(st.rem*10+ +s[st.end+1]),st.end+1,"")}</div>`});
+ return `<div class="ldivw"><div class="ldiv" style="--n:${n}">${rows}</div><div class="ladans">${a.toLocaleString("en-US")} ÷ ${b} = <b>${Math.floor(a/b).toLocaleString("en-US")}</b>${a%b?` เศษ ${a%b}`:""}</div></div>`}
+
 window.mkDiv=()=>{const a=+($("#mda").value||0),b=+($("#mdb").value||0);if(!a||!b){$("#mdiv").innerHTML="";return}const r=longDiv(a,b);
- $("#mdiv").innerHTML=`<div class="mkhand">${r.lines.map((x,i)=>`<div><b>ขั้นที่ ${i+1}</b> ${esc(x)}</div>`).join("")}<div class="ans">${a.toLocaleString("en-US")} ÷ ${b} = ${(+r.q).toLocaleString("en-US")}${r.rem?` เศษ ${r.rem}`:""}</div><div class="k">ตรวจคำตอบ: ${(+r.q).toLocaleString("en-US")} × ${b}${r.rem?` + ${r.rem}`:""} = ${a.toLocaleString("en-US")}</div></div>`};
+ $("#mdiv").innerHTML=ldivHTML(a,b)+`<div class="mkhand"><h4>อธิบายทีละขั้น</h4>${r.lines.map((x,i)=>`<div><b>ขั้นที่ ${i+1}</b> ${esc(x)}</div>`).join("")}<div class="ans">${a.toLocaleString("en-US")} ÷ ${b} = ${(+r.q).toLocaleString("en-US")}${r.rem?` เศษ ${r.rem}`:""}</div><div class="k">ตรวจคำตอบ: ${(+r.q).toLocaleString("en-US")} × ${b}${r.rem?` + ${r.rem}`:""} = ${a.toLocaleString("en-US")}</div></div>`};
 XR.mathkit=(tab)=>{tab=MK_TABS.some(t=>t[0]==tab)?tab:"times";const rg=+(LS.get("mkrange",0));
  let body="";
  if(tab=="times")body=`<div class="card mkpaper"><h2>ตารางสูตรคูณ 12 × 12</h2><p class="k">แตะช่องไหนก็ได้ จะไฮไลต์แถวกับคอลัมน์ให้ ช่องสีเหลือง = กำลังสอง (เลขคูณตัวเอง)</p>${mkGrid()}</div>

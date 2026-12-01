@@ -365,14 +365,40 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 .plladder .lb{flex:none;font-size:11px;font-weight:700;color:var(--c)}
 @media (max-width:600px){.plladder{grid-template-columns:1fr}.plladder .who{flex-direction:row;gap:8px;text-align:left}}
 .shlink{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink);border-left:5px solid var(--pri)}.shlink b{color:var(--pri)}
-/* ---------- โทนหนังสือ (ธีมสว่าง): กระดาษครีม + สีอิฐ แทนม่วง ---------- */
-html[data-theme=light],html:not([data-theme]){--bg:#f6f0e6;--card:#fffdf8;--ink:#2e2a24;--mut:#7d7366;--line:#ebe2d3;--pri:#b9573a;--pri2:#f9e7dd;--grad:linear-gradient(135deg,#d77c58 0%,#b9573a 55%,#9c4630 100%);--soft:#faf5ec;--hover:#f6eee1;--sh:0 6px 22px rgba(120,80,40,.08);--amb:#d4952b;--amb2:#fcf1dc}
-html[data-theme=light] body,html:not([data-theme]) body{background:radial-gradient(1100px 480px at 92% -12%,#f3e3cf 0,transparent 60%),radial-gradient(900px 420px at -12% 112%,#f1e6d6 0,transparent 60%),var(--bg);background-attachment:fixed}
-html[data-theme=light] aside,html:not([data-theme]) aside{background:var(--card);box-shadow:var(--sh);border:1px solid var(--line)}
-html[data-theme=light] .card,html:not([data-theme]) .card{box-shadow:var(--sh);border:1px solid var(--line)}
-html[data-theme=light] .bn,html:not([data-theme]) .bn{background:var(--card);box-shadow:0 10px 30px rgba(120,80,40,.16)}
-html[data-theme=light] aside a:hover,html:not([data-theme]) aside a:hover{background:var(--hover)}
-.card>h2:first-child{position:relative}
-html[data-theme=light] .card>h2:first-child:after,html:not([data-theme]) .card>h2:first-child:after{content:"";display:block;width:34px;height:3px;border-radius:2px;background:var(--pri);opacity:.55;margin-top:6px}
-html[data-theme=light] .prog,html:not([data-theme]) .prog{background:linear-gradient(135deg,#3f5f6e,#2f4a57)}
-html[data-theme=light] .bar,html:not([data-theme]) .bar{background:#efe6d8}
+.plph{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.plph figure{margin:0;border-radius:16px;overflow:hidden;background:var(--soft);border-top:5px solid var(--c);display:flex;flex-direction:column}
+.plph img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--line)}
+.plph figcaption{padding:10px 12px;display:flex;flex-direction:column;gap:4px}.plph b{color:var(--c)}
+.plph .cr{font-size:11px;color:var(--mut)}
+.shsub{margin:18px 4px 10px;font-size:18px}
+.cdy[role=button]{cursor:pointer}.cdy[role=button]:hover{outline:2px solid var(--pri);outline-offset:1px}
+.dsec{display:grid;grid-template-columns:minmax(120px,1.3fr) 2fr auto;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.dbar{height:10px;border-radius:999px;background:var(--line);overflow:hidden}.dbar i{display:block;height:100%;background:var(--pri);border-radius:999px}
+.dwr{display:flex;gap:8px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.dwr .tag{flex:none}
+.pgwrap{overflow-x:auto}.pgsvg{width:100%;min-width:520px;height:auto;display:block}
+.pgsvg .gl{stroke:var(--line);stroke-width:1}.pgsvg .ax{font-size:11px;fill:var(--mut)}.pgsvg .pass{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:6 5;opacity:.6}.pgsvg .pl{font-weight:700;fill:var(--ink)}
+.pgsvg .hb{fill:var(--pri);opacity:.16}
+.lgd{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}.lgd.hb2{background:var(--pri);opacity:.25}
+.pgds{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.pgd{display:flex;flex-direction:column;padding:10px 12px;border-radius:14px;background:var(--soft);border-left:5px solid var(--c)}.pgd .v{font-size:26px;font-weight:700;color:var(--c)}
+.rpt h3{margin:18px 0 8px}
+@media print{aside,.bn,.top,.noprint,.backbtn,#nav,header{display:none!important}.shell{display:block;padding:0}.card{box-shadow:none;break-inside:avoid}body{background:#fff}}
+/* ตั้งหารสั้น / หารยาว แบบเขียนจริง */
+.ladpair{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:10px 0}.ladpair h4{margin:0 0 6px}
+.ladw{display:inline-block;max-width:100%;margin:8px 0;padding:12px 16px;border-radius:14px;background:var(--soft);font-family:Mali,inherit}
+table.lad{border-collapse:collapse;font-size:18px;font-weight:600}
+table.lad th,table.lad td{padding:4px 12px;text-align:center}
+table.lad th.ldv{color:var(--red);border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);border-bottom-left-radius:10px}
+table.lad tr:not(.last) td{border-bottom:2.5px solid var(--ink)}
+table.lad td.skip{color:var(--mut);font-weight:400}table.lad td.rest{color:var(--red)}
+table.lad tr.last td{color:var(--pri)}
+.ladans{margin-top:8px;font-size:15px}.ladans b{color:var(--pri)}.ladk{margin-top:4px;font-size:12.5px}
+.ldivw{display:inline-block;max-width:100%;overflow-x:auto;margin:8px 0;padding:12px 16px;border-radius:14px;background:var(--soft)}
+.ldiv{display:inline-grid;font-family:Mali,inherit;font-size:20px;font-weight:600}
+.ldrow{display:grid;grid-template-columns:44px repeat(var(--n),24px);text-align:center;line-height:1.45}
+.ldrow .lds{text-align:right;padding-right:8px}
+.ldrow.q span{color:var(--pri)}
+.ldrow.dv span:not(.lds){border-top:2.5px solid var(--ink)}
+.ldrow.dv .dsr{color:var(--red);border-right:2.5px solid var(--ink);border-top-right-radius:14px;margin-right:2px}
+.ldrow .mi{color:var(--mut);font-weight:400}.ldrow .u{border-bottom:2px solid var(--ink)}.ldrow .rem{color:var(--red)}
+.xsteps .ladw,.xsteps .ldivw{display:block;width:fit-content}

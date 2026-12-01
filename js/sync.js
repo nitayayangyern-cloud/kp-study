@@ -1,7 +1,7 @@
 // ซิงค์ข้อมูลระหว่างมือถือ / iPad / คอม ด้วยรหัสซิงค์ (ไม่ต้องสมัครสมาชิก)
 // ข้อมูลที่ซิงค์: ประวัติฝึก คะแนน แผน วันสอบ คำศัพท์ โน้ตบน PDF และสมุดโน้ต (ไม่รวมไฟล์ในชั้นหนังสือส่วนตัวและรูปที่ใส่ในแฟลชการ์ด เพราะไฟล์ใหญ่)
 const SY={busy:false,dirty:false,last:0,msg:""};
-const SKIPK=/^kp_(synccode|syncAt|mt|mockRun|noti:|nbzoom|pensize|vper|vauto)/;
+const SKIPK=/^kp_(dev|synccode|syncAt|mt|mockRun|noti:|nbzoom|pensize|vper|vauto)/;
 const syCode=()=>localStorage.getItem("kp_synccode")||"";
 async function syId(code){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("kp-study:"+code.trim().toUpperCase()));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,40)}
 const mtGet=()=>{try{return JSON.parse(localStorage.getItem("kp_mt")||"{}")}catch(e){return{}}};
@@ -11,13 +11,15 @@ const J=s=>{try{return JSON.parse(s)}catch(e){return null}};
 // รวมข้อมูลแต่ละชนิดแบบไม่ทับกัน
 function mergeKey(k,a,b,ta,tb){const A=J(a),B=J(b);if(A==null)return b;if(B==null)return a;const name=k.slice(3);
  if(name=="log"){const m=new Map();[...A,...B].forEach(r=>m.set(r.id+"|"+r.t,r));return JSON.stringify([...m.values()].sort((x,y)=>x.t-y.t).slice(-5000))}
- if(name=="act"){const o={...A};for(const d in B){o[d]=o[d]||{};for(const f in B[d])o[d][f]=Math.max(o[d][f]||0,B[d][f]||0)}return JSON.stringify(o)}
+ if(name=="act"){const o={...A};for(const d in B){o[d]={...(o[d]||{})};for(const f in B[d])o[d][f]=Math.max(o[d][f]||0,B[d][f]||0);if(typeof actSum=="function")actSum(o[d])}return JSON.stringify(o)}
  if(["sets","prog","voc"].includes(name)){const o={...A};for(const x in B)if(!o[x]||((B[x].t||0)>(o[x].t||0)))o[x]=B[x];return JSON.stringify(o)}
  if(name=="pred"||name=="scoresMap"){return JSON.stringify({...B,...A})}
  if(name=="wrong")return JSON.stringify([...new Set([...A,...B])]);
  if(name=="wrongGen"){const m=new Map();[...B,...A].forEach(q=>m.set(q.id,q));return JSON.stringify([...m.values()].slice(-200))}
  if(name=="scores"||name=="mocks"){const m=new Map();[...A,...B].forEach(x=>m.set(JSON.stringify(x),x));const arr=[...m.values()];if(name=="mocks")arr.sort((x,y)=>(x.t||0)-(y.t||0));return JSON.stringify(arr)}
  if(name=="sess"){const o={...A};for(const d in B){const m=new Map();[...(o[d]||[]),...B[d]].forEach(x=>{const k=x[0];if(!m.has(k)||m.get(k)[1]<x[1])m.set(k,x)});o[d]=[...m.values()].sort((x,y)=>x[0]-y[0])}return JSON.stringify(o)}
+ if(name=="hist"){const o={...A},sz=x=>JSON.stringify(x||{}).length;for(const d in B){o[d]={...(o[d]||{})};for(const dv in B[d])if(!o[d][dv]||sz(B[d][dv])>sz(o[d][dv]))o[d][dv]=B[d][dv]}return JSON.stringify(o)}
+ if(name=="dnote"){const o={...A};for(const d in B)if(!o[d]||String(B[d]).length>String(o[d]).length)o[d]=B[d];return JSON.stringify(o)}
  if(name=="deln")return JSON.stringify([...new Set([...A,...B])]);
  if(name.startsWith("ink:"))return (tb||0)>(ta||0)?b:a;
  return (tb||0)>(ta||0)?b:a}
@@ -45,7 +47,7 @@ async function syncNow(manual){const code=syCode();if(!code||SY.busy)return;SY.b
  catch(e){say("ซิงค์ไม่สำเร็จ: "+(e.message||e)+" (ข้อมูลในเครื่องยังอยู่ครบ)")}SY.busy=false}
 function syInit(){if(!SY.wrapped){SY.wrapped=1;try{const s=LS.set,d=LS.del;LS.set=(k,v)=>{s(k,v);if(!SKIPK.test("kp_"+k))syMark("kp_"+k)};LS.del=k=>{d(k);syMark("kp_"+k)}}catch(e){}
  try{const dd=DB.del.bind(DB);DB.del=(st_,id,quiet)=>{if(st_=="notes"&&!quiet){const a=J(localStorage.getItem("kp_deln"))||[];a.push(id);localStorage.setItem("kp_deln",JSON.stringify(a.slice(-2000)));SY.dirty=true}return dd(st_,id)};const dp=DB.put.bind(DB);DB.put=(st_,v)=>{if(st_=="notes")SY.dirty=true;return dp(st_,v)}}catch(e){}}
- SY.last=+localStorage.getItem("kp_syncAt")||0;if(syCode()&&!SY.timers){SY.timers=1;setTimeout(()=>syncNow(),1500);setInterval(()=>{if(SY.dirty)syncNow()},45000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden"&&SY.dirty)syncNow();if(document.visibilityState=="visible")syncNow()})}}
+ SY.last=+localStorage.getItem("kp_syncAt")||0;if(syCode()&&!SY.timers){SY.timers=1;setTimeout(()=>syncNow(),1500);setInterval(()=>{if(SY.dirty)syncNow()},45000);setInterval(()=>{if(document.visibilityState=="visible"&&!SY.dirty&&Date.now()-SY.last>85000)syncNow()},90000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden"&&SY.dirty)syncNow();if(document.visibilityState=="visible")syncNow()})}}
 addEventListener("load",syInit);
 const genCode=()=>{const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint8Array(12));return [...r].map(x=>A[x%A.length]).join("").replace(/(.{4})(.{4})(.{4})/,"$1-$2-$3")};
 window.syNew=()=>{if(syCode()&&!confirm("มีรหัสซิงค์อยู่แล้ว ต้องการสร้างรหัสใหม่?"))return;localStorage.setItem("kp_synccode",genCode());localStorage.removeItem("kp_syncAt");syInit();syncNow(true).then(()=>route())};
