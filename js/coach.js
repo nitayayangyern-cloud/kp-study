@@ -9,8 +9,8 @@ const tgtOf=(s,k)=>Math.ceil(BP[s].T[k][1]*BP[s].goal/BP[s].items-0.001),MINPRAC
 // ผลสอบจริงที่ผู้ใช้จดไว้ (ได้/เต็ม) ใช้เป็นจุดตั้งต้น
 const PRIOR_NOTE={series:[3,5],math:[0,5],symbol:[8,10],verbal:[2,5],analogy:[4,5]};
 // หัวข้อ → ฝึกที่ไหน
-const TOPIC_GO={series:"set/g%3Aseries%3A",math:"set/g%3Amath%3A",table:"set/g%3Atable%3A",symbol:"set/g%3Asymbol%3A",verbal:"set/g%3Averbal%3A",grammar:"set/g%3Atense%3A",analogy:"practice/thai",order:"practice/thai",reading:"practice/thai",vocab:"vocab",conv:"practice/eng",ereading:"practice/eng",l_admin:"map/admin",l_good:"map/goodgov",l_proc:"map/adminproc",l_tort:"map/tort",l_eth:"map/ethics",l_crim:"map/crim"};
-const GENKEY={series:"series",percent:"math",word:"math",math:"math",table:"table",symbol:"symbol",verbal:"verbal",tense:"grammar",sva:"grammar"};
+const TOPIC_GO={series:"set/g%3Aseries%3A",math:"set/g%3Amath%3A",table:"set/g%3Atable%3A",symbol:"set/g%3Asym2%3A",verbal:"set/g%3Averbal%3A",grammar:"set/g%3Atense%3A",analogy:"practice/thai",order:"practice/thai",reading:"practice/thai",vocab:"vocab",conv:"practice/eng",ereading:"practice/eng",l_admin:"map/admin",l_good:"map/goodgov",l_proc:"map/adminproc",l_tort:"map/tort",l_eth:"map/ethics",l_crim:"map/crim"};
+const GENKEY={series:"series",percent:"math",word:"math",math:"math",table:"table",symbol:"symbol",sym1:"symbol",sym2:"symbol",verbal:"verbal",tense:"grammar",sva:"grammar"};
 function topicOf(id){if(id.startsWith("gen-"))return GENKEY[id.split("-")[1]]||null;const q=Q.find(x=>x.id==id);if(!q)return null;const t=q.t;
  if(q.s=="calc")return /อนุกรม/.test(t)?"series":/ตาราง/.test(t)?"table":"math";
  if(q.s=="logic")return /สัญลักษณ์/.test(t)?"symbol":/อุปมา/.test(t)?"analogy":"verbal";

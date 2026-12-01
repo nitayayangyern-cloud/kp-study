@@ -17,6 +17,7 @@ function mergeKey(k,a,b,ta,tb){const A=J(a),B=J(b);if(A==null)return b;if(B==nul
  if(name=="wrong")return JSON.stringify([...new Set([...A,...B])]);
  if(name=="wrongGen"){const m=new Map();[...B,...A].forEach(q=>m.set(q.id,q));return JSON.stringify([...m.values()].slice(-200))}
  if(name=="scores"||name=="mocks"){const m=new Map();[...A,...B].forEach(x=>m.set(JSON.stringify(x),x));const arr=[...m.values()];if(name=="mocks")arr.sort((x,y)=>(x.t||0)-(y.t||0));return JSON.stringify(arr)}
+ if(name=="sess"){const o={...A};for(const d in B){const m=new Map();[...(o[d]||[]),...B[d]].forEach(x=>{const k=x[0];if(!m.has(k)||m.get(k)[1]<x[1])m.set(k,x)});o[d]=[...m.values()].sort((x,y)=>x[0]-y[0])}return JSON.stringify(o)}
  if(name=="deln")return JSON.stringify([...new Set([...A,...B])]);
  if(name.startsWith("ink:"))return (tb||0)>(ta||0)?b:a;
  return (tb||0)>(ta||0)?b:a}
