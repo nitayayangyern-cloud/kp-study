@@ -28,7 +28,11 @@ async function syncNow(manual){const code=syCode();if(!code||SY.busy)return;SY.b
   for(const k of keys){const a=L.v[k],b=(rem.v||{})[k];const m=mergeKey(k,a,b,(L.mt||{})[k],(rem.mt||{})[k]);if(m!=null&&m!==a){localStorage.setItem(k,m);changed=true}if((rem.mt||{})[k]>(mt[k]||0))mt[k]=rem.mt[k]}
   localStorage.setItem("kp_mt",JSON.stringify(mt));
   // สมุดโน้ต (IndexedDB)
-  const del=new Set(J(localStorage.getItem("kp_deln"))||[]);const loc=(await DB.all("notes")).filter(n=>!n.vimg),lm=new Map(loc.map(n=>[n.id,n]));const push=[];
+  const del=new Set(J(localStorage.getItem("kp_deln"))||[]);const allN=await DB.all("notes"),loc=allN.filter(n=>!n.vimg&&!n.bank),lm=new Map(loc.map(n=>[n.id,n]));const push=[];
+  // คลังข้อสอบส่วนตัว: ดึงเฉพาะที่เครื่องนี้ยังไม่มีหรือเก่ากว่า
+  const BT=R.bankt||{},lb=allN.filter(n=>n.bank),lbm=new Map(lb.map(n=>[n.id,n]));const needB=Object.keys(BT).filter(k=>!del.has(k)&&(!lbm.has(k)||BT[k]>(lbm.get(k).t||0)));
+  for(let i=0;i<needB.length;i+=4){const rb=await (await fetch("/api/sync?id="+id+"&bank="+needB.slice(i,i+4).join(","),{cache:"no-store"})).json();for(const b of rb.bank||[]){await DB.put("notes",b);changed=true;SY.bankNew=true}}
+  lb.forEach(n=>{if(!(BT[n.id]>=(n.t||0)))push.push(n)});
   for(const n of R.notes||[]){if(del.has(n.id))continue;const l=lm.get(n.id);if(!l||(n.t||0)>(l.t||0)){await DB.put("notes",n);changed=true}}
   for(const n of loc){if(del.has(n.id)){await DB.del("notes",n.id,true);continue}const rr=(R.notes||[]).find(x=>x.id==n.id);if(!rr||(n.t||0)>(rr.t||0))push.push(n)}
   // ส่งขึ้น (โน้ตแบ่งเป็นก้อนไม่เกิน ~600KB)
@@ -36,6 +40,7 @@ async function syncNow(manual){const code=syCode();if(!code||SY.busy)return;SY.b
   let chunk=[],size=0;const send=async()=>{if(chunk.length){await fetch("/api/sync?id="+id,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({notes:chunk})});chunk=[];size=0}};
   for(const n of push){const s=JSON.stringify(n).length;if(size+s>600000)await send();chunk.push(n);size+=s}await send();
   SY.dirty=false;SY.last=Date.now();localStorage.setItem("kp_syncAt",String(SY.last));say("ซิงค์ล่าสุด "+new Date().toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"}));
+  if(SY.bankNew&&window.reloadBank){SY.bankNew=false;await reloadBank()}
   if(changed){try{for(const k of ["scores","log","wrong","wrongGen","sets","prog","act","mocks"])st[k]=LS.get(k,st[k])}catch(e){}if(!/^#(set|mock\/run|notes\/)/.test(location.hash)||manual)route()}}
  catch(e){say("ซิงค์ไม่สำเร็จ: "+(e.message||e)+" (ข้อมูลในเครื่องยังอยู่ครบ)")}SY.busy=false}
 function syInit(){if(!SY.wrapped){SY.wrapped=1;try{const s=LS.set,d=LS.del;LS.set=(k,v)=>{s(k,v);if(!SKIPK.test("kp_"+k))syMark("kp_"+k)};LS.del=k=>{d(k);syMark("kp_"+k)}}catch(e){}

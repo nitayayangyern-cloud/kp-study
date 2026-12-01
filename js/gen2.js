@@ -104,4 +104,4 @@ sva:{s:"eng",t:"Subject-Verb Agreement",n:"Subject-Verb Agreement (กริย�
 });
 // ตารางในโจทย์
 function tblHTML(tb){return `<div class="tw qtb"><table><caption>${esc(tb.h)}</caption><tr><th></th>${tb.cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${tb.rows.map(r=>`<tr><th>${esc(r[0])}</th>${r.slice(1).map(v=>`<td>${f2(v)}</td>`).join("")}</tr>`).join("")}</table></div>`}
-const qTxt=q=>(q.tb?tblHTML(q.tb):"")+esc(q.q);
+const qTxt=q=>(q.im?`<img class="qim" src="${q.im}" alt="โจทย์จากต้นฉบับ">`:(q.ctx?`<div class="qctx">${esc(q.ctx)}</div>`:""))+(q.tb?tblHTML(q.tb):"")+(q.im&&q.co?"":esc(q.q));

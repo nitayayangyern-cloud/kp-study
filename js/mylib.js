@@ -63,7 +63,7 @@ async function myReadable(k){const id=k.slice(3),r=await DB.get("files",id);if(!
 // ---------- สมุดโน้ต: ชั้นสมุด (โปรเจกต์) → หน้า · ซูมหน้าเขียน · อ่านย้อนหลัง · บันทึก PDF · ส่งออก/นำเข้า ----------
 const NB={cur:null,tmo:0,zoom:1,hand:false};
 const BOOKC=["#6c63d9","#e0607e","#2f9e7a","#e8964a","#3b82c4","#7a5bd1","#0f9bb0"];
-async function nbData(){const all=await DB.all("notes");const books=all.filter(x=>x.isBook),pages=all.filter(x=>!x.isBook&&!x.vimg);
+async function nbData(){const all=await DB.all("notes");const books=all.filter(x=>x.isBook),pages=all.filter(x=>!x.isBook&&!x.vimg&&!x.bank);
  const map={};books.forEach(b=>map[b.id]={...b,pages:[]});const ensure=(id,title,c,virtual)=>map[id]||(map[id]={id,title,color:c,t:0,pages:[],virtual});
  pages.forEach(p=>{const bid=p.vid?"b:video":p.book||"b:default";const b=map[bid]||(bid=="b:video"?ensure(bid,"โน้ตจากวิดีโอ","#e0607e",1):ensure(bid,"สมุดทั่วไป","#6c63d9",1));b.pages.push(p);b.t=Math.max(b.t||0,p.t||0)});
  Object.values(map).forEach(b=>b.pages.sort((a,c)=>(a.o??a.t)-(c.o??c.t)));return Object.values(map).sort((a,c)=>(c.t||0)-(a.t||0))}
