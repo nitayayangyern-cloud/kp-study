@@ -41,7 +41,7 @@ async function syncNow(manual){const code=syCode();if(!code||SY.busy)return;SY.b
   for(const n of push){const s=JSON.stringify(n).length;if(size+s>600000)await send();chunk.push(n);size+=s}await send();
   SY.dirty=false;SY.last=Date.now();localStorage.setItem("kp_syncAt",String(SY.last));say("ซิงค์ล่าสุด "+new Date().toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"}));
   if(SY.bankNew&&window.reloadBank){SY.bankNew=false;await reloadBank()}
-  if(changed){try{for(const k of ["scores","log","wrong","wrongGen","sets","prog","act","mocks"])st[k]=LS.get(k,st[k])}catch(e){}if(!/^#(set|mock\/run|notes\/)/.test(location.hash)||manual)route()}}
+  if(changed){try{for(const k of ["scores","log","wrong","wrongGen","sets","prog","act","mocks"])st[k]=LS.get(k,st[k])}catch(e){}if(manual)route();else if(!/^#(set|mock\/run|notes\/|read|watch)/.test(location.hash)&&window.softRefresh)softRefresh()}}
  catch(e){say("ซิงค์ไม่สำเร็จ: "+(e.message||e)+" (ข้อมูลในเครื่องยังอยู่ครบ)")}SY.busy=false}
 function syInit(){if(!SY.wrapped){SY.wrapped=1;try{const s=LS.set,d=LS.del;LS.set=(k,v)=>{s(k,v);if(!SKIPK.test("kp_"+k))syMark("kp_"+k)};LS.del=k=>{d(k);syMark("kp_"+k)}}catch(e){}
  try{const dd=DB.del.bind(DB);DB.del=(st_,id,quiet)=>{if(st_=="notes"&&!quiet){const a=J(localStorage.getItem("kp_deln"))||[];a.push(id);localStorage.setItem("kp_deln",JSON.stringify(a.slice(-2000)));SY.dirty=true}return dd(st_,id)};const dp=DB.put.bind(DB);DB.put=(st_,v)=>{if(st_=="notes")SY.dirty=true;return dp(st_,v)}}catch(e){}}

@@ -29,18 +29,21 @@ function Ink(cv,opt){
  ["selectstart","contextmenu","dragstart"].forEach(n=>cv.addEventListener(n,e=>e.preventDefault()));
  cv.addEventListener("pointerdown",e=>{if(!opt.on())return;if(e.pointerType=="pen")INK.penSeen=true;
   if(cur&&e.pointerType=="pen"&&cur.pt=="touch"){cur=null;pid=null;ring=null;sched()} // ฝ่ามือลงก่อนปากกา -> ทิ้งเส้นจากมือ
+  // เส้นเดิมยังไม่ปิด (สัญญาณยกปากกาหาย) -> ปิดเส้นเดิมก่อน ไม่ให้ลากเส้นตรงเชื่อมกัน
+  if(cur&&e.pointerType=="pen"&&(e.pointerId===pid||cur.pt=="pen"))end();
   if(cur||palm(e)){e.preventDefault();return}
   e.preventDefault();try{getSelection().removeAllRanges()}catch(_){}try{cv.setPointerCapture(e.pointerId)}catch(_){}
   pid=e.pointerId;size();rect=cv.getBoundingClientRect();const[x,y]=pt(e),t=INK.tool;window._inkTarget=()=>api;const m=sizeMul();
   cur=t=="eraser"?{t:"x",w:+(26*m).toFixed(2),p:[x,y]}:{t:t=="hl"?"h":"p",c:t=="hl"?INK.hl:INK.color,w:+((t=="hl"?16:(e.pointerType=="pen"?2.2:2.8))*m).toFixed(2),p:[x,y]};
   cur.pt=e.pointerType;if(cur.t=="x")ring=[e.clientX-rect.left,e.clientY-rect.top,cur.w*W()/REF/2];if(raf){cancelAnimationFrame(raf);raf=0}frame()});
  cv.addEventListener("pointermove",e=>{if(!cur||e.pointerId!==pid)return;e.preventDefault();
+  if(e.buttons===0&&e.pointerType!="touch"){end();return} // ปากกาลอยอยู่เหนือจอ (hover) ไม่ใช่การเขียน
   const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];if(!evs.length)evs.push(e);const min=.6/rect.width;
   for(const ev of evs){const[x,y]=pt(ev),n=cur.p.length;if(Math.abs(cur.p[n-2]-x)+Math.abs(cur.p[n-1]-y)>min)cur.p.push(x,y)}
   if(ring)ring=[e.clientX-rect.left,e.clientY-rect.top,ring[2]];sched()},{passive:false});
  const end=e=>{if(!cur||(e&&e.pointerId!==pid))return;const c=cur;cur=null;pid=null;ring=null;delete c.pt;
   c.p=c.p.map(v=>+v.toFixed(4));strokes.push(c);one(bx,c);changed();sched()};
- cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);cv.addEventListener("lostpointercapture",end);
+ cv.addEventListener("pointerup",end);addEventListener("pointerup",e=>{if(cur&&e.pointerId===pid)end(e)},true);cv.addEventListener("pointercancel",end);cv.addEventListener("lostpointercapture",end);
  size();
  const api={size,draw:rebuild,get strokes(){return strokes},set(s){strokes=s||[];rebuild()},undo(){strokes.pop();rebuild();changed()},clear(){strokes=[];rebuild();changed()}};return api}
 
