@@ -452,3 +452,15 @@ mark{background:#ffe58a;color:inherit;padding:0 3px;border-radius:4px;font-weigh
 .oallg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px}
 .oallg>div{display:flex;flex-direction:column;gap:3px;padding:10px;border-radius:12px;background:var(--soft);border-top:4px solid var(--c);font-size:13.5px}.oallg b{color:var(--c)}
 @media (max-width:900px){.orow{grid-template-columns:1fr}.opl{width:130px}}
+/* ผังกฎหมายมีภาพ */
+.gph{display:flex;flex-direction:column;gap:6px}.gpt{font-weight:600}
+.gimgs{display:flex;gap:6px;flex-wrap:wrap}
+.gimgs .opl{width:120px}.gimgs .opl span{font-size:10.5px}
+.gimgs .of{width:62px}.gimgs .of figcaption{font-size:10px}
+.mm .nd.llf{max-width:420px;line-height:1.6;border-left:3px solid var(--c)}
+.otype{display:inline-block;margin-top:4px;font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--card);color:var(--c);font-weight:600}
+.olocal{display:grid;gap:10px}
+.oallg>div .opl{width:100%;margin-bottom:6px}
+.mm .nd.llf{max-width:330px;font-size:13.5px}
+.mm .nd.lw{max-width:190px;white-space:normal}
+.mm .gph{max-width:250px}.gimgs .opl{width:104px}.gimgs .of{width:54px}
