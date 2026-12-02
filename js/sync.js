@@ -20,7 +20,7 @@ function mergeKey(k,a,b,ta,tb){const A=J(a),B=J(b);if(A==null)return b;if(B==nul
  if(name=="pred"||name=="scoresMap"){return JSON.stringify({...B,...A})}
  if(name=="wrong")return JSON.stringify([...new Set([...A,...B])]);
  if(name=="wrongGen"){const m=new Map();[...B,...A].forEach(q=>m.set(q.id,q));return JSON.stringify([...m.values()].slice(-200))}
- if(name=="scores"||name=="mocks"){const m=new Map();[...A,...B].forEach(x=>m.set(JSON.stringify(x),x));const arr=[...m.values()];if(name=="mocks")arr.sort((x,y)=>(x.t||0)-(y.t||0));return JSON.stringify(arr)}
+ if(name=="scores"||name=="mocks"){const m=new Map();(name=="scores"&&typeof fixScores=="function"?fixScores([...A,...B]):[...A,...B]).forEach(x=>m.set(JSON.stringify(x),x));const arr=[...m.values()];if(name=="mocks")arr.sort((x,y)=>(x.t||0)-(y.t||0));return JSON.stringify(arr)}
  if(name=="sess"){const o={...A};for(const d in B){const m=new Map();[...(o[d]||[]),...B[d]].forEach(x=>{const k=x[0];if(!m.has(k)||m.get(k)[1]<x[1])m.set(k,x)});o[d]=[...m.values()].sort((x,y)=>x[0]-y[0])}return JSON.stringify(o)}
  if(name=="hist"){const o={...A},sz=x=>JSON.stringify(x||{}).length;for(const d in B){o[d]={...(o[d]||{})};for(const dv in B[d])if(!o[d][dv]||sz(B[d][dv])>sz(o[d][dv]))o[d][dv]=B[d][dv]}return JSON.stringify(o)}
  if(name=="dnote"){const o={...A};for(const d in B)if(!o[d]||String(B[d]).length>String(o[d]).length)o[d]=B[d];return JSON.stringify(o)}

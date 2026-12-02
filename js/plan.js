@@ -7,7 +7,7 @@ function plRow(nums,ops,hi){return `<div class="plrow">${nums.map((n,i)=>`<span 
 const PC={g:"#2f9e7a",b:"#3b6fd9",r:"#e0607e",o:"#e8964a",p:"#8a63d2"};
 
 function plExam(){
- const sc=[["คิดวิเคราะห์",100,60,40,46,PC.r],["ภาษาอังกฤษ",50,25,28,38,PC.g],["ข้าราชการที่ดี",50,30,20,30,PC.o]];
+ const sc=[["คิดวิเคราะห์",100,60,40,46,PC.r],["ภาษาอังกฤษ",50,25,20,30,PC.g],["ข้าราชการที่ดี",50,30,28,38,PC.o]];
  const gauge=([n,max,pass,lo,hi,c])=>`<div class="plg"><div class="plg-h"><b>${n}</b><span class="k">ปี 69 ได้ ${lo}–${hi} / ${max} · เกณฑ์ ${pass}</span></div>
   <div class="plg-bar"><i class="band" style="left:${lo/max*100}%;width:${Math.max((hi-lo)/max*100,1.5)}%;background:${c}"></i><i class="pass" style="left:${pass/max*100}%"><em>ผ่าน</em></i></div>
   <div class="k plg-f">${hi>=pass?(lo>=pass?"ผ่านทุกรอบ รักษาระดับ":"เฉียดเส้น บางรอบผ่าน บางรอบไม่ผ่าน"):`ยังขาดอีก ${pass-hi} คะแนน ≈ ${Math.ceil((pass-hi)/2)} ข้อ`}</div></div>`;

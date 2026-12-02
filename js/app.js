@@ -3,9 +3,12 @@ const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem("kp_"+k));return 
 const pad2=n=>String(n).padStart(2,"0"),dk=t=>{const d=new Date(t);return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())},today=()=>dk(Date.now());
 const TM=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."],thd=t=>{const d=new Date(t);return d.getDate()+" "+TM[d.getMonth()]};
 const SUBJ_FULL={analytic:{n:"คิดวิเคราะห์",max:100,pass:60},eng:{n:"ภาษาอังกฤษ",max:50,pass:25},law:{n:"ข้าราชการที่ดี",max:50,pass:30}};
-const DEF_SCORES=[{d:"2569 e-Exam",a:40,e:32,l:26},{d:"2569 ภาค ก. พิเศษ",a:46,e:38,l:20},{d:"2569 กระดาษ",a:46,e:28,l:30}];
+const DEF_SCORES=[{d:"2569 e-Exam",a:40,e:26,l:32},{d:"2569 ภาค ก. พิเศษ",a:46,e:20,l:38},{d:"2569 กระดาษ",a:46,e:30,l:28}];
+// ค่าตั้งต้นรุ่นก่อนสลับคะแนนอังกฤษกับข้าราชการที่ดี แก้ให้ตรงใบแจ้งผลจริง แล้วตัดรายการซ้ำ
+function fixScores(arr){const W={"2569 e-Exam":[32,26],"2569 ภาค ก. พิเศษ":[38,20],"2569 กระดาษ":[28,30]},seen=new Set();
+ return (arr||[]).map(s=>{const w=W[s.d];return w&&s.e==w[0]&&s.l==w[1]?{...s,e:w[1],l:w[0]}:s}).filter(s=>{const k=JSON.stringify(s);if(seen.has(k))return false;seen.add(k);return true})}
 const REAL="ข้อสอบจริงปี 69 (จำมา)";
-let st={scores:LS.get("scores",DEF_SCORES),log:LS.get("log",[]),wrong:LS.get("wrong",[]),wrongGen:LS.get("wrongGen",[]),sets:LS.get("sets",{}),prog:LS.get("prog",{}),act:LS.get("act",{}),mocks:LS.get("mocks",[])};
+let st={scores:fixScores(LS.get("scores",DEF_SCORES)),log:LS.get("log",[]),wrong:LS.get("wrong",[]),wrongGen:LS.get("wrongGen",[]),sets:LS.get("sets",{}),prog:LS.get("prog",{}),act:LS.get("act",{}),mocks:LS.get("mocks",[])};
 function save(){for(const k of ["scores","log","wrong","wrongGen","sets","prog","act","mocks"])LS.set(k,st[k])}
 // นับแยกตามเครื่อง (k@เครื่อง) แล้วรวมเป็น k เพื่อให้ซิงค์หลายเครื่องในวันเดียวกันแล้วเวลาบวกกัน ไม่ใช่เลือกค่ามากสุด
 const DEV=(()=>{let d=localStorage.getItem("kp_dev");if(!d){d=Math.random().toString(36).slice(2,8);localStorage.setItem("kp_dev",d)}return d})();
@@ -339,7 +342,7 @@ window.mmAll=o=>$$(".mm .mt").forEach(m=>{if(m.querySelector(".kids"))m.classLis
 document.addEventListener("keydown",e=>{if((e.key=="Enter"||e.key==" ")&&e.target.classList?.contains("nd")){e.preventDefault();e.target.click()}});
 
 // ---------- แผน / แหล่งฟรี / เกณฑ์ ----------
-R.plan=()=>{$("#app").innerHTML=`<div class="card"><h2>วิเคราะห์จากคะแนนปี 69</h2><ul><li><b>จุดแข็ง</b> ภาษาอังกฤษ 28–38/50 ผ่านทุกรอบ รักษามือด้วยชุดอังกฤษสัปดาห์ละ 2 ชุด</li><li><b>จุดอ่อนหลัก</b> คิดวิเคราะห์ 40–46/100 ขาดราว 7–10 ข้อ ข่าวดีคือขยับจาก 40 เป็น 46 แล้ว</li><li><b>จุดเสี่ยง</b> ข้าราชการที่ดี 20–30/50 ผันผวน ท่องผัง "ตัวเลขกฎหมาย" ให้ขึ้นใจ เป็นวิชาที่ท่องแล้วได้คะแนนเร็วที่สุด</li></ul></div>
+R.plan=()=>{$("#app").innerHTML=`<div class="card"><h2>วิเคราะห์จากคะแนนปี 69</h2><ul><li><b>จุดแข็ง</b> ข้าราชการที่ดี 28–38/50 ผ่าน 2 ใน 3 รอบ รอบกระดาษขาดไป 2 คะแนน ท่องผัง "ตัวเลขกฎหมาย" ให้ขึ้นใจเพื่อไม่ให้หลุดอีก</li><li><b>จุดอ่อนหลัก</b> คิดวิเคราะห์ 40–46/100 ขาดราว 7–10 ข้อ ข่าวดีคือขยับจาก 40 เป็น 46 แล้ว</li><li><b>จุดเสี่ยง</b> ภาษาอังกฤษ 20–30/50 เฉียดเส้น 25 ทุกรอบ รอบ ก.พ. พิเศษได้ 20 ไม่ผ่าน ทำชุดอังกฤษสัปดาห์ละ 2 ชุดและท่องศัพท์ทุกวัน</li></ul></div>
  <div class="card"><h2>แผน 8 สัปดาห์</h2><div class="tw"><table><tr><th>สัปดาห์</th><th>เน้น</th></tr><tr><td>1–2</td><td>ผังกฎหมายวันละ 1 ฉบับ + ชุดกฎหมายวันละ 1 ชุด + เงื่อนไขสัญลักษณ์วันละ 1 ชุด</td></tr><tr><td>3–4</td><td>อนุกรมและร้อยละ วันละ 2 ชุด จับเวลา ข้อละไม่เกิน 1.5 นาที</td></tr><tr><td>5–6</td><td>ภาษาไทย + โจทย์ปัญหา + ทวนข้อผิด</td></tr><tr><td>7–8</td><td>สอบจำลองเต็มรูปแบบสัปดาห์ละ 2 ครั้ง ทวนเฉพาะข้อที่ผิด</td></tr></table></div><p class="k">วันละ 60–90 นาทีพอ ทำต่อเนื่องสำคัญกว่าทำยาว ดูความสม่ำเสมอได้ที่หน้าสถิติ</p></div>
  <div class="card"><h2>ทริคในห้องสอบ</h2><ul><li>ทำ <b>ข้าราชการที่ดี</b> ก่อน (~25 นาที) แล้ว <b>อังกฤษ</b> (~30 นาที) เหลือราว 2 ชั่วโมงให้คิดวิเคราะห์</li><li>ในคิดวิเคราะห์ เก็บ <b>เงื่อนไขสัญลักษณ์ อุปมาอุปไมย ภาษาไทย</b> ก่อน เพราะเร็วและแม่น แล้วค่อยไปคำนวณ</li><li>ข้อไหนเกิน 2 นาที ข้ามทันที ทำเครื่องหมายไว้ (สอบจำลองในเว็บมีปุ่มนี้ให้ฝึก)</li><li>ไม่มีหักคะแนน ห้ามเว้นว่าง 5 นาทีสุดท้ายเดาที่เหลือให้ครบ</li><li>ข้อคำนวณ ดูตัวเลือกก่อน ถ้าห่างกันมาก ประมาณค่าแทนคิดละเอียด</li><li>ข้อสถานการณ์จริยธรรม ตัดข้อสุดโต่ง เลือกข้อที่ถูกกฎ + ประโยชน์ส่วนรวม + สุภาพ</li></ul></div>
  <div class="card"><h2>ทริครายประเภทข้อสอบ</h2>${Object.entries(TIPS).map(([t,x])=>`<details><summary>${gIcon(t)} ${esc(t)}</summary><p style="margin:8px 0 0">${esc(x)}</p></details>`).join("")}</div>`};
