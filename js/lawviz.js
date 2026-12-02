@@ -260,10 +260,10 @@ function orgChartHTML(){const [R,B,G,O]=[OZ.pol[0],OZ.cen[0],OZ.reg[0],OZ.loc[0]
 // ---------- หน้าผังความรู้: แท็บกฎหมายแยกฉบับ แยกหมวด + ผังคน + ตัวเลข ----------
 for(const k of [...Object.keys(LSHEET),"law"]){if(typeof DIAG!="undefined")delete DIAG[k]}
 {const _tree=treeOf;treeOf=(L,open)=>typeof LSHEET!="undefined"&&LSHEET[L.k]?lawTree(L,open):_tree(L,open)}
-function mapTabs(cur){const ML=LAWS.filter(L=>LSHEET[L.k]);
- return `<div class="tabs mtabs"><span class="tgl">กฎหมาย</span>${ML.map(L=>`<a href="#map/${L.k}" class="${L.k==cur?"on":""}" style="--c:${L.c}">${esc(L.a)}</a>`).join("")}<span class="tgl">วิชาอื่น</span>${SMAPS.map(S=>`<a href="#map/${S.k}" class="${S.k==cur?"on":""}">${esc(S.a)}</a>`).join("")}</div>`}
+function mapTabs(cur){const ML=LAWS.filter(L=>LSHEET[L.k]);const t=(k,n,c)=>`<a href="#map/${k}" class="${k==cur?"on":""}" style="--c:${c}"><span>${svgI(ICONS[k]||ICONS.all,22)}</span>${esc(n)}</a>`;
+ return `<div class="mpick"><h4>กฎหมาย</h4>${ML.map(L=>t(L.k,L.a,L.c)).join("")}<h4>วิชาอื่น</h4>${SMAPS.map(S=>t(S.k,S.a,S.c)).join("")}</div>`}
 {const _rm=R.map;R.map=k=>{let cur=k||"admin";if(cur=="law"||cur=="num")cur="admin";let jump=null;if(cur=="people"||cur=="sub"){jump=cur=="people"?"org":"sub";cur="admin"}
  const L=LAWS.find(l=>l.k==cur&&LSHEET[l.k]);
- if(!L){_rm(cur);const t=$("#app .tabs");if(t)t.outerHTML=mapTabs(cur);return}
+ if(!L){_rm(cur);const t=$("#app .mpick,#app .tabs");if(t)t.outerHTML=mapTabs(cur);return}
  $("#app").innerHTML=`<div class="card"><h2 style="margin:0">ผังความรู้</h2>${mapTabs(cur)}</div>`+lawPage(L,sessionStorage.kpStar=="1");
   if(jump)setTimeout(()=>{const S=LSHEET.admin.S,i=jump=="org"?"org":S.findIndex(x=>x[0].startsWith("รักษาราชการแทน"));lgo(i)},60)}}
