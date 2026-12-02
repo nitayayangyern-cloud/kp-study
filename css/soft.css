@@ -305,3 +305,52 @@ h1,h2,h3,b,strong{letter-spacing:-.01em}
 .ptl h1{margin:0;color:#fff;font-size:24px;font-weight:800}
 [data-theme=sepia] .ptl h1{color:#3d3222}
 @media(min-width:821px){.ptl{padding:6px 4px 16px}.ptl h1{font-size:28px}}
+
+/* ===== กระดาษโน้ต (ผังความรู้ / ชีทสรุป) ===== */
+.paper{position:relative;background-color:#fffefb;background-image:radial-gradient(#dcdbe6 1.1px,transparent 1.3px);background-size:20px 20px;border-radius:20px;box-shadow:var(--sh);padding:30px 20px 26px;margin:0 0 18px;font-family:"Itim",var(--fb);color:#3b3652;font-size:calc(var(--fz,16px) + 1px);line-height:1.8}
+[data-theme=dark] .paper{background-color:#24232f;background-image:radial-gradient(#3a3950 1.1px,transparent 1.3px);color:#e8e5f4}
+[data-theme=sepia] .paper{background-color:#fffaf0}
+.ptape{position:absolute;top:-10px;left:50%;width:92px;height:24px;transform:translateX(-50%) rotate(-3deg);background:rgba(255,214,120,.55);border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.phd{display:flex;align-items:center;gap:10px;position:relative;margin-bottom:4px}
+.phd h2{font-family:"Sriracha",var(--fh);font-size:calc(var(--fz,16px) + 8px);font-weight:700;line-height:1.4;margin:0;color:color-mix(in srgb,var(--c,#7a64ee) 80%,#222)}
+[data-theme=dark] .phd h2{color:color-mix(in srgb,var(--c,#9a88ff) 70%,#fff)}
+.phd .pic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,currentColor 14%,#fff)}
+.phd .pdd{position:static;margin-left:auto}
+.pab{margin:4px 0 6px;color:#7a7590}
+[data-theme=dark] .pab{color:#aaa6c4}
+.ph{position:relative;font-family:"Sriracha",var(--fh);font-weight:400;font-size:calc(var(--fz,16px) + 2px);margin:26px 0 6px;line-height:1.6;scroll-margin-top:16px}
+.ph span{background:linear-gradient(transparent 42%,var(--hl) 42% 88%,transparent 88%);padding:0 4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+[data-theme=dark] .ph span{background:linear-gradient(transparent 42%,color-mix(in srgb,var(--hl) 45%,transparent) 42% 88%,transparent 88%)}
+.pdd{position:absolute;right:-4px;top:-8px;width:34px;height:34px;transform:rotate(var(--r,8deg));pointer-events:none}
+.pdd svg{width:100%;height:100%;display:block}
+.pli{list-style:none;margin:0;padding:0}
+.pli li{position:relative;padding:3px 0 3px 22px}
+.pli li:before{content:"";position:absolute;left:6px;top:calc(.92em);width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--c,#7a64ee) 55%,#fff)}
+.pli li.st{font-weight:400;color:inherit}
+.pli li.st:before{content:"★";background:none;width:auto;height:auto;top:3px;left:2px;font-size:.85em;color:#f2a01e}
+.pli mark,.ppa mark{background:linear-gradient(transparent 50%,var(--hl) 50% 92%,transparent 92%);color:inherit;font-weight:400;padding:0 2px}
+[data-theme=dark] .pli mark,[data-theme=dark] .ppa mark{background:linear-gradient(transparent 50%,color-mix(in srgb,var(--hl) 45%,transparent) 50% 92%,transparent 92%)}
+.pkv b{font-weight:700;color:color-mix(in srgb,var(--c,#7a64ee) 80%,#222)}
+[data-theme=dark] .pkv b{color:color-mix(in srgb,var(--c,#9a88ff) 70%,#fff)}
+.ppa{margin:2px 0 0}
+.pref{font-size:.85em;color:color-mix(in srgb,var(--c,#7a64ee) 80%,#222);text-decoration:none;border-bottom:1.5px dashed currentColor;white-space:nowrap}
+.pref.big{font-size:1em;font-weight:700;border:0;background:linear-gradient(transparent 50%,var(--hl) 50% 92%,transparent 92%)}
+.pvis{margin:8px 0 10px;font-family:var(--fb)}
+/* โพสต์อิทตัวเลข */
+.pnote{position:relative;background:#fff6c4;border-radius:4px 4px 16px 4px;padding:16px 16px 12px;margin:16px 4px 6px;transform:rotate(-.8deg);box-shadow:0 6px 14px rgba(120,100,20,.12)}
+[data-theme=dark] .pnote{background:#3b3622}
+.pnote:before{content:"";position:absolute;top:-9px;left:24px;width:70px;height:20px;background:rgba(255,160,190,.55);transform:rotate(-6deg)}
+.pnote .pdf{display:block;font-family:"Sriracha",var(--fh);font-size:1.3em;color:#e6587a;font-weight:400}
+.pnote .k{font-size:.8em}
+.pnote ul{list-style:none;margin:6px 0 0;padding:0;columns:2 220px;column-gap:18px}
+.pnote li{break-inside:avoid;padding:3px 0;cursor:pointer}
+.pnote li b{color:#e2752a;font-weight:700}
+.pnote li small{color:#9a8f5e}
+.pend{text-align:center;margin:28px 0 0;color:#a29dbb;font-weight:600}
+.pend a{color:var(--pri);text-decoration:none}
+.ptools{margin:0 0 14px}
+.psz .paper{--fz:inherit}
+@media(max-width:420px){.paper{padding:28px 14px 22px;border-radius:16px}.pnote ul{columns:1}}
+/* ภาพประกอบในกระดาษ: ใช้ลายมือเดียวกัน พื้นโปร่ง */
+.paper .pvis *{font-family:inherit!important}
+.paper .pvis [class]{box-shadow:none}
