@@ -467,7 +467,7 @@ body.nbfull{overflow:hidden}
 
 /* สมุดโน้ต: แผ่นกระดาษยาว + ภาพหมึกเท่าที่เห็นบนจอ (ติดอยู่ขณะเลื่อน) */
 .nbsheet{position:relative;padding:0;overflow:visible}.nbsheet.spad{touch-action:auto}
-canvas.nbview{display:block;width:100%;position:sticky;top:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:transparent}
+canvas.nbview{display:block;width:100%;position:sticky;top:0;left:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:transparent}
 canvas.nbview.hand{touch-action:auto!important;cursor:grab}
 
 .kpk-list{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:4px;border:1px solid var(--line,#ddd);border-radius:12px;padding:6px}

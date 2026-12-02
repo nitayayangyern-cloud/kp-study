@@ -79,7 +79,7 @@ function nbFlush(){clearTimeout(NB.tmo);const n=NB.pend;if(!n)return NB.last||Pr
 addEventListener("visibilitychange",()=>{if(document.hidden)nbFlush()});addEventListener("pagehide",()=>nbFlush());addEventListener("hashchange",()=>nbFlush(),true);
 const nbBaseH=c=>+(c.dataset.u||700);
 // ขนาดที่แสดงบนจอ (เปลี่ยนเร็ว ใช้ระหว่างถ่างนิ้ว) แยกจากการวาดใหม่ให้คม (ทำตอนปล่อยนิ้ว)
-function nbCss(z){const c=$("canvas.nbpad");if(!c||!NB.cur)return;const sh=c.closest(".nbsheet");if(sh){sh.style.height=((NB.cur.h||1)*nbBaseH(sh))+"px"}else{c.style.width=(z*100)+"%";c.style.height=((NB.cur.h||1)*nbBaseH(c)*z)+"px"}const zv=$("#nbzv");if(zv)zv.textContent=Math.round(z*100)+"%"}
+function nbCss(z){const c=$("canvas.nbpad");if(!c||!NB.cur)return;const sh=c.closest(".nbsheet");if(sh){sh.style.width=(z*100)+"%";sh.style.height=((NB.cur.h||1)*nbBaseH(sh)*z)+"px";SCR.pads.forEach(p=>p.size&&p.size())}else{c.style.width=(z*100)+"%";c.style.height=((NB.cur.h||1)*nbBaseH(c)*z)+"px"}const zv=$("#nbzv");if(zv)zv.textContent=Math.round(z*100)+"%"}
 function nbApplyZoom(){if(!$("canvas.nbpad")||!NB.cur)return;nbCss(NB.zoom);SCR.pads.forEach(p=>p.size());nbRes()}
 // ตัวเลขความคมชัดของกระดาษ (ชั่วคราว ไว้ตรวจบน iPad): ภาพจริง/จอ
 window.nbLogExport=()=>{if(!INKLOG.length){kpAsk({title:"ยังไม่มีข้อมูล",msg:"ลองเขียนสักสองสามคำก่อน แล้วแตะตัวเลขนี้อีกครั้ง",btns:[["cancel","ตกลง","p"]]});return}
@@ -93,7 +93,7 @@ window.nbFull=on=>{const w=$("#nbw");if(!w)return;on=on==null?!w.classList.conta
  const b=$("#nbfs");if(b)b.textContent=on?"ออกจากเต็มจอ":"เต็มจอ";nbApplyZoom()};
 addEventListener("hashchange",()=>{document.body.classList.remove("nbfull");const w=document.body.querySelector(":scope>#nbw");if(w)w.remove()});
 window.nbMore=()=>{if(!NB.cur)return;NB.cur.h=(NB.cur.h||1)+1;nbSave();nbApplyZoom()};
-const NBZ=[1],NBZMIN=1,NBZMAX=1;
+const NBZ=[1,1.25,1.5,2,2.5,3],NBZMIN=1,NBZMAX=3;
 window.nbZoom=d=>{const z=NB.zoom;NB.zoom=d>0?(NBZ.find(v=>v>z+.01)||NBZMAX):([...NBZ].reverse().find(v=>v<z-.01)||NBZMIN);LS.set("nbzoom",NB.zoom);nbApplyZoom()};
 // ถ่างสองนิ้ว = ซูม · ลากสองนิ้ว = เลื่อน · ถ้าเคยใช้ปากกาแล้ว นิ้วเดียวก็เลื่อนได้ (นิ้วไม่ขีดเส้นอยู่แล้ว)
 // ระหว่างปากกาแตะจอหรือเพิ่งยก ไม่รับท่าทาง กันมือที่วางพักไปซูมหรือเลื่อนกระดาษ
@@ -129,7 +129,7 @@ window.nbExport=async id=>{const b=(await nbData()).find(x=>x.id==id);if(!b)retu
 window.nbImport=async inp=>{const f=inp.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.kpnote)throw 0;const bid="b:"+uid();await DB.put("notes",{id:bid,isBook:1,title:(d.book&&d.book.title||"สมุดที่นำเข้า"),color:(d.book&&d.book.color)||"#6c63d9",t:Date.now()});
  for(const p of d.pages){await DB.put("notes",{...p,vid:undefined,id:uid(),book:bid})}location.hash="notes/"+bid}catch(e){alert("ไฟล์ไม่ถูกต้อง (ต้องเป็นไฟล์ .kpnote.json ที่ส่งออกจากเว็บนี้)")}};
 window.nbPrint=()=>{document.body.classList.add("printing");setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove("printing"),500)},300)};
-XR.notes=async(bid,pid)=>{await nbFlush();const books=await nbData();NB.zoom=1;NB.hand=false;
+XR.notes=async(bid,pid)=>{await nbFlush();const books=await nbData();NB.zoom=Math.max(1,Math.min(3,+LS.get("nbzoom",1)||1));NB.hand=false;
  if(!bid){NB.cur=null;$("#app").innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">ชั้นสมุดโน้ต</h2><div class="row"><button class="btn" onclick="nbExportBooks()">ส่งออก PDF</button><label class="btn">นำเข้าสมุด<input type="file" accept=".json,application/json" hidden onchange="nbImport(this)"></label><button class="btn p" onclick="nbNewBook()">+ สมุดใหม่</button></div></div>
   <p class="k" style="margin:8px 0 0">แยกสมุดตามเรื่อง เช่น กฎหมาย อนุกรม อังกฤษ ในแต่ละเล่มเพิ่มหน้าได้ไม่จำกัด ทั้งพิมพ์และเขียนด้วยมือ เปิดอ่านย้อนหลัง บันทึกเป็น PDF หรือส่งออกเป็นไฟล์เพื่อย้ายเครื่องได้</p></div>
   <div class="books">${books.map(b=>`<a class="bk" href="#notes/${b.id}" style="--bc:${b.color||"#6c63d9"}"><span class="bks"></span><b>${esc(b.title)}</b><span>${b.pages.length} หน้า</span><span>${b.t?"แก้ไข "+thd(b.t):""}</span></a>`).join("")}<button class="bk add" onclick="nbNewBook()"><b>+</b><span>สมุดใหม่</span></button></div>`;return}
@@ -144,7 +144,7 @@ XR.notes=async(bid,pid)=>{await nbFlush();const books=await nbData();NB.zoom=1;N
  <div class="row" style="justify-content:space-between;margin-top:8px"><span class="k">หน้า ${i+1}/${b.pages.length}</span><div class="row">${prev?`<a class="btn" href="#notes/${bid}/${prev.id}">หน้าก่อน</a>`:""}${next?`<a class="btn" href="#notes/${bid}/${next.id}">หน้าถัดไป</a>`:`<button class="btn" onclick="nbNew('${bid}')">+ หน้าใหม่</button>`}</div></div>
  <textarea id="nbx" class="nbx" placeholder="พิมพ์โน้ตตรงนี้…">${esc(n.text||"")}</textarea>
  <div class="row" style="justify-content:space-between;margin:12px 0 8px"><b>เขียนด้วยมือ</b><span id="nbst" class="k"></span></div><div class="nbwr" id="nbw">${inkBar("nbbar")}
- <div class="row nbzbar"><button class="btn p" id="nbfs" onclick="nbFull()">เต็มจอ</button><button class="btn" id="nbhand" onclick="nbHand()">เลื่อนหน้ากระดาษ</button><span class="k">ลากสองนิ้วเพื่อเลื่อนกระดาษ ถ้าเขียนด้วยปากกา ใช้นิ้วเดียวเลื่อนได้</span><span class="k" id="nbres" onclick="nbLogExport()" style="cursor:pointer"></span></div>
+ <div class="row nbzbar"><button class="btn p" id="nbfs" onclick="nbFull()">เต็มจอ</button><button class="btn" onclick="nbZoom(-1)" aria-label="ย่อ">−</button><span id="nbzv" class="k">100%</span><button class="btn" onclick="nbZoom(1)" aria-label="ขยาย">+</button><button class="btn" id="nbhand" onclick="nbHand()">เลื่อนหน้ากระดาษ</button><span class="k">ถ่างสองนิ้วเพื่อซูม ลากสองนิ้วเพื่อเลื่อน ถ้าเขียนด้วยปากกา ใช้นิ้วเดียวเลื่อนได้</span><span class="k" id="nbres" onclick="nbLogExport()" style="cursor:pointer"></span></div>
  <div class="nbz"><div class="spad nbsheet" data-u="700"><canvas class="nbpad nbview" data-key="nb"></canvas></div></div><button class="btn" style="margin-top:8px;width:100%" onclick="nbMore()">เพิ่มพื้นที่เขียนลงไปอีก</button></div></div>`;
  $("#nbt").oninput=e=>{n.title=e.target.value;nbSave()};$("#nbx").oninput=e=>{n.text=e.target.value;nbSave()};
  SCR.pads=[];const cv=$("canvas.nbpad");nbApplyZoom();const p=Ink(cv,{on:()=>!NB.hand,abs:true,palm:true,sheet:cv.closest(".nbsheet"),strokes:n.ink||[],change:s=>{n.ink=s.slice();nbSave()}});SCR.pads.push(p);window._inkTarget=()=>p;nbApplyZoom();nbGesture($(".nbz"),p)};
