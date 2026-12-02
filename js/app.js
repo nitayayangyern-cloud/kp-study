@@ -298,18 +298,19 @@ addEventListener("pointerdown",e=>{if(e.pointerType=="pen"){INK.penSeen=true;doc
 const node=(lab,kids,cls="",open=true)=>`<div class="mt ${open?"":"shut"}"><div class="nd ${cls}" ${kids?`onclick="this.parentNode.classList.toggle('shut')" role="button" tabindex="0"`:""}>${lab}${kids?`<i class="tg"></i>`:""}</div>${kids?`<div class="kids">${kids}</div>`:""}</div>`;
 const leaf=(m,x,c)=>`<div class="mt"><div class="nd lf"><b style="color:${c}">${esc(m)}</b> ${esc(x)}</div></div>`;
 function treeOf(L,open){return node(`<span class="lic" style="background:${L.c}22;color:${L.c}">${svgI(ICONS[L.k]||ICONS.all,18)}</span>${esc(L.s)}`,L.G.map(([h,it])=>node(`<span style="color:${L.c}">${gIcon(h)}</span> ${esc(h)}`,it.map(([m,x])=>leaf(m,x,L.c)).join(""),"gp",open)).join(""),"lw",true)}
+// ผังวิชาอื่น / ตัวเลขกฎหมาย: การ์ดตามหัวข้อ แต่ละแถว "หัวข้อ → สาระ" อ่านง่ายบนมือถือ
+const mapCards=(G,c)=>`<div class="smg">${G.map(([t,rows])=>`<section class="smc" style="--c:${c}"><h3>${gIcon(t)}<span>${esc(t)}</span></h3><div class="smr">${rows.map(([k,v,kc])=>`<div><b style="${kc?`color:${kc}`:""}">${esc(k)}</b><span>${esc(v)}</span></div>`).join("")}</div></section>`).join("")}</div>`;
 R.map=k=>{const ML=LAWS.filter(L=>L.G.length);const cur=k||"num";
  const tabs=[["num","ตัวเลขกฎหมาย"],...ML.map(L=>[L.k,L.a]),...SMAPS.map(S=>[S.k,S.a])];let body,L=null;
- if(cur=="num")body=node(`<span class="lic">${svgI(ICONS.num,18)}</span>ตัวเลขและระยะเวลา`,NUMS.map(([n,it])=>node(`${gIcon("เวลา")} ${esc(n)}`,it.map(([lk,x])=>{const l=LAWS.find(z=>z.k==lk);return leaf(l.a,x,l.c)}).join(""),"gp")).join(""),"rt");
- else if(cur=="law")body=node("ข้าราชการที่ดี<br><span class='k'>แตะกล่องเพื่อเปิด/ปิด</span>",ML.map(L=>treeOf(L,false)).join(""),"rt");
- else{L=ML.find(l=>l.k==cur)||SMAPS.find(s=>s.k==cur);if(!L){location.hash="map";return}body=treeOf(L,true)}
+ if(cur=="num")body=mapCards(NUMS.map(([n,it])=>[n,it.map(([lk,x])=>{const l=LAWS.find(z=>z.k==lk);return [l.a,x,l.c]})]),"var(--pri)");
+ else if(cur=="law")body=`<div class="mm">${node("ข้าราชการที่ดี<br><span class='k'>แตะกล่องเพื่อเปิด/ปิด</span>",ML.map(L=>treeOf(L,false)).join(""),"rt")}</div>`;
+ else{L=ML.find(l=>l.k==cur)||SMAPS.find(s=>s.k==cur);if(!L){location.hash="map";return}body=SMAPS.includes(L)?mapCards(L.G,L.c):`<div class="mm">${treeOf(L,true)}</div>`}
  const isLaw=L&&LAWS.includes(L);
- $("#app").innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">ผังความรู้</h2><div class="row"><button class="btn" onclick="mmAll(0)">ปิดทั้งหมด</button><button class="btn" onclick="mmAll(1)">เปิดทั้งหมด</button></div></div>
+ $("#app").innerHTML=`<div class="card"><h2 style="margin:0">ผังความรู้</h2>
  <div class="tabs">${tabs.map(([t,n])=>`<a href="#map/${t}" class="${t==cur?"on":""}">${esc(n)}</a>`).join("")}</div>
  ${L?`<div class="row" style="margin-top:10px">${isLaw?`<a class="btn p" href="#read/${L.k}">อ่านตัวบทฉบับเต็ม</a>`:""}<a class="btn" href="#practice/${isLaw?"law":L.k}">ฝึกโจทย์</a></div>`:""}</div>
  ${DIAG[cur]?`<div class="card">${DIAG[cur]}</div>`:""}
- <div class="card mmwrap"><div class="mm">${body}</div></div>
- <div class="card note">ผังสรุปจากตัวบทจริงและข้อที่ออกสอบปี 69 แตะหัวข้อเพื่อพับหรือกาง ไอคอนประจำหัวข้อช่วยให้จำได้ว่าเป็นเรื่องอะไร บนมือถือผังเรียงลงล่าง บนจอใหญ่แตกกิ่งไปทางขวา</div>`};
+ ${body.startsWith('<div class="mm">')?`<div class="card mmwrap">${body}</div>`:body}`};
 window.mmAll=o=>$$(".mm .mt").forEach(m=>{if(m.querySelector(".kids"))m.classList.toggle("shut",!o)});
 document.addEventListener("keydown",e=>{if((e.key=="Enter"||e.key==" ")&&e.target.classList?.contains("nd")){e.preventDefault();e.target.click()}});
 

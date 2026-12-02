@@ -1,0 +1,67 @@
+/* ผังความรู้แบบอ่านง่าย: หมวดย่อไว้ก่อน ไฮไลต์น้อยลง ไม่มีเส้นกิ่ง */
+
+/* ---------- หัวผังกฎหมาย ---------- */
+.lhead p{margin:4px 0 0;color:var(--mut,#6b6880);line-height:1.6}
+.lhead h2{margin:0;font-size:19px;line-height:1.4}
+.ltools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.lhint{margin:14px 2px 4px}
+
+/* ---------- ตัวเลขที่ออกสอบ ---------- */
+.lnum h3{font-size:15px}
+.lnumg a{background:var(--card);border:1px solid var(--line)}
+.lnumg b{font-size:18px}
+
+/* ---------- หมวด: ไม่มีเส้นไทม์ไลน์ ---------- */
+.lflow{padding-left:0}
+.lflow:before,.lch:before,.lch:after,.lroot{display:none}
+.lch{margin:8px 0;border-radius:16px;box-shadow:none}
+.lchh{align-items:flex-start;padding:14px 44px 14px 14px}
+.lchh .lno{flex:none;margin-top:1px}
+.lht{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.lht b{font-size:16px;line-height:1.45}
+.lsum{font-size:13.5px;line-height:1.55;color:var(--mut,#6b6880);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lch:not(.shut) .lsum{display:none}
+.lcnt{flex:none;font-size:12px;color:var(--mut,#6b6880);background:var(--soft);border-radius:999px;padding:1px 8px;margin-top:3px}
+.lchh .tg{top:24px}
+
+/* ---------- เนื้อหาในหมวด: บรรทัดเรียบ คั่นด้วยเส้นบาง ---------- */
+.lchb{padding:4px 16px 12px}
+.lits{padding:0;border-left:0}
+.lits li{margin:0;padding:11px 0 11px 16px;border-radius:0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.75}
+.lits li:last-child{border-bottom:0}
+.lits li:before{display:none}
+.lits li.st{background:none;border:0;border-bottom:1px solid var(--line);font-weight:400}
+.lits li.st:last-child{border-bottom:0}
+.lits li.st:before{display:block;content:"";position:absolute;left:0;top:21px;width:7px;height:7px;border:0;border-radius:50%;background:var(--c)}
+/* คำสำคัญ: ตัวหนา ไม่มีพื้นเหลือง ข้อสำคัญได้พื้นสีอ่อนตามสีฉบับ */
+.lits mark{background:none;color:inherit;font-weight:700;padding:0}
+.lits li.st mark{background:color-mix(in srgb,var(--c) 14%,transparent);border-radius:4px;padding:0 3px}
+.lits .lref{font-size:12px}
+@media(max-width:760px){
+ .lchb{padding:2px 12px 10px}
+ .lits{padding-left:0}
+ .lits li{font-size:15px}
+}
+
+/* ---------- ผังวิชาอื่น: การ์ดหัวข้อ ---------- */
+.smg{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;margin:12px 0}
+.smc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;border-top:4px solid var(--c)}
+.smc h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:16px;color:var(--ink)}
+.smc h3 .gi{color:var(--c);flex:none}
+.smr>div{display:grid;grid-template-columns:minmax(72px,30%) 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);line-height:1.65;font-size:14.5px}
+.smr>div:last-child{border-bottom:0}
+.smr b{font-weight:700;color:color-mix(in srgb,var(--c) 72%,#000);word-break:break-word}
+@media(max-width:760px){
+ .smg{grid-template-columns:1fr;gap:10px}
+ .smc{padding:14px}
+ .smr>div{grid-template-columns:1fr;gap:1px}
+}
+[data-theme=dark] .smr b{color:color-mix(in srgb,var(--c) 70%,#fff)}
+/* ลูกศร: ย่ออยู่ชี้ลง กางอยู่ชี้ขึ้น */
+.lch .lchh .tg{transform:translateY(-30%) rotate(-135deg)}
+.lch.shut .lchh .tg{transform:translateY(-70%) rotate(45deg)}
+/* ตัวเลขที่ออกสอบ: บนมือถือเลื่อนแนวนอน ไม่ดันหมวดลงไปไกล */
+@media(max-width:760px){
+ .lnumg{display:flex;overflow-x:auto;gap:8px;padding-bottom:6px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+ .lnumg a{flex:0 0 150px;scroll-snap-align:start}
+}
