@@ -19,25 +19,36 @@ function inkLog(e){const co=e.getCoalescedEvents?e.getCoalescedEvents():[];INKLO
 function inkLogEnd(c){INKLOG.push(["END",c.t,c.p.length/2]);}
 function Ink(cv,opt){
  const ctx=cv.getContext("2d"),base=document.createElement("canvas"),bx=base.getContext("2d");
- let strokes=opt.strokes||[],cleared=null,cur=null,dpr=1,raf=0,lw=0,lh=0,rect=null,pid=null,ring=null,oy=0,ox=0,lpw=0;
+ let strokes=opt.strokes||[],cleared=null,cur=null,dpr=1,raf=0,lw=0,lh=0,rect=null,pid=null,ring=null,oy=0,ox=0,lpw=0,hold=false;
  // โหมดหน้าต่าง (สมุดโน้ต): ภาพมีขนาดเท่าส่วนที่เห็นบนจอเท่านั้น กระดาษยาวแค่ไหนก็คมเต็มจอ (แบบ GoodNotes)
  const VIEW=!!opt.sheet,SC=VIEW?opt.sheet.parentNode:null,bbs=new WeakMap();
  const offs=()=>{if(!VIEW)return[0,0];const a=cv.getBoundingClientRect(),b=opt.sheet.getBoundingClientRect();return[a.left-b.left-opt.sheet.clientLeft,a.top-b.top-opt.sheet.clientTop]};
- const yr=s=>{let r=bbs.get(s);if(!r){let a=1e9,b=-1e9;for(let i=1;i<s.p.length;i+=2){if(s.p[i]<a)a=s.p[i];if(s.p[i]>b)b=s.p[i]}r=[a,b];bbs.set(s,r)}return r};
+ const bb=s=>{let r=bbs.get(s);if(!r){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const p=s.p,m=s.w/REF0;for(let i=0;i<p.length;i+=2){if(p[i]<x0)x0=p[i];if(p[i]>x1)x1=p[i];if(p[i+1]<y0)y0=p[i+1];if(p[i+1]>y1)y1=p[i+1]}r=[x0-m,x1+m,y0-m,y1+m];bbs.set(s,r)}return r};
+ const tmp=VIEW?document.createElement("canvas"):null;
  const CW=()=>cv.clientWidth,W=()=>VIEW?opt.sheet.clientWidth:cv.clientWidth,PR=()=>VIEW?W():rect.width,H=()=>cv.clientHeight,REF=600,ny=()=>opt.abs?W():H();
  const sizeMul=()=>[.7,1,1.8][INK.size()]||1;
  // จำกัดพื้นที่ภาพไม่เกิน ~14 ล้านพิกเซล (iPad/iPhone วาด canvas ใหญ่กว่านี้ไม่ได้ ตอนซูมมากหรือกระดาษยาวจะขาว)
- function size(){if(VIEW){const vh=Math.max(60,Math.min(opt.sheet.clientHeight,SC.clientHeight||opt.sheet.clientHeight)),vw=Math.max(60,Math.min(opt.sheet.clientWidth,SC.clientWidth||opt.sheet.clientWidth));
+ function size(){if(hold)return;if(VIEW){const vh=Math.max(60,Math.min(opt.sheet.clientHeight,SC.clientHeight||opt.sheet.clientHeight)),vw=Math.max(60,Math.min(opt.sheet.clientWidth,SC.clientWidth||opt.sheet.clientWidth));
    if(Math.abs(cv.clientHeight-vh)>.5)cv.style.height=vh+"px";if(Math.abs(cv.clientWidth-vw)>.5)cv.style.width=vw+"px"}
   const w=CW(),h=H(),pw=W();if(!w||!h)return;if(w==lw&&h==lh&&cv.width){if(VIEW){if(pw!=lpw){lpw=pw;[ox,oy]=offs();if(rect)rect=cv.getBoundingClientRect();rebuild()}else view()}return}lw=w;lh=h;lpw=pw;[ox,oy]=offs();dpr=Math.min(Math.max(2,window.devicePixelRatio||1),3,Math.sqrt(16e6/(w*h)));cv.dataset.res=dpr.toFixed(2)+"|"+(window.devicePixelRatio||1);
-  cv.width=base.width=Math.round(w*dpr);cv.height=base.height=Math.round(h*dpr);rebuild()}
+  cv.width=base.width=Math.round(w*dpr);cv.height=base.height=Math.round(h*dpr);if(tmp){tmp.width=base.width;tmp.height=base.height}rebuild()}
  function one(c,s){const w=W(),h=ny();c.save();
   if(s.t=="x"){c.globalCompositeOperation="destination-out";c.strokeStyle="#000"}else{c.strokeStyle=s.c;if(s.t=="h"){c.globalAlpha=.45;c.globalCompositeOperation="multiply"}}
   inkPath(c,s,w,h);c.restore()}
- function rebuild(){bx.setTransform(dpr,0,0,dpr,-ox*dpr,-oy*dpr);bx.clearRect(ox,oy,CW(),H());const w=W(),y0=oy/w-.05,y1=(oy+H())/w+.05;
-  strokes.forEach(s=>{if(VIEW){const r=yr(s);if(r[1]<y0||r[0]>y1)return}one(bx,s)});full=true;frame()}
+ function rebuild(){bx.setTransform(dpr,0,0,dpr,-ox*dpr,-oy*dpr);bx.clearRect(ox,oy,CW(),H());const w=W(),x0=ox/w,x1=(ox+CW())/w,y0=oy/w,y1=(oy+H())/w;
+  strokes.forEach(s=>{if(VIEW){const r=bb(s);if(r[3]<y0||r[2]>y1||r[1]<x0||r[0]>x1)return}one(bx,s)});full=true;frame()}
  // กระดาษถูกเลื่อน -> วาดส่วนที่เห็นใหม่
- function view(){const o=offs();if(Math.abs(o[0]-ox)>.5||Math.abs(o[1]-oy)>.5){[ox,oy]=o;if(rect)rect=cv.getBoundingClientRect();rebuild()}}
+ function view(){if(hold)return;const o=offs(),dx=o[0]-ox,dy=o[1]-oy;if(Math.abs(dx)<=.5&&Math.abs(dy)<=.5)return;if(rect)rect=cv.getBoundingClientRect();
+  const cw=CW(),ch=H(),sx=Math.round(dx*dpr),sy=Math.round(dy*dpr);
+  if(!tmp||!tmp.width||Math.abs(dx)>=cw*.8||Math.abs(dy)>=ch*.8||cur){[ox,oy]=o;rebuild();return}
+  const ddx=sx/dpr,ddy=sy/dpr;ox+=ddx;oy+=ddy;
+  const t=tmp.getContext("2d");t.setTransform(1,0,0,1,0,0);t.clearRect(0,0,tmp.width,tmp.height);t.drawImage(base,0,0);
+  bx.setTransform(1,0,0,1,0,0);bx.clearRect(0,0,base.width,base.height);bx.drawImage(tmp,-sx,-sy);
+  const st=[];if(ddy>0)st.push([ox,oy+ch-ddy,cw,ddy]);if(ddy<0)st.push([ox,oy,cw,-ddy]);if(ddx>0)st.push([ox+cw-ddx,oy,ddx,ch]);if(ddx<0)st.push([ox,oy,-ddx,ch]);
+  bx.setTransform(dpr,0,0,dpr,-ox*dpr,-oy*dpr);const w=W();
+  for(const [x,y,sw,sh] of st){const X=x-2,Y=y-2,SW=sw+4,SH=sh+4,x0=X/w,x1=(X+SW)/w,y0=Y/w,y1=(Y+SH)/w;bx.save();bx.beginPath();bx.rect(X,Y,SW,SH);bx.clip();bx.clearRect(X,Y,SW,SH);
+   strokes.forEach(s=>{const r=bb(s);if(r[3]<y0||r[2]>y1||r[1]<x0||r[0]>x1)return;one(bx,s)});bx.restore()}
+  full=true;frame()}
  // วาดใหม่เฉพาะกรอบที่เส้นกำลังเขียนอยู่ (เดิมวาดใหม่ทั้งแผ่นทุกเฟรม กระดาษยาว/ซูมมากจึงหน่วง)
  let full=true,dirty=null;
  const uni=(a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])];
@@ -80,10 +91,20 @@ function Ink(cv,opt){
   const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];if(!evs.length)evs.push(e);const min=.6/PR();
   const b=cur.b,[ex,ey]=pt(e),n0=cur.p.length,lim=Math.hypot(cur.p[n0-2]-ex,cur.p[n0-1]-ey)+12/PR();
   if(evs[evs.length-1]!==e&&!evs.some(v=>v.clientX===e.clientX&&v.clientY===e.clientY))evs.push(e);
-  for(const ev of evs){const[x,y]=pt(ev),n=cur.p.length;if(ev!==e&&Math.hypot(x-ex,y-ey)>lim)continue;
-   if(Math.abs(cur.p[n-2]-x)+Math.abs(cur.p[n-1]-y)>min){cur.p.push(x,y);if(cur.q){const r=ev.pressure>0?ev.pressure:cur.lq;cur.lq=cur.lq*.6+r*.4;cur.q.push(+cur.lq.toFixed(2))}if(x<b[0])b[0]=x;if(y<b[1])b[1]=y;if(x>b[2])b[2]=x;if(y>b[3])b[3]=y}}
+  // iPad บางครั้งส่งพิกัดปากกาผิด (ค่าแนวนอนค้างที่ขอบจอแนวตั้ง ~820) -> เส้นพุ่งออกไปแล้วพุ่งกลับ
+  // ทิ้งจุดที่อยู่บนขอบนั้นพอดีแต่ห่างจากจุดก่อนหน้ามาก และทิ้งจุดเดี่ยวที่พุ่งออกแล้วจุดถัดไปกลับมาที่เดิม
+  const SW=Math.min(screen.width||0,screen.height||0),pw=PR();
+  for(const ev of evs){const[x,y]=pt(ev);if(ev!==e&&Math.hypot(x-ex,y-ey)>lim)continue;
+   const L=cur.pd||[cur.p[cur.p.length-2],cur.p[cur.p.length-1]];
+   if(SW&&Math.abs(ev.clientX-SW)<1.5&&Math.hypot(x-L[0],y-L[1])*pw>24)continue;
+   if(Math.abs(L[0]-x)+Math.abs(L[1]-y)<=min)continue;
+   const r=ev.pressure>0?ev.pressure:cur.lq;
+   if(cur.pd){const n=cur.p.length,A=[cur.p[n-2],cur.p[n-1]],B=cur.pd,dAB=Math.hypot(B[0]-A[0],B[1]-A[1])*pw,dBC=Math.hypot(x-B[0],y-B[1])*pw,dAC=Math.hypot(x-A[0],y-A[1])*pw;
+    if(!(dAB>20&&dBC>20&&dAC<.5*Math.min(dAB,dBC)))addPt(B[0],B[1],B[2])}
+   cur.pd=[x,y,r]}
   if(ring)ring=[e.clientX-rect.left,e.clientY-rect.top,ring[2]];sched()},{passive:false});
- const end=e=>{try{if(pid!=null&&cv.hasPointerCapture&&cv.hasPointerCapture(pid))cv.releasePointerCapture(pid)}catch(_){}if(!cur||(e&&e.pointerId!==pid))return;const lb=live();dirty=dirty&&lb?uni(dirty,lb):dirty||lb;const c=cur;cur=null;pid=null;ring=null;delete c.pt;delete c.b;delete c.lq;delete c.lt;
+ function addPt(x,y,r){const b=cur.b;cur.p.push(x,y);if(cur.q){cur.lq=cur.lq*.6+(r||cur.lq)*.4;cur.q.push(+cur.lq.toFixed(2))}if(x<b[0])b[0]=x;if(y<b[1])b[1]=y;if(x>b[2])b[2]=x;if(y>b[3])b[3]=y}
+ const end=e=>{try{if(pid!=null&&cv.hasPointerCapture&&cv.hasPointerCapture(pid))cv.releasePointerCapture(pid)}catch(_){}if(!cur||(e&&e.pointerId!==pid))return;const lb=live();dirty=dirty&&lb?uni(dirty,lb):dirty||lb;if(cur&&cur.pd){addPt(...cur.pd)}const c=cur;cur=null;pid=null;ring=null;delete c.pd;delete c.pt;delete c.b;delete c.lq;delete c.lt;
   c.p=c.p.map(v=>+v.toFixed(4));strokes.push(c);inkLogEnd(c);one(bx,c);changed();sched()};
  cv.addEventListener("pointerup",end);const gup=e=>{if(!cv.isConnected){removeEventListener("pointerup",gup,true);return}if(cur&&e.pointerId===pid)end(e)};addEventListener("pointerup",gup,true);
  const gdown=e=>{if(!cv.isConnected){removeEventListener("pointerdown",gdown,true);return}if(cur&&e.target!==cv)end()};addEventListener("pointerdown",gdown,true);cv.addEventListener("pointercancel",end);cv.addEventListener("lostpointercapture",end);
@@ -91,7 +112,7 @@ function Ink(cv,opt){
  // กระดาษเปลี่ยนขนาดทีหลัง (เลย์เอาต์ขยับ/หมุนจอ/เปิดปิดเมนู) ต้องคำนวณความละเอียดใหม่ ไม่งั้นภาพถูกยืดจนเส้นแตก
  if(window.ResizeObserver){let rt;const ro=new ResizeObserver(()=>{if(!cv.isConnected){ro.disconnect();return}clearTimeout(rt);rt=setTimeout(size,120)});ro.observe(cv);if(VIEW){ro.observe(opt.sheet);ro.observe(SC)}}
  if(VIEW){let vr=0;SC.addEventListener("scroll",()=>{if(!vr)vr=requestAnimationFrame(()=>{vr=0;view()})},{passive:true})}
- const api={size,draw:rebuild,cancel(){if(cur&&cur.pt=="touch"){cur=null;pid=null;ring=null;sched()}},get strokes(){return strokes},set(s){strokes=s||[];rebuild()},undo(){if(!strokes.length&&cleared){strokes=cleared;cleared=null}else strokes.pop();rebuild();changed()},clear(){if(!strokes.length)return;cleared=strokes;strokes=[];rebuild();changed()}};return api}
+ const api={size,draw:rebuild,hold(on){hold=on;if(!on)size()},cancel(){if(cur&&cur.pt=="touch"){cur=null;pid=null;ring=null;sched()}},get strokes(){return strokes},set(s){strokes=s||[];rebuild()},undo(){if(!strokes.length&&cleared){strokes=cleared;cleared=null}else strokes.pop();rebuild();changed()},clear(){if(!strokes.length)return;cleared=strokes;strokes=[];rebuild();changed()}};return api}
 
 // รู้ว่าปากกากำลังแตะจออยู่ไหม (กันมือที่วางพักตอนเขียนไปซูมหรือเลื่อนกระดาษ)
 addEventListener("pointerdown",e=>{if(e.pointerType=="pen")INK.penDown=true},true);

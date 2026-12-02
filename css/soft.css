@@ -475,3 +475,5 @@ canvas.nbview.hand{touch-action:auto!important;cursor:grab}
 .kpk span{display:flex;flex-direction:column}.kpk i{font-style:normal;font-size:.85em}
 .kpk input,.kpk-all input,.kpk-fmt input{width:20px;height:20px;accent-color:var(--pri,#6c63d9);flex:none;margin:1px 0 0}
 .kpk-all label,.kpk-fmt label{display:flex;gap:8px;align-items:center;cursor:pointer}.kpk-fmt{display:flex;gap:16px;flex-wrap:wrap}
+
+.nbtb{flex:1;min-width:0;justify-content:flex-start;gap:10px;text-align:left}.nbtb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.nbtb i{font-style:normal;font-size:.8em;margin-left:auto;white-space:nowrap}

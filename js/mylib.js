@@ -79,7 +79,7 @@ function nbFlush(){clearTimeout(NB.tmo);const n=NB.pend;if(!n)return NB.last||Pr
 addEventListener("visibilitychange",()=>{if(document.hidden)nbFlush()});addEventListener("pagehide",()=>nbFlush());addEventListener("hashchange",()=>nbFlush(),true);
 const nbBaseH=c=>+(c.dataset.u||700);
 // ขนาดที่แสดงบนจอ (เปลี่ยนเร็ว ใช้ระหว่างถ่างนิ้ว) แยกจากการวาดใหม่ให้คม (ทำตอนปล่อยนิ้ว)
-function nbCss(z){const c=$("canvas.nbpad");if(!c||!NB.cur)return;const sh=c.closest(".nbsheet");if(sh){sh.style.width=(z*100)+"%";sh.style.height=((NB.cur.h||1)*nbBaseH(sh)*z)+"px";SCR.pads.forEach(p=>p.size&&p.size())}else{c.style.width=(z*100)+"%";c.style.height=((NB.cur.h||1)*nbBaseH(c)*z)+"px"}const zv=$("#nbzv");if(zv)zv.textContent=Math.round(z*100)+"%"}
+function nbCss(z,live){const c=$("canvas.nbpad");if(!c||!NB.cur)return;const sh=c.closest(".nbsheet");if(sh){sh.style.width=(z*100)+"%";sh.style.height=((NB.cur.h||1)*nbBaseH(sh)*z)+"px";if(!live)SCR.pads.forEach(p=>p.size&&p.size())}else{c.style.width=(z*100)+"%";c.style.height=((NB.cur.h||1)*nbBaseH(c)*z)+"px"}const zv=$("#nbzv");if(zv)zv.textContent=Math.round(z*100)+"%"}
 function nbApplyZoom(){if(!$("canvas.nbpad")||!NB.cur)return;nbCss(NB.zoom);SCR.pads.forEach(p=>p.size());nbRes()}
 // ตัวเลขความคมชัดของกระดาษ (ชั่วคราว ไว้ตรวจบน iPad): ภาพจริง/จอ
 window.nbLogExport=()=>{if(!INKLOG.length){kpAsk({title:"ยังไม่มีข้อมูล",msg:"ลองเขียนสักสองสามคำก่อน แล้วแตะตัวเลขนี้อีกครั้ง",btns:[["cancel","ตกลง","p"]]});return}
@@ -92,6 +92,7 @@ window.nbFull=on=>{const w=$("#nbw");if(!w)return;on=on==null?!w.classList.conta
  w.classList.toggle("full",on);document.body.classList.toggle("nbfull",on);
  const b=$("#nbfs");if(b)b.textContent=on?"ออกจากเต็มจอ":"เต็มจอ";nbApplyZoom()};
 addEventListener("hashchange",()=>{document.body.classList.remove("nbfull");const w=document.body.querySelector(":scope>#nbw");if(w)w.remove()});
+window.nbRenPage=async()=>{const n=NB.cur;if(!n)return;const t=await kpAsk({title:"ชื่อหน้า",input:n.title||"",ok:"บันทึก"});if(t==null)return;n.title=t.trim()||"ไม่มีชื่อ";nbSave();const s=$("#nbt span");if(s)s.textContent=n.title};
 window.nbMore=()=>{if(!NB.cur)return;NB.cur.h=(NB.cur.h||1)+1;nbSave();nbApplyZoom()};
 const NBZ=[1,1.25,1.5,2,2.5,3],NBZMIN=1,NBZMAX=3;
 window.nbZoom=d=>{const z=NB.zoom;NB.zoom=d>0?(NBZ.find(v=>v>z+.01)||NBZMAX):([...NBZ].reverse().find(v=>v<z-.01)||NBZMIN);LS.set("nbzoom",NB.zoom);nbApplyZoom()};
@@ -103,14 +104,14 @@ function nbGesture(box,pad){let g=null;
  const quiet=()=>INK.penDown||Date.now()-(INK.penUp||0)<300;
  box.addEventListener("touchstart",e=>{const T=fingers(e);if(!NB.cur||quiet())return;
   if(T.length>=2){pad.cancel();const a=at(T[0]),b=at(T[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
-   g={two:1,z0:NB.zoom,z:NB.zoom,d0:Math.hypot(a[0]-b[0],a[1]-b[1])||1,px:box.scrollLeft+m[0],py:box.scrollTop+m[1]};e.preventDefault()}
+   g={two:1,z0:NB.zoom,z:NB.zoom,d0:Math.hypot(a[0]-b[0],a[1]-b[1])||1,px:box.scrollLeft+m[0],py:box.scrollTop+m[1],m0:m};pad.hold&&pad.hold(true);e.preventDefault()}
   else if(T.length==1&&INK.penSeen&&!NB.hand){const a=at(T[0]);g={two:0,px:box.scrollLeft+a[0],py:box.scrollTop+a[1]}}},{passive:false,capture:true});
  box.addEventListener("touchmove",e=>{if(!g)return;if(quiet()){g=null;return}const T=fingers(e);
   if(g.two&&T.length>=2){const a=at(T[0]),b=at(T[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
-   const z=Math.max(NBZMIN,Math.min(NBZMAX,g.z0*Math.hypot(a[0]-b[0],a[1]-b[1])/g.d0));if(Math.abs(z-g.z)>.003){g.z=z;nbCss(z)}
-   const k=g.z/g.z0;box.scrollLeft=g.px*k-m[0];box.scrollTop=g.py*k-m[1];e.preventDefault()}
+   const z=Math.max(NBZMIN,Math.min(NBZMAX,g.z0*Math.hypot(a[0]-b[0],a[1]-b[1])/g.d0));if(Math.abs(z-g.z)>.003){g.z=z;nbCss(z,true)}
+   const k=g.z/g.z0;box.scrollLeft=g.px*k-m[0];box.scrollTop=g.py*k-m[1];const cvs=$("canvas.nbview");if(cvs){cvs.style.transformOrigin=g.m0[0]+"px "+g.m0[1]+"px";cvs.style.transform=`translate(${m[0]-g.m0[0]}px,${m[1]-g.m0[1]}px) scale(${k})`}e.preventDefault()}
   else if(!g.two&&T.length==1){const a=at(T[0]);box.scrollLeft=g.px-a[0];box.scrollTop=g.py-a[1];e.preventDefault()}},{passive:false,capture:true});
- const end=e=>{if(!g||fingers(e).length>=2)return;const w=g;g=null;if(w.two&&Math.abs(w.z-w.z0)>.003){NB.zoom=Math.round(w.z*100)/100;LS.set("nbzoom",NB.zoom);nbApplyZoom()}};
+ const end=e=>{if(!g||fingers(e).length>=2)return;const w=g;g=null;const c=$("canvas.nbpad");if(c){c.style.transform="";c.style.transformOrigin=""}if(w.two)pad.hold&&pad.hold(false);if(w.two&&Math.abs(w.z-w.z0)>.003){NB.zoom=Math.round(w.z*100)/100;LS.set("nbzoom",NB.zoom);nbApplyZoom()}};
  box.addEventListener("touchend",end,{capture:true});box.addEventListener("touchcancel",end,{capture:true});
  ["gesturestart","gesturechange"].forEach(n=>box.addEventListener(n,e=>e.preventDefault()));
  // คอมพิวเตอร์: Ctrl + ล้อเมาส์ / ถ่างนิ้วบนทัชแพด = ซูมตรงตำแหน่งเมาส์
@@ -140,13 +141,13 @@ XR.notes=async(bid,pid)=>{await nbFlush();const books=await nbData();NB.zoom=Mat
   <div class="row">${b.id!="b:video"?`<button class="btn p" onclick="nbNew('${bid}')">+ เพิ่มหน้า</button>`:""}<a class="btn" href="#notes/${bid}/read">อ่านทั้งเล่ม</a><button class="btn" onclick="nbPdfBook('${bid}')">ส่งออก PDF / รูป</button><button class="btn" onclick="nbExport('${bid}')">สำรองข้อมูล</button>${b.id!="b:video"?`<button class="btn" onclick="nbRenBook('${bid}')">เปลี่ยนชื่อ</button>`:""}<button class="btn" onclick="nbDelBook('${bid}')">ลบสมุด</button></div></div></div>
   <div class="pgs">${b.pages.map((p,i)=>{const im=inkImg(p.ink,300);return `<a class="pgc" href="${p.vid?"#watch/"+p.vid:"#notes/"+bid+"/"+p.id}"><div class="pgt">${im?`<img src="${im}" alt="">`:`<span>${esc((p.text||"").slice(0,140))}</span>`}</div><b>${i+1}. ${esc(p.title||"ไม่มีชื่อ")}</b><span class="k">${thd(p.t)}</span></a>`}).join("")}${b.id!="b:video"?`<button class="pgc add" onclick="nbNew('${bid}')"><b>+</b><span>เพิ่มหน้า</span></button>`:""}</div>`;return}
  const n=await DB.get("notes",pid);if(!n){location.hash="notes/"+bid;return}NB.cur=n;const i=b.pages.findIndex(x=>x.id==pid),prev=b.pages[i-1],next=b.pages[i+1];
- $("#app").innerHTML=`<div class="card nbe"><div class="row" style="flex-wrap:nowrap"><a class="btn" href="#notes/${bid}">${esc(b.title)}</a><input id="nbt" class="nbt" value="${esc(n.title)}" placeholder="ชื่อหน้า"><button class="btn" onclick="nbExpPage()">ส่งออก</button><button class="btn" onclick="nbDel('${n.id}','${bid}')">ลบ</button></div>
+ $("#app").innerHTML=`<div class="card nbe"><div class="row" style="flex-wrap:nowrap"><a class="btn" href="#notes/${bid}">${esc(b.title)}</a><button id="nbt" class="btn nbt nbtb" onclick="nbRenPage()"><span>${esc(n.title||"ไม่มีชื่อ")}</span><i class="k">แตะเพื่อเปลี่ยนชื่อ</i></button><button class="btn" onclick="nbExpPage()">ส่งออก</button><button class="btn" onclick="nbDel('${n.id}','${bid}')">ลบ</button></div>
  <div class="row" style="justify-content:space-between;margin-top:8px"><span class="k">หน้า ${i+1}/${b.pages.length}</span><div class="row">${prev?`<a class="btn" href="#notes/${bid}/${prev.id}">หน้าก่อน</a>`:""}${next?`<a class="btn" href="#notes/${bid}/${next.id}">หน้าถัดไป</a>`:`<button class="btn" onclick="nbNew('${bid}')">+ หน้าใหม่</button>`}</div></div>
  <textarea id="nbx" class="nbx" placeholder="พิมพ์โน้ตตรงนี้…">${esc(n.text||"")}</textarea>
  <div class="row" style="justify-content:space-between;margin:12px 0 8px"><b>เขียนด้วยมือ</b><span id="nbst" class="k"></span></div><div class="nbwr" id="nbw">${inkBar("nbbar")}
  <div class="row nbzbar"><button class="btn p" id="nbfs" onclick="nbFull()">เต็มจอ</button><button class="btn" onclick="nbZoom(-1)" aria-label="ย่อ">−</button><span id="nbzv" class="k">100%</span><button class="btn" onclick="nbZoom(1)" aria-label="ขยาย">+</button><button class="btn" id="nbhand" onclick="nbHand()">เลื่อนหน้ากระดาษ</button><span class="k">ถ่างสองนิ้วเพื่อซูม ลากสองนิ้วเพื่อเลื่อน ถ้าเขียนด้วยปากกา ใช้นิ้วเดียวเลื่อนได้</span><span class="k" id="nbres" onclick="nbLogExport()" style="cursor:pointer"></span></div>
  <div class="nbz"><div class="spad nbsheet" data-u="700"><canvas class="nbpad nbview" data-key="nb"></canvas></div></div><button class="btn" style="margin-top:8px;width:100%" onclick="nbMore()">เพิ่มพื้นที่เขียนลงไปอีก</button></div></div>`;
- $("#nbt").oninput=e=>{n.title=e.target.value;nbSave()};$("#nbx").oninput=e=>{n.text=e.target.value;nbSave()};
+ $("#nbx").oninput=e=>{n.text=e.target.value;nbSave()};
  SCR.pads=[];const cv=$("canvas.nbpad");nbApplyZoom();const p=Ink(cv,{on:()=>!NB.hand,abs:true,palm:true,sheet:cv.closest(".nbsheet"),strokes:n.ink||[],change:s=>{n.ink=s.slice();nbSave()}});SCR.pads.push(p);window._inkTarget=()=>p;nbApplyZoom();nbGesture($(".nbz"),p)};
 
 // ---------- ดูวิดีโอพร้อมจดโน้ต ----------
