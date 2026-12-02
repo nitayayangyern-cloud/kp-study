@@ -58,6 +58,55 @@ const LG={
  pyr:L=>`<div class="gpyr">${L.map(([h,b],i)=>`<div style="--w:${100-i*14}%"><b>${h}</b><span>${b}</span></div>`).join("")}</div>`,
  tree:(q,y,n)=>`<div class="gtree"><div class="gq">${q}</div><div class="gyn"><div class="y"><em>ใช่</em>${y}</div><div class="n"><em>ไม่ใช่</em>${n}</div></div></div>`};
 const LZR="#e0607e",LZB="#3b6fd9",LZG="#2f9e7a",LZO="#e8964a",LZP="#8a63d2";
+// ---------- ใครแทนใคร แบบผังสายตระกูล: รูป + ป้ายชื่อ + เส้นโยง บนเส้นเขียนเงื่อนไข ----------
+// อยู่ในหมวด "รักษาราชการแทน" ของ พ.ร.บ.ระเบียบบริหารฯ ตรวจกับตัวบท ม.41 42 44 46 48 56 64
+const ftImg=(spec,c)=>{const [t,k]=spec.split(":");
+ if(t=="f"&&PP[k]&&PP[k][1])return `<a class="fimg" href="${CL(PP[k][1])}" target="_blank" rel="noopener" title="${esc(PP[k][2])}"><img loading="lazy" src="${CM(PP[k][1])}" alt="${esc(PP[k][0])}"></a>`;
+ if(t=="f")return `<span class="fimg">${avaSVG(c)}</span>`;
+ if(t=="pl"&&PLACE[k])return `<a class="fimg fpl" href="${CL(PLACE[k][1])}" target="_blank" rel="noopener" title="${esc(PLACE[k][0]+" · "+PLACE[k][2])}"><img loading="lazy" src="${CM(PLACE[k][1])}" alt="${esc(PLACE[k][0])}"></a>`;
+ if(t=="g")return `<span class="fimg grp">${k.split(",").map(x=>PP[x]&&PP[x][1]?`<a href="${CL(PP[x][1])}" target="_blank" rel="noopener" title="${esc(PP[x][0]+" · "+PP[x][2])}"><img loading="lazy" src="${CM(PP[x][1])}" alt="${esc(PP[x][0])}"></a>`:"").join("")}</span>`;
+ return `<span class="fimg">${avaSVG(c)}</span>`};
+// n = [ภาพ, ป้ายตำแหน่ง, ชื่อ/คำอธิบายใต้ป้าย, ลูก [[เงื่อนไขบนเส้น, n]], ตัวจริงไหม]
+function ftNode(n,c,top){const [img,role,sub,kids]=n;
+ return `<div class="fnode"><div class="fcard ${top?"top":""}">${ftImg(img,c)}<b class="fplate">${esc(role)}</b>${sub?`<span class="fsub">${sub}</span>`:""}</div>
+ ${kids&&kids.length?`<div class="fkids ${kids.length==1?"one":""}">${kids.map(([e,k])=>`<div class="fkid"><span class="fedge">${esc(e)}</span>${ftNode(k,c)}</div>`).join("")}</div>`:""}</div>`}
+const FT=[
+ ["นายกรัฐมนตรี","ม.41",LZR,["f:anutin","นายกรัฐมนตรี","อนุทิน ชาญวีรกูล",[
+   ["มีรองนายกฯ (ตอนนี้ 7 คน)",["g:phiphat,songsak,ekniti,sihasak,suphajee,pakorn,yodchanan","รองนายกรัฐมนตรี","มีคนเดียว ⇒ คนนั้นแทน<br>หลายคน ⇒ <b>ครม.มอบหมาย 1 คน</b>"]],
+   ["ไม่มีรองนายกฯ หรือทำงานไม่ได้",["pl:govhouse","รัฐมนตรีคนหนึ่ง","<b>ครม.มอบหมาย</b>"]]]]],
+ ["รัฐมนตรีว่าการกระทรวง","ม.42",LZR,["f:anutin","รมว.มหาดไทย","อนุทิน ชาญวีรกูล (ควบนายกฯ)",[
+   ["มี รมช. (ตอนนี้ 3 คน)",["g:phonphi,jet,worasit","รัฐมนตรีช่วยว่าการ","พลพีร์ · เจเศรษฐ์ · วรศิษฎ์<br>หลายคน ⇒ <b>ครม.มอบหมาย 1 คน</b>"]],
+   ["ไม่มี รมช. หรือทำงานไม่ได้",["pl:govhouse","รัฐมนตรีคนหนึ่ง","<b>ครม.มอบหมาย</b>"]]]]],
+ ["ปลัดกระทรวง","ม.44",LZB,["f:atsit","ปลัดกระทรวงมหาดไทย","อรรษิษฐ์ สัมพันธรัตน์",[
+   ["มีรองปลัดกระทรวง",["pl:moi","รองปลัดกระทรวง","หลายคน ⇒ <b>รมว.แต่งตั้ง 1 คน</b>"]],
+   ["ไม่มีรองปลัด หรือทำงานไม่ได้",["pl:moi","ข้าราชการไม่ต่ำกว่าอธิบดี","<b>รมว.แต่งตั้ง</b>"]]]]],
+ ["อธิบดี","ม.46",LZB,["f:narucha","อธิบดีกรมการปกครอง","นฤชา โฆษาศิวิไลซ์",[
+   ["มีรองอธิบดี",["p","รองอธิบดี","หลายคน ⇒ <b>ปลัดกระทรวงแต่งตั้ง 1 คน</b>"]],
+   ["ไม่มีรองอธิบดี หรือทำงานไม่ได้",["p","เทียบรองอธิบดี / หัวหน้ากองขึ้นไป","<b>ปลัดกระทรวงแต่งตั้ง</b>"]]]]],
+ ["ผู้ว่าราชการจังหวัด","ม.56",LZG,["pl:hall","ผู้ว่าราชการจังหวัด","ภาพ: ศาลากลางจังหวัด",[
+   ["ไม่มี หรือทำงานไม่ได้",["p","รองผู้ว่าราชการจังหวัด","",[
+    ["ไม่มีรองผู้ว่าฯ",["p","ผู้ช่วยผู้ว่าราชการจังหวัด","",[
+     ["ไม่มีผู้ช่วยผู้ว่าฯ",["p","ปลัดจังหวัด","",[
+      ["ไม่มีทั้งสามตำแหน่ง",["pl:hall","หัวหน้าส่วนราชการประจำจังหวัด","ผู้มีอาวุโส"]]]]]]]]]]]]],"ขั้นไหนมีหลายคน (รองผู้ว่าฯ / ผู้ช่วยผู้ว่าฯ / ปลัดจังหวัด) ⇒ ปลัดกระทรวงแต่งตั้ง 1 คน"],
+ ["นายอำเภอ","ม.64",LZG,["pl:amphoe","นายอำเภอ","ภาพ: ที่ว่าการอำเภอ",[
+   ["ไม่มีนายอำเภอ",["pl:amphoe","ปลัดอำเภอ หรือหัวหน้าส่วนราชการประจำอำเภอ","ผู้มีอาวุโส · <b>ผู้ว่าฯ แต่งตั้ง</b>"]],
+   ["มีแต่ทำงานไม่ได้",["pl:amphoe","ปลัดอำเภอ หรือหัวหน้าส่วนราชการประจำอำเภอ","ผู้มีอาวุโส · <b>นายอำเภอแต่งตั้งเอง</b>"]]]]]];
+function sub3dHTML(){return `<div class="sub3d"><p class="k" style="margin:0">อ่านจากบนลงล่าง: รูปบนสุดคือตัวจริง เส้นลงไปหาคนแทน ข้อความบนเส้นคือเงื่อนไข · แตะรูปเพื่อดูเครดิตภาพ (Wikimedia Commons)</p>
+ ${FT.map(([t,m,c,root,note])=>`<div class="ftree" style="--c:${c}"><div class="fth"><b>ใครแทน${esc(t)}</b><span class="s3m">${m}</span></div><div class="ftw">${ftNode(root,c,1)}</div>${note?`<p class="s3n">${esc(note)}</p>`:""}</div>`).join("")}
+ <div class="s3eq"><b>คนแทนมีอำนาจเท่ากับคนที่ตนแทนทุกอย่าง (ม.48)</b><span>ถ้ากฎหมายอื่นให้ตำแหน่งนั้นเป็นกรรมการ คนแทนก็เป็นกรรมการแทนได้ด้วย</span></div></div>`}
+// ---------- ถ้า...ใครแทน (สถานการณ์จริง) ----------
+const SCI={
+ away:`<path d="M6 34l22-8 8-18c1-3 6-3 6 1l-3 14 13-4 4-6h5l-3 10 3 10h-5l-4-6-13-4 3 14c0 4-5 4-6 1l-8-18-22-8z" fill="#fff"/>`,
+ out:`<rect x="16" y="8" width="26" height="46" rx="3" fill="#fff" opacity=".35"/><path d="M16 8h20l8 4v46l-8-4H16z" fill="#fff"/><circle cx="37" cy="32" r="2.4" fill="var(--c)"/><path d="M48 32h12m-5-5 5 5-5 5" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+ dissolve:`<path d="M10 26h44l-22-16z" fill="#fff"/><rect x="12" y="28" width="40" height="4" fill="#fff"/><g fill="#fff">${[16,25,34,43].map(x=>`<rect x="${x}" y="34" width="5" height="16"/>`).join("")}</g><rect x="10" y="52" width="44" height="5" fill="#fff"/><path d="M6 6l52 52" stroke="#fff" stroke-width="4" opacity=".9"/>`,
+ none:`<rect x="12" y="14" width="40" height="40" rx="4" fill="#fff"/><g fill="var(--c)">${[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${18+c*10}" y="${20+r*10}" width="6" height="6" rx="1"/>`).join("")).join("")}</g><circle cx="48" cy="16" r="9" fill="#fff" stroke="var(--c)" stroke-width="3"/><path d="M44 16h8" stroke="var(--c)" stroke-width="3"/>`};
+const SCN=[
+ ["away",LZR,"นายกฯ ไม่อยู่ ป่วย ไปต่างประเทศ",[["รองนายกฯ","รักษาราชการแทน"]],"ม.41"],
+ ["out",LZP,"นายกฯ ตาย ลาออก หรือศาลให้พ้น",[["ครม.พ้นทั้งคณะ","แต่อยู่ทำหน้าที่ต่อ"],["รองนายกฯ","รักษาราชการแทนระหว่างนี้"],["สภาผู้แทนฯ","เลือกนายกฯ คนใหม่"]],"รธน. ม.167 168 170 159"],
+ ["dissolve",LZO,"ยุบสภา หรือครบวาระ",[["ครม.รักษาการ","ทำงานต่อจนมี ครม.ใหม่"],["ห้ามผูกพันรัฐบาลหน้า","ห้ามโยกย้ายข้าราชการ เว้นแต่ กกต.เห็นชอบ"]],"รธน. ม.168–169"],
+ ["none",LZB,"ครม.อยู่ต่อไม่ได้ และยังตั้งนายกฯ ใหม่ไม่ได้",[["ปลัดกระทรวง","ทำหน้าที่แทนรัฐมนตรี"],["ปลัดกระทรวงเลือกกันเอง 1 คน","ทำหน้าที่แทนนายกฯ"]],"รธน. ม.168"]];
+function scnHTML(){return `<div class="scn">${SCN.map(([ic,c,q,R,m])=>`<div class="scc" style="--c:${c}"><div class="sct"><span class="scic"><svg viewBox="0 0 64 64">${SCI[ic]}</svg></span><b>ถ้า ${esc(q)}</b></div><div class="scnr">${R.map(([h,t])=>`<div><b>${esc(h)}</b><span>${esc(t)}</span></div>`).join("<i></i>")}</div><span class="s3m">${m}</span></div>`).join("")}
+ <p class="s3n">ตัวอย่างจริง 14 ส.ค. 2567: ศาลรัฐธรรมนูญให้เศรษฐา ทวีสิน พ้นตำแหน่ง ⇒ ภูมิธรรม เวชยชัย (รองนายกฯ) รักษาราชการแทน จนสภาเลือกแพทองธาร ชินวัตร</p></div>`}
 const LVIS={
  admin:{
   "ข้อมูลฉบับ":["p:gazette","f:anutin"],
@@ -68,8 +117,8 @@ const LVIS={
   "หมวด 2 กระทรวง":["p:moi","f:atsit",LG.vs([LZR,"รัฐมนตรี","การเมือง: กำหนดนโยบาย"],[LZB,"ปลัดกระทรวง","ประจำ: แปลงนโยบายเป็นแผน"])],
   "หมวด 4 กรม":["f:narucha",LG.chain([["อธิบดี","บังคับบัญชา"],["รองอธิบดี",""],["เลขานุการกรม · ผอ.กอง",""]],LZB)],
   "หมวด 5 ปฏิบัติราชการแทน (มอบอำนาจ)":[LG.chain([["ผู้มีอำนาจ","มอบเป็นหนังสือ"],["ผู้รับมอบ","ต้องรับ ปฏิเสธไม่ได้"],["อำนาจเท่าผู้มอบ","ม.48"]],LZP)],
-  "รักษาราชการแทน (ตำแหน่งว่าง/ทำงานไม่ได้)":["f:anutin","f:phiphat",LG.vs([LZR,"รักษาราชการแทน","ตำแหน่งว่าง/ทำงานไม่ได้ · แทนได้ทุกเรื่อง · กฎหมายกำหนดตัวคนแทน"],[LZP,"ปฏิบัติราชการแทน","ตัวยังอยู่แต่มอบ · ทำเฉพาะเรื่องที่มอบ · มอบเป็นหนังสือ"])],
-  "ถ้า...ใครแทน (สถานการณ์)":["p:parliament","f:anutin","f:phiphat"],
+  "รักษาราชการแทน (ตำแหน่งว่าง/ทำงานไม่ได้)":[sub3dHTML(),LG.vs([LZR,"รักษาราชการแทน","ตำแหน่งว่าง/ทำงานไม่ได้ · แทนได้ทุกเรื่อง · กฎหมายกำหนดตัวคนแทน"],[LZP,"ปฏิบัติราชการแทน","ตัวยังอยู่แต่มอบ · ทำเฉพาะเรื่องที่มอบ · มอบเป็นหนังสือ"])],
+  "ถ้า...ใครแทน (สถานการณ์)":[scnHTML()],
   "หัวหน้าคณะผู้แทน (ต่างประเทศ)":[LG.days([["4","อำนาจหน้าที่ (ม.50/4)"]])],
   "ส่วนภูมิภาค: จังหวัด":["p:hall",LG.chain([["ผู้ว่าฯ","ประธานคณะกรมการจังหวัด"],["รอง ผวจ. · ปลัดจังหวัด · อัยการ · ผบก.ภ.จว.","กรรมการ"],["หัวหน้าสำนักงานจังหวัด","กรรมการและเลขานุการ"]],LZG)],
   "ส่วนภูมิภาค: อำเภอ":["p:amphoe",LG.vs([LZG,"จังหวัด","เป็นนิติบุคคล · ตั้งด้วย พ.ร.บ."],[LZG,"อำเภอ","ไม่เป็นนิติบุคคล · ตั้งด้วย พ.ร.ฎ."])],
@@ -122,13 +171,14 @@ function lawPage(L,starOnly){const S=LSHEET[L.k],c=L.c;
  const refs={};S.S.forEach(([h,it])=>it.forEach(x=>lparse(x).refs.forEach(r=>{(refs[r]=refs[r]||new Set()).add(h)})));
  const nstar=S.S.reduce((a,[h,it])=>a+it.filter(x=>x[0]=="!").length,0);
  const head=`<div class="card lhead" style="--c:${c}"><div class="lhrow"><span class="lic lbig" style="background:${c}22;color:${c}">${svgI(ICONS[L.k]||ICONS.all,30)}</span><div><span class="k">ผังนี้พูดเรื่อง</span><h2>${esc(S.n)}</h2><p>${esc(S.about)}</p></div></div>
- <div class="lchips"><span class="k">${S.S.length} หมวด แตะเพื่อไปที่หมวดนั้น</span>${S.S.map(([h],i)=>`<a href="javascript:void 0" onclick="lgo(${i})"><b>${i+1}</b>${esc(h)}</a>`).join("")}</div>
+ <div class="lchips"><span class="k">${S.S.length} หมวด แตะเพื่อไปที่หมวดนั้น</span>${S.S.map(([h],i)=>`<a href="javascript:void 0" onclick="lgo(${i})"><b>${i+1}</b>${esc(h)}</a>`).join("")}${L.k=="admin"?`<a href="javascript:void 0" onclick="lgo('org')"><b>${S.S.length+1}</b>ผังคน: การเมือง · ประจำ · ท้องถิ่น</a>`:""}</div>
  ${Object.keys(refs).length?`<div class="llinks"><span class="k">เรื่องที่เชื่อมกับฉบับอื่น</span>${Object.entries(refs).map(([r,hs])=>`<a class="lref" style="--c:${LCOL(r)}" href="#map/${r}">${LKN[r]} <small>จากหมวด ${[...hs].map(esc).join(" · ")}</small></a>`).join("")}</div>`:""}
  <div class="row" style="margin-top:10px"><a class="btn p" href="#read/${L.k}">อ่านตัวบทฉบับเต็ม</a><a class="btn" href="#practice/law">ฝึกโจทย์</a><a class="btn" href="#read/sum-law">ชีท PDF</a><button class="btn ${starOnly?"p":""}" data-t="ดูเฉพาะข้อต้องจำ (${nstar})" onclick="lstar(this)">${starOnly?"แสดงทุกข้อ":`ดูเฉพาะข้อต้องจำ (${nstar})`}</button><button class="btn" onclick="lshut(0)">ย่อทุกหมวด</button><button class="btn" onclick="lshut(1)">กางทุกหมวด</button></div></div>`;
  const body=S.S.map(([h,it],i)=>{const P=it.map(lparse),ns=P.filter(p=>p.star).length;
   return `<section class="lch" id="lc${i}" style="--c:${c}"><div class="lchh" onclick="this.parentNode.classList.toggle('shut')" role="button" tabindex="0"><span class="lno">${i+1}</span><b>${esc(h)}</b>${ns?`<span class="lns">ต้องจำ ${ns}</span>`:""}<i class="tg"></i></div>
-  ${(()=>{const vh=lvis(L.k,h,c);return `<div class="lchb ${vh?"":"novis"}">${vh?`<div class="lvis">${vh}</div>`:""}`})()}<ul class="lits">${P.map(p=>`<li class="${p.star?"st":""}">${p.star?`<span class="lstar">ต้องจำ</span>`:""}${lmk(p.s)}${p.refs.map(r=>refChip(r,L.k)).join("")}</li>`).join("")}</ul></div></section>`}).join("");
- return head+lnumHTML(L)+`<div class="lflow ${starOnly?"only":""}" style="--c:${c}"><div class="lroot">${esc(L.s)}</div>${body}</div>`}
+  ${(()=>{const vh=lvis(L.k,h,c);return `<div class="lchb ${vh?"":"novis"} ${/class="(sub3d|scn)"/.test(vh)?"wide":""}">${vh?`<div class="lvis">${vh}</div>`:""}`})()}<ul class="lits">${P.map(p=>`<li class="${p.star?"st":""}">${p.star?`<span class="lstar">ต้องจำ</span>`:""}${lmk(p.s)}${p.refs.map(r=>refChip(r,L.k)).join("")}</li>`).join("")}</ul></div></section>`}).join("");
+ const org=L.k=="admin"?`<section class="lch shut" id="lcorg" style="--c:${c}"><div class="lchh" onclick="this.parentNode.classList.toggle('shut')" role="button" tabindex="0"><span class="lno">${S.S.length+1}</span><b>ผังคน: การเมือง · ประจำ · ท้องถิ่น มาจากไหน ทำอะไร</b><span class="lns">ภาพจริง</span><i class="tg"></i></div><div class="lchb wide"><div class="lvis">${orgChartHTML().replace(/^<div class="card org">[\s\S]*?ผังบริหารราชการ<\/a><\/div>/,'<div class="org oemb">')}</div></div></section>`:"";
+ return head+lnumHTML(L)+`<div class="lflow ${starOnly?"only":""}" style="--c:${c}"><div class="lroot">${esc(L.s)}</div>${body}${org}</div>`}
 
 // ตัวเลขของแต่ละฉบับ (แทนแท็บตัวเลขรวม) [ตัวเลข, ความหมาย, มาตรา, หมวดที่อยู่ในผัง]
 const LNUM={
@@ -152,7 +202,7 @@ const OZ={pol:["#e0607e","การเมือง"],cen:["#3b6fd9","ประ�
 const tface=(k,z,big)=>face(k,OZ[z][0],big).replace("</figure>",`<span class="otag" style="--c:${OZ[z][0]}">${OZ[z][1]}</span></figure>`);
 function orgRow(o){return `<div class="orow" style="--c:${o.c}"><div class="olvl"><b>${o.t}</b>${o.from?`<span class="ofrom">มาจาก: ${o.from}</span>`:""}</div>
  <div class="omain">${o.place?place(o.place,o.c):""}<div class="ofaces">${o.faces||""}</div></div>
- <div class="onote">${o.duty?`<div><span class="olb">หน้าที่</span>${o.duty}</div>`:""}${o.act?`<div class="oact"><span class="olb">ไม่อยู่ ใครแทน</span>${o.act}</div>`:""}${o.law?`<div class="olaw">${o.law}</div>`:""}</div></div>`}
+ <div class="onote">${o.duty?`<div><span class="olb">หน้าที่</span>${o.duty}</div>`:""}${o.law?`<div class="olaw">${o.law}</div>`:""}</div></div>`}
 const ozone=(z,title,sub,rows)=>`<section class="ozone" style="--c:${OZ[z][0]}"><div class="ozh"><span class="ozb">${OZ[z][1]=="ประจำ"?"ข้าราชการประจำ":OZ[z][1]=="การเมือง"?"ข้าราชการการเมือง":"มาจากเลือกตั้ง"}</span><b>${title}</b><span class="k">${sub}</span></div>${rows.map(o=>o.html||orgRow(Object.assign({c:OZ[z][0]},o))).join(`<div class="oarr"></div>`)}</section>`;
 function orgChartHTML(){const [R,B,G,O]=[OZ.pol[0],OZ.cen[0],OZ.reg[0],OZ.loc[0]];
  const cmp=[["มาจากไหน","นายกฯ: สภาผู้แทนฯ เลือก · รัฐมนตรี: นายกฯ เสนอแต่งตั้ง · ตำแหน่งอื่น: นายกฯ หรือรัฐมนตรีสั่งแต่งตั้ง","<b>สอบแข่งขัน</b>เข้ารับราชการ (เช่น ภาค ก ที่กำลังสอบ) แล้วเลื่อนตามสายงาน","ประชาชนในพื้นที่<b>เลือกตั้ง</b>"],
@@ -212,8 +262,9 @@ function orgChartHTML(){const [R,B,G,O]=[OZ.pol[0],OZ.cen[0],OZ.reg[0],OZ.loc[0]
 for(const k of [...Object.keys(LSHEET),"law"]){if(typeof DIAG!="undefined")delete DIAG[k]}
 {const _tree=treeOf;treeOf=(L,open)=>typeof LSHEET!="undefined"&&LSHEET[L.k]?lawTree(L,open):_tree(L,open)}
 function mapTabs(cur){const ML=LAWS.filter(L=>LSHEET[L.k]);
- return `<div class="tabs mtabs"><span class="tgl">กฎหมาย</span>${ML.map(L=>`<a href="#map/${L.k}" class="${L.k==cur?"on":""}" style="--c:${L.c}">${esc(L.a)}</a>`).join("")}<a href="#map/people" class="${cur=="people"?"on":""}">ผังคน ใครแทนใคร</a><span class="tgl">วิชาอื่น</span>${SMAPS.map(S=>`<a href="#map/${S.k}" class="${S.k==cur?"on":""}">${esc(S.a)}</a>`).join("")}</div>`}
-{const _rm=R.map;R.map=k=>{let cur=k||"admin";if(cur=="law"||cur=="num")cur="admin";
+ return `<div class="tabs mtabs"><span class="tgl">กฎหมาย</span>${ML.map(L=>`<a href="#map/${L.k}" class="${L.k==cur?"on":""}" style="--c:${L.c}">${esc(L.a)}</a>`).join("")}<span class="tgl">วิชาอื่น</span>${SMAPS.map(S=>`<a href="#map/${S.k}" class="${S.k==cur?"on":""}">${esc(S.a)}</a>`).join("")}</div>`}
+{const _rm=R.map;R.map=k=>{let cur=k||"admin";if(cur=="law"||cur=="num")cur="admin";let jump=null;if(cur=="people"||cur=="sub"){jump=cur=="people"?"org":"sub";cur="admin"}
  const L=LAWS.find(l=>l.k==cur&&LSHEET[l.k]);
- if(!L&&cur!="people"){_rm(cur);const t=$("#app .tabs");if(t)t.outerHTML=mapTabs(cur);return}
- $("#app").innerHTML=`<div class="card"><h2 style="margin:0">ผังความรู้</h2>${mapTabs(cur)}</div>`+(L?lawPage(L,sessionStorage.kpStar=="1"):orgChartHTML())}}
+ if(!L){_rm(cur);const t=$("#app .tabs");if(t)t.outerHTML=mapTabs(cur);return}
+ $("#app").innerHTML=`<div class="card"><h2 style="margin:0">ผังความรู้</h2>${mapTabs(cur)}</div>`+lawPage(L,sessionStorage.kpStar=="1");
+  if(jump)setTimeout(()=>{const S=LSHEET.admin.S,i=jump=="org"?"org":S.findIndex(x=>x[0].startsWith("รักษาราชการแทน"));lgo(i)},60)}}

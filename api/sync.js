@@ -11,6 +11,7 @@ async function readBody(req) {
   let s = ""; for await (const c of req) s += c; return s ? JSON.parse(s) : {};
 }
 const TTL = 60 * 60 * 24 * 400;
+const CAS = "local cur = redis.call('GET', KEYS[2]) or '0' if ARGV[1] ~= '*' and cur ~= ARGV[1] then return -1 end redis.call('SET', KEYS[1], ARGV[2], 'EX', tonumber(ARGV[3])) local n = redis.call('INCR', KEYS[2]) redis.call('EXPIRE', KEYS[2], tonumber(ARGV[3])) return n";
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   if (!URL_ || !TOKEN) return res.status(503).json({ error: "not-configured" });
@@ -27,15 +28,22 @@ module.exports = async (req, res) => {
         return res.status(200).json({ bank });
       }
       const ls = await cmd(["GET", K + ":ls"]);
+      const lsv = (await cmd(["GET", K + ":lsv"])) || "0";
       const flat = (await cmd(["HGETALL", K + ":notes"])) || [];
       const notes = []; for (let i = 0; i < flat.length; i += 2) { try { notes.push(JSON.parse(flat[i + 1])); } catch (e) {} }
       const bt = (await cmd(["HGETALL", K + ":bankt"])) || [];
       const bankt = {}; for (let i = 0; i < bt.length; i += 2) bankt[bt[i]] = +bt[i + 1];
-      return res.status(200).json({ ls: ls ? JSON.parse(ls) : null, notes, bankt });
+      return res.status(200).json({ ls: ls ? JSON.parse(ls) : null, lsv: String(lsv), notes, bankt });
     }
     if (req.method === "POST") {
       const b = await readBody(req);
-      if (b.ls) { const s = JSON.stringify(b.ls); if (s.length > 900000) return res.status(413).json({ error: "too-big" }); await cmd(["SET", K + ":ls", s]); await cmd(["EXPIRE", K + ":ls", TTL]); }
+      if (b.ls) {
+        const s = JSON.stringify(b.ls); if (s.length > 900000) return res.status(413).json({ error: "too-big" });
+        // เขียนทับได้เฉพาะเมื่อไม่มีเครื่องอื่นเขียนแทรกหลังจากที่เครื่องนี้อ่านไป (กันข้อมูลจากอีกเครื่องหาย)
+        const base = b.base == null ? null : String(b.base);
+        const r = await cmd(["EVAL", CAS, "2", K + ":ls", K + ":lsv", base == null ? "*" : base, s, String(TTL)]);
+        if (r === -1) return res.status(409).json({ error: "conflict" });
+      }
       if (Array.isArray(b.notes) && b.notes.length) {
         const args = ["HSET", K + ":notes"], bargs = ["HSET", K + ":bank"], targs = ["HSET", K + ":bankt"];
         for (const n of b.notes) {
