@@ -98,7 +98,7 @@ const bankCard=(bs,title)=>{const done=bs.filter(s=>st.sets[s.id]).length;return
 const tkey=n=>n.replace(/\s*\/\s*/g,"-");
 const TPAL=["#7274ED","#f77474","#f5a03c","#5cbf50","#9956DE","#1FA7E1","#f27fab","#3fbdb9"];
 const CICO={calc:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>',logic:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7.5l3 8M16 7.5l-3 8M8.5 6h7"/>',thai:'<path d="M4 19.5V5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zM4 19.5A2 2 0 0 0 6 21h13"/><path d="M9 8h6M9 12h4"/>',eng:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 13l2.2-5.5L12.4 13M8.8 11.2h2.8M14.5 9.5v3.5M14.5 11a1.6 1.6 0 1 1 3.2 0v2"/>',law:'<path d="M12 3v18M7 21h10M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/>',years:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M8 14h3"/>',real:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>'};
-R.practice=(cat,ti)=>{cat=CATS.some(c=>c[0]==cat)?cat:LS.get("pcat","calc");LS.set("pcat",cat);const T=topicsOf(cat);
+R.practice=(cat,ti)=>{if(!cat&&!ti&&typeof P=="object"&&P&&P.id&&!P.done&&!P.left&&P.list&&P.list.length){location.replace("#set/"+encodeURIComponent(P.id));return}cat=CATS.some(c=>c[0]==cat)?cat:LS.get("pcat","calc");LS.set("pcat",cat);const T=topicsOf(cat);
  if(ti!=null&&!/^\d+$/.test(ti)){const k=T.findIndex(t=>tkey(t.n)==ti);ti=k<0?null:k}try{sessionStorage.setItem("kpBack",location.hash)}catch(e){}
  const tabs=`<div class="tabs" style="margin-top:0">${CATS.map(([k,n])=>`<a href="#practice/${k}" class="${k==cat?"on":""}">${n}</a>`).join("")}</div>`;
  if(ti!=null&&T[+ti]){const t=T[+ti],s=topicStat(t);
@@ -121,7 +121,7 @@ var P={id:null,list:[],i:0,ok:0,ans:[]};
 R.set=id=>{if(id!="custom"&&(P.id!=id||P.done)){const s=setById(id);if(!s){location.hash="practice";return}const g=st.prog[id];
   if(g&&g.ids&&g.ids.length==s.list.length&&g.ids.every((x,k)=>x==s.list[k].id)&&g.i<s.list.length){P={id,title:s.title,next:s.next,list:s.list.map((q,k)=>permQ(q,g.o[k])),ok:g.ok,ans:g.ans.slice(),el:g.el||0,t0:g.t0||Date.now(),resumed:g.i>0};P.i=firstOpen()}
   else{if(g){delete st.prog[id];save()}P={id,title:s.title,next:s.next,list:s.list.map(shuf),i:0,ok:0,ans:[],el:0,t0:Date.now()}}}
- if(!P.list.length){$("#app").innerHTML=`<div class="card">ไม่มีโจทย์ตามที่เลือก <a href="#practice">กลับ</a></div>`;return}if(P.el==null)P.el=0;if(!P.t0)P.t0=Date.now();if(P.i==null)P.i=0;showQ()};
+ P.left=false;if(!P.list.length){$("#app").innerHTML=`<div class="card">ไม่มีโจทย์ตามที่เลือก <a href="#practice">กลับ</a></div>`;return}if(P.el==null)P.el=0;if(!P.t0)P.t0=Date.now();if(P.i==null)P.i=0;showQ()};
 function firstOpen(){const n=P.list.length;for(let k=0;k<n;k++)if(P.ans[k]==null)return k;return n-1}
 const answered=()=>P.ans.filter(a=>a!=null).length;
 const fmtDur=ms=>{const s=Math.round(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h} ชม. ${m} นาที`:m?`${m} นาที ${x} วินาที`:`${x} วินาที`};
@@ -136,7 +136,7 @@ function showQ(){const n=P.list.length;if(P.i>=n)P.i=n-1;const q=P.list[P.i],re=
  ${re&&!answered()?`<div class="card note">กำลังทำซ้ำ ชุดนี้เคยได้ ${re.ok}/${re.n} เมื่อส่งคำตอบ คะแนนใหม่จะแทนที่คะแนนเดิม</div>`:""}
  <div class="card"><div>${tagsOf(q)}</div><div id="tip" class="ex" hidden><b>คำใบ้</b> ${esc(q.h||TIPS[q.t]||"")}</div><div class="q">${qTxt(q)}</div><div id="chs">${q.c.map((c,i)=>`<button class="ch ${done&&i==q.a?"r":""} ${done&&i==a&&a!=q.a?"w":""}" ${done?"disabled":""} onclick="pick(${i})"><span class="cl">${"กขคงจ"[i]}</span>${q.co?"ตัวเลือก "+"กขคงจ"[i]+" (ดูในภาพ)":esc(c)}</button>`).join("")}</div><div id="ex">${done?exHTML(q,a)+navBtns():""}</div></div><div class="card">${padHTML(q.id)}</div>`;mountPads()}
 function navBtns(){const n=P.list.length,last=P.i+1>=n;return `<div class="row" style="margin-top:10px">${P.i>0?`<button class="btn" onclick="goQ(P.i-1)">ข้อก่อนหน้า</button>`:""}${!last?`<button class="btn p" onclick="goQ(P.i+1)">ข้อต่อไป</button>`:answered()<n?`<button class="btn p" onclick="goQ(firstOpen())">ไปข้อที่ยังไม่ตอบ</button>`:`<button class="btn p" onclick="finishSet()">ดูผล</button>`}</div>`}
-window.exitSet=()=>{let h="";try{h=sessionStorage.getItem("kpBack")||""}catch(e){}if(!/^#practice/.test(h))h="#practice/"+(/^yt?:/.test(P.id)?"years":LS.get("pcat","calc"));if(location.hash==h)route();else location.hash=h};
+window.exitSet=()=>{if(P)P.left=true;let h="";try{h=sessionStorage.getItem("kpBack")||""}catch(e){}if(!/^#practice/.test(h))h="#practice/"+(/^yt?:/.test(P.id)?"years":LS.get("pcat","calc"));if(location.hash==h)route();else location.hash=h};
 window.goQ=k=>{P.resumed=false;P.i=Math.max(0,Math.min(P.list.length-1,k));showQ();scrollTo(0,0)};
 window.pick=i=>{const q=P.list[P.i];if(P.ans[P.i]!=null)return;const ok=i==q.a;P.el=(P.el||0)+Math.min(Date.now()-(P.lt||Date.now()),600000);P.lt=Date.now();
  P.ans[P.i]=i;if(ok)P.ok++;logAns(q,ok,P.fromReview);saveProg();
