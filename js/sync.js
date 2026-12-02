@@ -27,7 +27,7 @@ function mergeKey(k,a,b,ta,tb){const A=J(a),B=J(b);if(A==null)return b;if(B==nul
  if(name=="deln")return JSON.stringify([...new Set([...A,...B])]);
  if(name.startsWith("ink:"))return (tb||0)>(ta||0)?b:a;
  return (tb||0)>(ta||0)?b:a}
-async function syncNow(manual){const code=syCode();if(!code)return;if(SY.busy){SY.again=true;return}SY.busy=true;SY.dirty=false;const say=t=>{SY.msg=t;const e=document.getElementById("systat");if(e)e.textContent=t};say("กำลังซิงค์…");
+async function syncNow(manual,nav){const code=syCode();if(!code)return;if(SY.busy){SY.again=true;return}SY.busy=true;SY.dirty=false;const say=t=>{SY.msg=t;const e=document.getElementById("systat");if(e)e.textContent=t};say("กำลังซิงค์…");
  const post=async(id,body,keep)=>{const r=await fetch("/api/sync?id="+id,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),keepalive:!!keep});if(r.status==409){const e=new Error("conflict");e.conflict=1;throw e}if(!r.ok){let m="HTTP "+r.status;try{m+=" "+((await r.json()).error||"")}catch(e){}throw new Error("ส่งข้อมูลไม่สำเร็จ "+m)}return r};
  let tries=0;
  for(;;){try{const id=await syId(code);const r=await fetch("/api/sync?id="+id,{cache:"no-store"});if(r.status==503){say("ยังไม่ได้เปิดที่เก็บข้อมูลบนเซิร์ฟเวอร์ (ดูวิธีตั้งค่าด้านล่าง)");SY.busy=false;return}if(!r.ok)throw new Error("HTTP "+r.status);const R=await r.json();
@@ -50,12 +50,14 @@ async function syncNow(manual){const code=syCode();if(!code)return;if(SY.busy){S
   for(const n of push){const s=JSON.stringify(n).length;if(size+s>600000)await send();chunk.push(n);size+=s}await send();
  SY.last=Date.now();localStorage.setItem("kp_syncAt",String(SY.last));say("ซิงค์ล่าสุด "+new Date().toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"}));
   if(SY.bankNew&&window.reloadBank){SY.bankNew=false;await reloadBank()}
-  if(changed){try{for(const k of ["scores","log","wrong","wrongGen","sets","prog","act","mocks"])st[k]=LS.get(k,st[k])}catch(e){}if(manual)route();else if(!/^#(set|mock\/run|notes\/|read|watch)/.test(location.hash)&&window.softRefresh)softRefresh()}break}
+  if(changed){try{for(const k of ["scores","log","wrong","wrongGen","sets","prog","act","mocks"])st[k]=LS.get(k,st[k])}catch(e){}const safe=!/^#(set|mock\/run|notes\/|read|watch)/.test(location.hash);if(manual)route();else if(nav&&safe&&location.hash==nav){const y=scrollY;route();scrollTo(0,y)}else if(safe&&window.softRefresh)softRefresh()}break}
  catch(e){if(e.conflict&&++tries<5){await new Promise(r=>setTimeout(r,300+Math.random()*700));continue}SY.dirty=true;say("ซิงค์ไม่สำเร็จ: "+(e.message||e)+" (ข้อมูลในเครื่องยังอยู่ครบ จะลองใหม่เอง)");break}}
  SY.busy=false;if(SY.again){SY.again=false;setTimeout(()=>syncNow(),1500)}}
 function syInit(){if(!SY.wrapped){SY.wrapped=1;try{const s=LS.set,d=LS.del;LS.set=(k,v)=>{s(k,v);if(!SKIPK.test("kp_"+k))syMark("kp_"+k)};LS.del=k=>{d(k);syMark("kp_"+k)}}catch(e){}
  try{const dd=DB.del.bind(DB);DB.del=(st_,id,quiet)=>{if(st_=="notes"&&!quiet){const a=J(localStorage.getItem("kp_deln"))||[];a.push(id);localStorage.setItem("kp_deln",JSON.stringify(a.slice(-2000)));syDirty()}return dd(st_,id)};const dp=DB.put.bind(DB);DB.put=(st_,v)=>{if(st_=="notes")syDirty();return dp(st_,v)}}catch(e){}}
- SY.last=+localStorage.getItem("kp_syncAt")||0;if(syCode()&&!SY.timers){SY.timers=1;setTimeout(()=>syncNow(),1500);setInterval(()=>{if(SY.dirty)syncNow()},45000);setInterval(()=>{if(document.visibilityState=="visible"&&!SY.dirty&&Date.now()-SY.last>85000)syncNow()},90000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden"&&SY.dirty)syncNow();if(document.visibilityState=="visible")syncNow()})}}
+ SY.last=+localStorage.getItem("kp_syncAt")||0;if(syCode()&&!SY.timers){SY.timers=1;setTimeout(()=>syncNow(),1500);setInterval(()=>{if(SY.dirty)syncNow()},45000);setInterval(()=>{if(document.visibilityState=="visible"&&!SY.dirty&&Date.now()-SY.last>85000)syncNow()},90000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden"&&SY.dirty)syncNow();if(document.visibilityState=="visible")syncNow()});
+ // เปลี่ยนหน้า: ดึงข้อมูลจากเครื่องอื่นทันที (เว้นถ้าเพิ่งซิงค์ไปไม่ถึง 8 วินาที) ได้ข้อมูลใหม่แล้ววาดหน้าเดิมใหม่ทันที
+ addEventListener("hashchange",()=>{if(syCode()&&!SY.busy&&Date.now()-SY.last>8000)syncNow(false,location.hash)})}}
 addEventListener("load",syInit);
 const genCode=()=>{const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint8Array(12));return [...r].map(x=>A[x%A.length]).join("").replace(/(.{4})(.{4})(.{4})/,"$1-$2-$3")};
 window.syNew=()=>{if(syCode()&&!confirm("มีรหัสซิงค์อยู่แล้ว ต้องการสร้างรหัสใหม่?"))return;localStorage.setItem("kp_synccode",genCode());localStorage.removeItem("kp_syncAt");syInit();syncNow(true).then(()=>route())};
