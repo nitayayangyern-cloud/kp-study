@@ -15,12 +15,26 @@ function kpBusy(t){const d=document.createElement("div");d.className="kpdlg";d.i
 function kpDownload(f){const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 const kpSize=n=>n>1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB";
 // ต้องกดปุ่มอีกครั้งหลังสร้างไฟล์เสร็จ เพราะเมนูแชร์ของ iPad เปิดได้เฉพาะตอนที่นิ้วเพิ่งแตะปุ่ม
-window.kpSave=files=>{const canShare=!!(navigator.canShare&&navigator.canShare({files}));
+window.kpSave=files=>{const canShare=!!(navigator.share&&navigator.canShare&&navigator.canShare({files}));
+ const open=()=>{const u=URL.createObjectURL(files[0]);const w=window.open(u,"_blank");if(!w)location.assign(u)};
  kpDlg(`<b class="kpdlg-t">ไฟล์พร้อมแล้ว</b><p class="k">${files.map(f=>esc(f.name)+" · "+kpSize(f.size)).join("<br>")}</p>
- ${canShare?`<p class="k">กด "แชร์ / บันทึก" แล้วเลือก "บันทึกไปยังไฟล์" หรือส่งต่อแอปอื่นได้</p>`:""}
- <div class="kpdlg-r"><button class="btn" data-v="close">ปิด</button>${canShare?`<button class="btn" data-v="dl">ดาวน์โหลด</button><button class="btn p" data-v="share">แชร์ / บันทึก</button>`:`<button class="btn p" data-v="dl">ดาวน์โหลด</button>`}</div>`,
- (v,el)=>{if(v=="share"){navigator.share({files}).then(()=>el.remove()).catch(e=>{if(e&&e.name=="AbortError")return;files.forEach(kpDownload);el.remove()})}
-  else if(v=="dl"){files.forEach(kpDownload);el.remove()}else el.remove()})};
+ <p class="k">${canShare?`กด "แชร์ / บันทึก" แล้วเลือก "บันทึกไปยังไฟล์" (หรือส่งต่อ LINE / อีเมล / แอปอื่น)`:`กด "เปิดไฟล์" แล้วใช้ปุ่มแชร์ของหน้านั้นบันทึกไฟล์`}</p><p class="k kperr" hidden></p>
+ <div class="kpdlg-r"><button class="btn" data-v="close">ปิด</button><button class="btn" data-v="open">เปิดไฟล์</button>${canShare?`<button class="btn p" data-v="share">แชร์ / บันทึก</button>`:`<button class="btn p" data-v="dl">ดาวน์โหลด</button>`}</div>`,
+ (v,el)=>{const err=m=>{const e=el.querySelector(".kperr");e.hidden=false;e.textContent=m};
+  if(v=="share"){navigator.share({files}).then(()=>el.remove()).catch(e=>{if(e&&e.name=="AbortError")return;err("แชร์ไม่สำเร็จ ("+(e&&e.name||e)+") ลองกด \"เปิดไฟล์\" แทน")})}
+  else if(v=="open"){try{open()}catch(e){err("เปิดไฟล์ไม่ได้: "+e)}}
+  else if(v=="dl"){files.forEach(kpDownload)}else el.remove()})};
+// เลือกรายการ (ติ๊กได้หลายอัน) + ชนิดไฟล์
+window.kpPick=({title,items,fmt=true})=>new Promise(res=>{
+ const d=kpDlg(`<b class="kpdlg-t">${esc(title)}</b>
+ <div class="kpk-all"><label><input type="checkbox" checked data-all> เลือกทั้งหมด (${items.length})</label></div>
+ <div class="kpk-list">${items.map((it,i)=>`<label class="kpk"><input type="checkbox" checked value="${i}"><span><b>${esc(it.label)}</b>${it.sub?`<i class="k">${esc(it.sub)}</i>`:""}</span></label>`).join("")}</div>
+ ${fmt?`<div class="kpk-fmt"><label><input type="radio" name="kpfmt" value="pdf" checked> PDF ไฟล์เดียว</label><label><input type="radio" name="kpfmt" value="png"> รูปภาพ PNG (หน้าละรูป)</label></div>`:""}
+ <div class="kpdlg-r"><button class="btn" data-v="cancel">ยกเลิก</button><button class="btn p" data-v="ok">ส่งออก</button></div>`,
+ (v,el)=>{if(v!="ok"){el.remove();res(null);return}const ids=[...el.querySelectorAll(".kpk input:checked")].map(x=>+x.value);if(!ids.length)return;
+  const f=el.querySelector("input[name=kpfmt]:checked");el.remove();res({ids,fmt:f?f.value:"pdf"})});
+ const all=d.querySelector("[data-all]");all.onchange=()=>d.querySelectorAll(".kpk input").forEach(x=>x.checked=all.checked);
+ d.querySelectorAll(".kpk input").forEach(x=>x.onchange=()=>{all.checked=[...d.querySelectorAll(".kpk input")].every(y=>y.checked)})});
 
 // ---------- วาดหน้าโน้ตลงกระดาษ A4 ----------
 const A4W=1240,A4H=1754,A4M=80;
@@ -59,10 +73,20 @@ async function kpPdfOf(pages){const jpgs=[];for(const [p,i] of pages)for(const c
 const kpName=t=>(t||"notes").replace(/[\\/:*?"<>|]/g,"_").slice(0,60);
 
 // ทั้งเล่มเป็น PDF
+async function kpPngs(pages,base){const files=[];let k=0;for(const [p,i] of pages)for(const c of await nbPageCanvases(p,i)){k++;files.push(new File([await kpBlob(c,"image/png")],base+"-"+String(k).padStart(2,"0")+".png",{type:"image/png"}));c.width=0}return files}
+const kpErr=(t,e)=>kpAsk({title:t,msg:String(e&&e.message||e),btns:[["cancel","ตกลง","p"]]});
+// ทั้งเล่ม: เลือกหน้าที่จะส่งออก + เลือก PDF / PNG
 window.nbPdfBook=async id=>{await nbFlush();const b=(await nbData()).find(x=>x.id==id)||{title:id=="b:default"?"สมุดทั่วไป":"สมุด",pages:[]};
  if(!b.pages.length){kpAsk({title:"สมุดนี้ยังไม่มีหน้า",btns:[["cancel","ตกลง","p"]]});return}
- const w=kpBusy("กำลังสร้าง PDF ("+b.pages.length+" หน้าโน้ต)");try{const pdf=await kpPdfOf(b.pages.map((p,i)=>[p,i]));w.remove();kpSave([new File([pdf],kpName(b.title)+".pdf",{type:"application/pdf"})])}
- catch(e){w.remove();kpAsk({title:"สร้าง PDF ไม่สำเร็จ",msg:String(e&&e.message||e),btns:[["cancel","ตกลง","p"]]})}};
+ const r=await kpPick({title:"ส่งออกจาก \""+b.title+"\" เลือกหน้า",items:b.pages.map((p,i)=>({label:(i+1)+". "+(p.title||"ไม่มีชื่อ"),sub:thd(p.t)}))});if(!r)return;
+ const pages=r.ids.map(i=>[b.pages[i],i]),nm=kpName(b.title);const w=kpBusy("กำลังสร้างไฟล์ ("+pages.length+" หน้า)");
+ try{const files=r.fmt=="png"?await kpPngs(pages,nm):[new File([await kpPdfOf(pages)],nm+".pdf",{type:"application/pdf"})];w.remove();kpSave(files)}catch(e){w.remove();kpErr("สร้างไฟล์ไม่สำเร็จ",e)}};
+// ชั้นสมุด: เลือกหลายเล่ม -> PDF เล่มละไฟล์
+window.nbExportBooks=async()=>{await nbFlush();const bs=(await nbData()).filter(b=>b.pages.length);if(!bs.length){kpAsk({title:"ยังไม่มีสมุดที่มีหน้า",btns:[["cancel","ตกลง","p"]]});return}
+ const r=await kpPick({title:"เลือกสมุดที่จะส่งออก",items:bs.map(b=>({label:b.title,sub:b.pages.length+" หน้า"}))});if(!r)return;
+ const w=kpBusy("กำลังสร้างไฟล์ ("+r.ids.length+" เล่ม)");try{let files=[];for(const i of r.ids){const b=bs[i],pg=b.pages.map((p,j)=>[p,j]);
+  files=files.concat(r.fmt=="png"?await kpPngs(pg,kpName(b.title)):[new File([await kpPdfOf(pg)],kpName(b.title)+".pdf",{type:"application/pdf"})])}
+  w.remove();kpSave(files)}catch(e){w.remove();kpErr("สร้างไฟล์ไม่สำเร็จ",e)}};
 // หน้าเดียวเป็น PNG หรือ PDF
 window.nbExpPage=async()=>{const n=NB.cur;if(!n)return;await nbFlush();
  const v=await kpAsk({title:"ส่งออกหน้านี้",msg:"เลือกชนิดไฟล์",btns:[["cancel","ยกเลิก",""],["png","รูปภาพ PNG","p"],["pdf","PDF","p"]]});if(!v)return;

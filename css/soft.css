@@ -464,3 +464,14 @@ body.nbfull{overflow:hidden}
 .kpdlg-i{font:inherit;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line,#ddd);background:var(--bg,#fff);color:inherit}
 .kpdlg-r{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
 .kpdlg .btn.danger{background:#e0405e;color:#fff;border-color:#e0405e}
+
+/* สมุดโน้ต: แผ่นกระดาษยาว + ภาพหมึกเท่าที่เห็นบนจอ (ติดอยู่ขณะเลื่อน) */
+.nbsheet{position:relative;padding:0;overflow:visible}.nbsheet.spad{touch-action:auto}
+canvas.nbview{display:block;width:100%;position:sticky;top:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:transparent}
+canvas.nbview.hand{touch-action:auto!important;cursor:grab}
+
+.kpk-list{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:4px;border:1px solid var(--line,#ddd);border-radius:12px;padding:6px}
+.kpk{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:10px;cursor:pointer}.kpk:hover{background:var(--soft,#f4f3fb)}
+.kpk span{display:flex;flex-direction:column}.kpk i{font-style:normal;font-size:.85em}
+.kpk input,.kpk-all input,.kpk-fmt input{width:20px;height:20px;accent-color:var(--pri,#6c63d9);flex:none;margin:1px 0 0}
+.kpk-all label,.kpk-fmt label{display:flex;gap:8px;align-items:center;cursor:pointer}.kpk-fmt{display:flex;gap:16px;flex-wrap:wrap}
