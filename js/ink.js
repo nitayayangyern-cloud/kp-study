@@ -19,7 +19,7 @@ function Ink(cv,opt){
  const W=()=>cv.clientWidth,H=()=>cv.clientHeight,REF=600,ny=()=>opt.abs?W():H();
  const sizeMul=()=>[.7,1,1.8][INK.size()]||1;
  // จำกัดพื้นที่ภาพไม่เกิน ~14 ล้านพิกเซล (iPad/iPhone วาด canvas ใหญ่กว่านี้ไม่ได้ ตอนซูมมากหรือกระดาษยาวจะขาว)
- function size(){const w=W(),h=H();if(!w||!h)return;if(w==lw&&h==lh&&cv.width)return;lw=w;lh=h;dpr=Math.min(window.devicePixelRatio||1,3,Math.sqrt(16e6/(w*h)));
+ function size(){const w=W(),h=H();if(!w||!h)return;if(w==lw&&h==lh&&cv.width)return;lw=w;lh=h;dpr=Math.min(Math.max(2,window.devicePixelRatio||1),3,Math.sqrt(16e6/(w*h)));cv.dataset.res=dpr.toFixed(2)+"|"+(window.devicePixelRatio||1);
   cv.width=base.width=Math.round(w*dpr);cv.height=base.height=Math.round(h*dpr);rebuild()}
  function one(c,s){const w=W(),h=ny();c.save();
   if(s.t=="x"){c.globalCompositeOperation="destination-out";c.strokeStyle="#000"}else{c.strokeStyle=s.c;if(s.t=="h"){c.globalAlpha=.45;c.globalCompositeOperation="multiply"}}
@@ -58,13 +58,18 @@ function Ink(cv,opt){
   cur.pt=e.pointerType;cur.b=[x,y,x,y];if(cur.t=="p"&&e.pointerType=="pen"&&e.pressure>0){cur.q=[+e.pressure.toFixed(2)];cur.lq=e.pressure}if(cur.t=="x")ring=[e.clientX-rect.left,e.clientY-rect.top,cur.w*W()/REF/2];if(raf){cancelAnimationFrame(raf);raf=0}frame()});
  cv.addEventListener("pointermove",e=>{if(!cur||e.pointerId!==pid)return;e.preventDefault();
   if(e.buttons===0&&e.pointerType!="touch"){end();return} // ปากกาลอยอยู่เหนือจอ (hover) ไม่ใช่การเขียน
+  if(e.pointerType=="pen"&&e.pressure===0){end();return} // Apple Pencil รุ่นใหม่: ลอยเหนือจอ แรงกด = 0
+  // สัญญาณยกปากกาหาย: เงียบไปนานแล้วโผล่ห่างจากจุดเดิม = เริ่มเส้นใหม่ ไม่ลากเส้นตรงเชื่อม
+  if(cur.pt=="pen"&&cur.lt&&e.timeStamp-cur.lt>120){const[x,y]=pt(e),n=cur.p.length;if(Math.hypot(x-cur.p[n-2],y-cur.p[n-1])*rect.width>16){const o=cur;end();pid=e.pointerId;
+   cur={t:o.t,c:o.c,w:o.w,p:[x,y],pt:"pen",b:[x,y,x,y],lt:e.timeStamp};if(o.q){cur.q=[+(e.pressure||o.lq||.5).toFixed(2)];cur.lq=e.pressure||o.lq||.5}sched();return}}
+  cur.lt=e.timeStamp;
   const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];if(!evs.length)evs.push(e);const min=.6/rect.width;
   const b=cur.b,[ex,ey]=pt(e),n0=cur.p.length,lim=Math.hypot(cur.p[n0-2]-ex,cur.p[n0-1]-ey)+12/rect.width;
   if(evs[evs.length-1]!==e&&!evs.some(v=>v.clientX===e.clientX&&v.clientY===e.clientY))evs.push(e);
   for(const ev of evs){const[x,y]=pt(ev),n=cur.p.length;if(ev!==e&&Math.hypot(x-ex,y-ey)>lim)continue;
    if(Math.abs(cur.p[n-2]-x)+Math.abs(cur.p[n-1]-y)>min){cur.p.push(x,y);if(cur.q){const r=ev.pressure>0?ev.pressure:cur.lq;cur.lq=cur.lq*.6+r*.4;cur.q.push(+cur.lq.toFixed(2))}if(x<b[0])b[0]=x;if(y<b[1])b[1]=y;if(x>b[2])b[2]=x;if(y>b[3])b[3]=y}}
   if(ring)ring=[e.clientX-rect.left,e.clientY-rect.top,ring[2]];sched()},{passive:false});
- const end=e=>{if(!cur||(e&&e.pointerId!==pid))return;const lb=live();dirty=dirty&&lb?uni(dirty,lb):dirty||lb;const c=cur;cur=null;pid=null;ring=null;delete c.pt;delete c.b;delete c.lq;
+ const end=e=>{if(!cur||(e&&e.pointerId!==pid))return;const lb=live();dirty=dirty&&lb?uni(dirty,lb):dirty||lb;const c=cur;cur=null;pid=null;ring=null;delete c.pt;delete c.b;delete c.lq;delete c.lt;
   c.p=c.p.map(v=>+v.toFixed(4));strokes.push(c);one(bx,c);changed();sched()};
  cv.addEventListener("pointerup",end);const gup=e=>{if(!cv.isConnected){removeEventListener("pointerup",gup,true);return}if(cur&&e.pointerId===pid)end(e)};addEventListener("pointerup",gup,true);cv.addEventListener("pointercancel",end);cv.addEventListener("lostpointercapture",end);
  size();
