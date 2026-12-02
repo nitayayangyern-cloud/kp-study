@@ -81,6 +81,10 @@ const nbBaseH=c=>+(c.dataset.u||700);
 // ขนาดที่แสดงบนจอ (เปลี่ยนเร็ว ใช้ระหว่างถ่างนิ้ว) แยกจากการวาดใหม่ให้คม (ทำตอนปล่อยนิ้ว)
 function nbCss(z){const c=$("canvas.nbpad");if(!c||!NB.cur)return;c.style.width=(z*100)+"%";c.style.height=((NB.cur.h||1)*nbBaseH(c)*z)+"px";const zv=$("#nbzv");if(zv)zv.textContent=Math.round(z*100)+"%"}
 function nbApplyZoom(){if(!$("canvas.nbpad")||!NB.cur)return;nbCss(NB.zoom);SCR.pads.forEach(p=>p.size())}
+// เต็มจอ: แถบเครื่องมือด้านบน กระดาษกินพื้นที่ที่เหลือทั้งหมด
+window.nbFull=on=>{const w=$("#nbw");if(!w)return;on=on==null?!w.classList.contains("full"):on;w.classList.toggle("full",on);document.body.classList.toggle("nbfull",on);
+ const b=$("#nbfs");if(b)b.textContent=on?"ออกจากเต็มจอ":"เต็มจอ";nbApplyZoom()};
+addEventListener("hashchange",()=>document.body.classList.remove("nbfull"));
 window.nbMore=()=>{if(!NB.cur)return;NB.cur.h=(NB.cur.h||1)+1;nbSave();nbApplyZoom()};
 const NBZ=[.5,.75,1,1.5,2,2.5,3,4],NBZMIN=.5,NBZMAX=4;
 window.nbZoom=d=>{const z=NB.zoom;NB.zoom=d>0?(NBZ.find(v=>v>z+.01)||NBZMAX):([...NBZ].reverse().find(v=>v<z-.01)||NBZMIN);LS.set("nbzoom",NB.zoom);nbApplyZoom()};
@@ -132,9 +136,9 @@ XR.notes=async(bid,pid)=>{await nbFlush();const books=await nbData();NB.zoom=LS.
  $("#app").innerHTML=`<div class="card nbe"><div class="row" style="flex-wrap:nowrap"><a class="btn" href="#notes/${bid}">${esc(b.title)}</a><input id="nbt" class="nbt" value="${esc(n.title)}" placeholder="ชื่อหน้า"><button class="btn" onclick="nbDel('${n.id}','${bid}')">ลบ</button></div>
  <div class="row" style="justify-content:space-between;margin-top:8px"><span class="k">หน้า ${i+1}/${b.pages.length}</span><div class="row">${prev?`<a class="btn" href="#notes/${bid}/${prev.id}">หน้าก่อน</a>`:""}${next?`<a class="btn" href="#notes/${bid}/${next.id}">หน้าถัดไป</a>`:`<button class="btn" onclick="nbNew('${bid}')">+ หน้าใหม่</button>`}</div></div>
  <textarea id="nbx" class="nbx" placeholder="พิมพ์โน้ตตรงนี้…">${esc(n.text||"")}</textarea>
- <div class="row" style="justify-content:space-between;margin:12px 0 8px"><b>เขียนด้วยมือ</b><span id="nbst" class="k"></span></div>${inkBar("nbbar")}
- <div class="row nbzbar"><button class="btn" onclick="nbZoom(-1)" aria-label="ย่อ">−</button><span id="nbzv" class="k">100%</span><button class="btn" onclick="nbZoom(1)" aria-label="ขยาย">+</button><button class="btn" id="nbhand" onclick="nbHand()">เลื่อนหน้ากระดาษ</button><span class="k">ถ่างสองนิ้วเพื่อซูม ลากสองนิ้วเพื่อเลื่อน ถ้าเขียนด้วยปากกา ใช้นิ้วเดียวเลื่อนได้</span></div>
- <div class="nbz"><canvas class="spad nbpad" data-key="nb" data-u="700"></canvas></div><button class="btn" style="margin-top:8px;width:100%" onclick="nbMore()">เพิ่มพื้นที่เขียนลงไปอีก</button></div>`;
+ <div class="row" style="justify-content:space-between;margin:12px 0 8px"><b>เขียนด้วยมือ</b><span id="nbst" class="k"></span></div><div class="nbw" id="nbw">${inkBar("nbbar")}
+ <div class="row nbzbar"><button class="btn p" id="nbfs" onclick="nbFull()">เต็มจอ</button><button class="btn" onclick="nbZoom(-1)" aria-label="ย่อ">−</button><span id="nbzv" class="k">100%</span><button class="btn" onclick="nbZoom(1)" aria-label="ขยาย">+</button><button class="btn" id="nbhand" onclick="nbHand()">เลื่อนหน้ากระดาษ</button><span class="k">ถ่างสองนิ้วเพื่อซูม ลากสองนิ้วเพื่อเลื่อน ถ้าเขียนด้วยปากกา ใช้นิ้วเดียวเลื่อนได้</span></div>
+ <div class="nbz"><canvas class="spad nbpad" data-key="nb" data-u="700"></canvas></div><button class="btn" style="margin-top:8px;width:100%" onclick="nbMore()">เพิ่มพื้นที่เขียนลงไปอีก</button></div></div>`;
  $("#nbt").oninput=e=>{n.title=e.target.value;nbSave()};$("#nbx").oninput=e=>{n.text=e.target.value;nbSave()};
  SCR.pads=[];const cv=$("canvas.nbpad");nbApplyZoom();const p=Ink(cv,{on:()=>!NB.hand,abs:true,palm:true,strokes:n.ink||[],change:s=>{n.ink=s.slice();nbSave()}});SCR.pads.push(p);window._inkTarget=()=>p;nbApplyZoom();nbGesture($(".nbz"),p)};
 

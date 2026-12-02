@@ -444,3 +444,15 @@ body.pmode .pli li,body.pmode .ctab tr,body.pmode .pnote{break-inside:avoid}
 .sw.add{position:relative;display:inline-grid;place-items:center;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5);overflow:hidden;
  background:conic-gradient(#e0405e,#f08a24,#e8b400,#2f9e5a,#1f9fb5,#3b6fd9,#7a4fe0,#d14fa8,#e0405e)}
 .sw.add input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+/* สมุดโน้ตเต็มจอ */
+.nbw.full{position:fixed;inset:0;z-index:300;background:var(--card);display:flex;flex-direction:column;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 8px calc(env(safe-area-inset-bottom) + 8px)}
+.nbw.full .nbz{flex:1;min-height:0;max-height:none}
+.nbw.full .nbzbar{margin:0;flex-wrap:nowrap}.nbw.full .nbzbar>span.k:not(#nbzv){display:none}
+.nbw.full>.btn{margin-top:0!important}
+body.nbfull{overflow:hidden}
+.nbw.full .inkbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;flex:none}
+.nbw.full .inkbar::-webkit-scrollbar,.nbw.full .nbzbar::-webkit-scrollbar{display:none}
+.nbw.full .inkbar .ib-g{flex:none}.nbw.full .ib-pal{width:auto;flex-wrap:nowrap}
+.nbw.full .nbzbar{overflow-x:auto;scrollbar-width:none;gap:6px;flex:none}
+.nbw.full .nbzbar .btn{white-space:nowrap;padding:6px 12px;flex:none}
+.nbw.full>.btn{flex:none;padding:8px}

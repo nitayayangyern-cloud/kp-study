@@ -15,10 +15,20 @@ function Ink(cv,opt){
   c.beginPath();c.moveTo(p[0]*w,p[1]*h);if(p.length==2)c.lineTo(p[0]*w+.1,p[1]*h);
   for(let i=2;i<p.length-2;i+=2)c.quadraticCurveTo(p[i]*w,p[i+1]*h,(p[i]+p[i+2])/2*w,(p[i+1]+p[i+3])/2*h);
   if(p.length>2)c.lineTo(p[p.length-2]*w,p[p.length-1]*h);c.stroke();c.restore()}
- function rebuild(){bx.setTransform(dpr,0,0,dpr,0,0);bx.clearRect(0,0,W(),H());strokes.forEach(s=>one(bx,s));frame()}
- function frame(){raf=0;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(base,0,0);ctx.setTransform(dpr,0,0,dpr,0,0);
+ function rebuild(){bx.setTransform(dpr,0,0,dpr,0,0);bx.clearRect(0,0,W(),H());strokes.forEach(s=>one(bx,s));full=true;frame()}
+ // วาดใหม่เฉพาะกรอบที่เส้นกำลังเขียนอยู่ (เดิมวาดใหม่ทั้งแผ่นทุกเฟรม กระดาษยาว/ซูมมากจึงหน่วง)
+ let full=true,dirty=null;
+ const uni=(a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])];
+ function live(){let b=null;if(cur&&cur.b){const w=W(),h=ny(),q=cur.w*w/REF/2+3;b=[cur.b[0]*w-q,cur.b[1]*h-q,cur.b[2]*w+q,cur.b[3]*h+q]}
+  if(ring){const r=[ring[0]-ring[2]-3,ring[1]-ring[2]-3,ring[0]+ring[2]+3,ring[1]+ring[2]+3];b=b?uni(b,r):r}return b}
+ function frame(){raf=0;const lv=live(),a=lv&&dirty?uni(lv,dirty):lv||dirty;ctx.setTransform(1,0,0,1,0,0);
+  if(full||!a){full=false;ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(base,0,0)}
+  else{const x0=Math.max(0,Math.floor(a[0]*dpr)),y0=Math.max(0,Math.floor(a[1]*dpr)),x1=Math.min(cv.width,Math.ceil(a[2]*dpr)),y1=Math.min(cv.height,Math.ceil(a[3]*dpr));
+   if(x1>x0&&y1>y0){ctx.clearRect(x0,y0,x1-x0,y1-y0);ctx.drawImage(base,x0,y0,x1-x0,y1-y0,x0,y0,x1-x0,y1-y0)}}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
   if(cur)one(ctx,cur);
-  if(ring){ctx.save();ctx.strokeStyle="rgba(108,99,217,.7)";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(ring[0],ring[1],ring[2],0,7);ctx.stroke();ctx.restore()}}
+  if(ring){ctx.save();ctx.strokeStyle="rgba(108,99,217,.7)";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(ring[0],ring[1],ring[2],0,7);ctx.stroke();ctx.restore()}
+  dirty=lv}
  const sched=()=>{if(!raf)raf=requestAnimationFrame(frame)};
  const pt=e=>[(e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/(opt.abs?rect.width:rect.height)];
  const palm=e=>e.pointerType=="touch"&&((INK.penSeen&&opt.palm)||Math.max(e.width||0,e.height||0)>44);
@@ -36,13 +46,13 @@ function Ink(cv,opt){
   e.preventDefault();try{getSelection().removeAllRanges()}catch(_){}try{cv.setPointerCapture(e.pointerId)}catch(_){}
   pid=e.pointerId;size();rect=cv.getBoundingClientRect();const[x,y]=pt(e),t=INK.tool;window._inkTarget=()=>api;const m=sizeMul();
   cur=t=="eraser"?{t:"x",w:+(26*m).toFixed(2),p:[x,y]}:{t:t=="hl"?"h":"p",c:t=="hl"?INK.hl:INK.color,w:+((t=="hl"?16:(e.pointerType=="pen"?2.2:2.8))*m).toFixed(2),p:[x,y]};
-  cur.pt=e.pointerType;if(cur.t=="x")ring=[e.clientX-rect.left,e.clientY-rect.top,cur.w*W()/REF/2];if(raf){cancelAnimationFrame(raf);raf=0}frame()});
+  cur.pt=e.pointerType;cur.b=[x,y,x,y];if(cur.t=="x")ring=[e.clientX-rect.left,e.clientY-rect.top,cur.w*W()/REF/2];if(raf){cancelAnimationFrame(raf);raf=0}frame()});
  cv.addEventListener("pointermove",e=>{if(!cur||e.pointerId!==pid)return;e.preventDefault();
   if(e.buttons===0&&e.pointerType!="touch"){end();return} // ปากกาลอยอยู่เหนือจอ (hover) ไม่ใช่การเขียน
   const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];if(!evs.length)evs.push(e);const min=.6/rect.width;
-  for(const ev of evs){const[x,y]=pt(ev),n=cur.p.length;if(Math.abs(cur.p[n-2]-x)+Math.abs(cur.p[n-1]-y)>min)cur.p.push(x,y)}
+  const b=cur.b;for(const ev of evs){const[x,y]=pt(ev),n=cur.p.length;if(Math.abs(cur.p[n-2]-x)+Math.abs(cur.p[n-1]-y)>min){cur.p.push(x,y);if(x<b[0])b[0]=x;if(y<b[1])b[1]=y;if(x>b[2])b[2]=x;if(y>b[3])b[3]=y}}
   if(ring)ring=[e.clientX-rect.left,e.clientY-rect.top,ring[2]];sched()},{passive:false});
- const end=e=>{if(!cur||(e&&e.pointerId!==pid))return;const c=cur;cur=null;pid=null;ring=null;delete c.pt;
+ const end=e=>{if(!cur||(e&&e.pointerId!==pid))return;const c=cur;cur=null;pid=null;ring=null;delete c.pt;delete c.b;
   c.p=c.p.map(v=>+v.toFixed(4));strokes.push(c);one(bx,c);changed();sched()};
  cv.addEventListener("pointerup",end);const gup=e=>{if(!cv.isConnected){removeEventListener("pointerup",gup,true);return}if(cur&&e.pointerId===pid)end(e)};addEventListener("pointerup",gup,true);cv.addEventListener("pointercancel",end);cv.addEventListener("lostpointercapture",end);
  size();
