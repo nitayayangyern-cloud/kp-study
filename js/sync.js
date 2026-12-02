@@ -1,7 +1,7 @@
 // ซิงค์ข้อมูลระหว่างมือถือ / iPad / คอม ด้วยรหัสซิงค์ (ไม่ต้องสมัครสมาชิก)
 // ข้อมูลที่ซิงค์: ประวัติฝึก คะแนน แผน วันสอบ คำศัพท์ โน้ตบน PDF และสมุดโน้ต (ไม่รวมไฟล์ในชั้นหนังสือส่วนตัวและรูปที่ใส่ในแฟลชการ์ด เพราะไฟล์ใหญ่)
 const SY={busy:false,dirty:false,last:0,msg:""};
-const SKIPK=/^kp_(dev|synccode|syncAt|mt|mockRun|noti:|nbzoom|pensize|vper|vauto)/;
+const SKIPK=/^kp_(dev|synccode|syncAt|mt|mockRun|noti:|nbzoom|pensize|erasersize|hlsize|vper|vauto)/;
 // รหัสพิมพ์มีหรือไม่มีขีด/ช่องว่างก็ได้ แปลงเป็นรูปเดียวกัน XXXX-XXXX-XXXX ก่อนใช้ (เดิมขีดต่างกันทำให้สองเครื่องไปคนละที่)
 const syNorm=c=>{const x=String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");return x.length==12?x.replace(/(.{4})(.{4})(.{4})/,"$1-$2-$3"):x};
 const syCode=()=>{const r=localStorage.getItem("kp_synccode")||"",n=syNorm(r);if(n!==r&&n)localStorage.setItem("kp_synccode",n);return n};

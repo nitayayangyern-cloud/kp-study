@@ -1,7 +1,7 @@
 // ระบบหมึก: กระดาษทดใต้โจทย์ + ขีดเขียน/ไฮไลต์บนตัวบท
 // เส้นที่วาดเสร็จแล้วเก็บไว้ในภาพพื้นหลัง (base) แต่ละเฟรมวาดแค่ base + เส้นที่กำลังลาก จึงลื่นแม้มีเส้นเยอะ
 // ยางลบลบตามรอยที่ลาก (แบบยางลบจริง) และย้อนกลับได้
-const INK={penSeen:false,tool:"pen",_c:null,_h:null,get color(){if(!this._c){const v=LS.get("inkpen","#2b2a3a");this._c=v=="#ffffff"?"#2b2a3a":v}return this._c},set color(v){this._c=v},get hl(){return this._h||(this._h=LS.get("inkhl","#ffd84a"))},set hl(v){this._h=v},_s:null,size(){if(this._s==null)this._s=LS.get("pensize",1);return this._s}};
+const INK={penSeen:false,tool:"pen",_c:null,_h:null,get color(){if(!this._c){const v=LS.get("inkpen","#2b2a3a");this._c=v=="#ffffff"?"#2b2a3a":v}return this._c},set color(v){this._c=v},get hl(){return this._h||(this._h=LS.get("inkhl","#ffd84a"))},set hl(v){this._h=v},_s:{},size(t){t=t||this.tool;const k=t=="eraser"?"erasersize":t=="hl"?"hlsize":"pensize";if(this._s[k]==null)this._s[k]=LS.get(k,1);return this._s[k]}};
 function Ink(cv,opt){
  const ctx=cv.getContext("2d"),base=document.createElement("canvas"),bx=base.getContext("2d");
  let strokes=opt.strokes||[],cleared=null,cur=null,dpr=1,raf=0,lw=0,lh=0,rect=null,pid=null,ring=null;
@@ -56,6 +56,8 @@ function Ink(cv,opt){
   c.p=c.p.map(v=>+v.toFixed(4));strokes.push(c);one(bx,c);changed();sched()};
  cv.addEventListener("pointerup",end);const gup=e=>{if(!cv.isConnected){removeEventListener("pointerup",gup,true);return}if(cur&&e.pointerId===pid)end(e)};addEventListener("pointerup",gup,true);cv.addEventListener("pointercancel",end);cv.addEventListener("lostpointercapture",end);
  size();
+ // กระดาษเปลี่ยนขนาดทีหลัง (เลย์เอาต์ขยับ/หมุนจอ/เปิดปิดเมนู) ต้องคำนวณความละเอียดใหม่ ไม่งั้นภาพถูกยืดจนเส้นแตก
+ if(window.ResizeObserver){let rt;const ro=new ResizeObserver(()=>{if(!cv.isConnected){ro.disconnect();return}clearTimeout(rt);rt=setTimeout(size,120)});ro.observe(cv)}
  const api={size,draw:rebuild,cancel(){if(cur&&cur.pt=="touch"){cur=null;pid=null;ring=null;sched()}},get strokes(){return strokes},set(s){strokes=s||[];rebuild()},undo(){if(!strokes.length&&cleared){strokes=cleared;cleared=null}else strokes.pop();rebuild();changed()},clear(){if(!strokes.length)return;cleared=strokes;strokes=[];rebuild();changed()}};return api}
 
 // รู้ว่าปากกากำลังแตะจออยู่ไหม (กันมือที่วางพักตอนเขียนไปซูมหรือเลื่อนกระดาษ)
@@ -71,13 +73,13 @@ function inkBar(id,extra="",withHl=true){INKB[id]={extra,withHl};const t=withHl|
  const tb=(k,l,c)=>`<button class="ib tl ${t==k?"on":""}" onclick="setInk('${k}')">${c?`<i class="tdot ${k}" style="--c:${c}"></i>`:""}${l}</button>`;
  return `<div class="inkbar" id="${id}">
 <div class="ib-g">${tb("pen","ปากกา",INK.color)}${withHl?tb("hl","ไฮไลต์",INK.hl):""}${tb("eraser","ยางลบ")}</div>
-<div class="ib-g">${[0,1,2].map(i=>`<button class="ib sz ${INK.size()==i?"on":""}" data-sz="${i}" onclick="setPenSize(${i})" aria-label="ขนาดหัวปากกา"><i style="width:${[4,7,11][i]}px;height:${[4,7,11][i]}px"></i></button>`).join("")}</div>
+<div class="ib-g">${[0,1,2].map(i=>`<button class="ib sz ${INK.size()==i?"on":""}" data-sz="${i}" onclick="setPenSize(${i})" aria-label="ขนาด"><i style="width:${[4,7,11][i]}px;height:${[4,7,11][i]}px"></i></button>`).join("")}</div>
 <div class="ib-g"><button class="ib" onclick="inkUndo()">ย้อน</button><button class="ib" onclick="inkClear()">ล้าง</button>${extra}</div>
 ${t=="eraser"?"":`<div class="ib-g ib-pal">${list.map(c=>`<button class="sw ${pal=="hl"?"hl":""} ${c==cur?"on":""}" style="--c:${c}" onclick="setInk('${pal}','${c}')" aria-label="สี ${c}"></button>`).join("")}<label class="sw add" aria-label="เลือกสีเอง"><input type="color" value="${cur}" onchange="inkCustom('${pal}',this.value)">+</label></div>`}</div>`}
 function inkBars(){$$(".inkbar").forEach(b=>{const o=INKB[b.id];if(o)b.outerHTML=inkBar(b.id,o.extra,o.withHl)})}
 window.setInk=(t,c)=>{INK.tool=t;if(t=="pen"&&c){INK.color=c;LS.set("inkpen",c)}if(t=="hl"&&c){INK.hl=c;LS.set("inkhl",c)}inkBars()};
 window.inkCustom=(t,c)=>{const k=t=="hl"?"inkhlr":"inkpenr",r=[c,...LS.get(k,[]).filter(x=>x!=c)].slice(0,6);LS.set(k,r);setInk(t,c)};
-window.setPenSize=i=>{INK._s=i;LS.set("pensize",i);$$(".inkbar .sz").forEach(b=>b.classList.toggle("on",+b.dataset.sz==i));if(INK.tool=="eraser")setInk("pen")};
+window.setPenSize=i=>{const t=INK.tool,k=t=="eraser"?"erasersize":t=="hl"?"hlsize":"pensize";INK._s[k]=i;LS.set(k,i);$$(".inkbar .sz").forEach(b=>b.classList.toggle("on",+b.dataset.sz==i))};
 window.inkUndo=()=>{const t=window._inkTarget&&window._inkTarget();t&&t.undo()};
 window.inkClear=()=>{const t=window._inkTarget&&window._inkTarget();t&&t.clear()};
 
