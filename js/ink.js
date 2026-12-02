@@ -1,7 +1,7 @@
 // ระบบหมึก: กระดาษทดใต้โจทย์ + ขีดเขียน/ไฮไลต์บนตัวบท
 // เส้นที่วาดเสร็จแล้วเก็บไว้ในภาพพื้นหลัง (base) แต่ละเฟรมวาดแค่ base + เส้นที่กำลังลาก จึงลื่นแม้มีเส้นเยอะ
 // ยางลบลบตามรอยที่ลาก (แบบยางลบจริง) และย้อนกลับได้
-const INK={penSeen:false,tool:"pen",_c:null,_h:null,get color(){return this._c||(this._c=LS.get("inkpen","#2b2a3a"))},set color(v){this._c=v},get hl(){return this._h||(this._h=LS.get("inkhl","#ffd84a"))},set hl(v){this._h=v},_s:null,size(){if(this._s==null)this._s=LS.get("pensize",1);return this._s}};
+const INK={penSeen:false,tool:"pen",_c:null,_h:null,get color(){if(!this._c){const v=LS.get("inkpen","#2b2a3a");this._c=v=="#ffffff"?"#2b2a3a":v}return this._c},set color(v){this._c=v},get hl(){return this._h||(this._h=LS.get("inkhl","#ffd84a"))},set hl(v){this._h=v},_s:null,size(){if(this._s==null)this._s=LS.get("pensize",1);return this._s}};
 function Ink(cv,opt){
  const ctx=cv.getContext("2d"),base=document.createElement("canvas"),bx=base.getContext("2d");
  let strokes=opt.strokes||[],cleared=null,cur=null,dpr=1,raf=0,lw=0,lh=0,rect=null,pid=null,ring=null;
@@ -61,7 +61,7 @@ function Ink(cv,opt){
 // รู้ว่าปากกากำลังแตะจออยู่ไหม (กันมือที่วางพักตอนเขียนไปซูมหรือเลื่อนกระดาษ)
 addEventListener("pointerdown",e=>{if(e.pointerType=="pen")INK.penDown=true},true);
 ["pointerup","pointercancel"].forEach(n=>addEventListener(n,e=>{if(e.pointerType=="pen"){INK.penDown=false;INK.penUp=Date.now()}},true));
-const PENS=["#2b2a3a","#6b7280","#e0405e","#f08a24","#e8b400","#2f9e5a","#1f9fb5","#3b6fd9","#7a4fe0","#d14fa8","#8a5a2b","#ffffff"],
+const PENS=["#2b2a3a","#6b7280","#e0405e","#f08a24","#e8b400","#2f9e5a","#1f9fb5","#3b6fd9","#7a4fe0","#d14fa8","#8a5a2b","#1e3a8a"],
  HLS=["#ffd84a","#ffb347","#ff8a80","#ff9ec4","#c9a4ff","#8fb4ff","#6fd3f7","#7be0a8","#c6f06e","#d9d9d9"];
 // แถบเครื่องมือ: เลือกเครื่องมือ (ปากกา/ไฮไลต์/ยางลบ) แล้วจานสีของเครื่องมือนั้นแสดงด้านล่าง + เลือกสีเองได้ (จำ 6 สีล่าสุด)
 const INKB={};
