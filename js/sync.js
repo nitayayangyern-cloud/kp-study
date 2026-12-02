@@ -2,8 +2,10 @@
 // ข้อมูลที่ซิงค์: ประวัติฝึก คะแนน แผน วันสอบ คำศัพท์ โน้ตบน PDF และสมุดโน้ต (ไม่รวมไฟล์ในชั้นหนังสือส่วนตัวและรูปที่ใส่ในแฟลชการ์ด เพราะไฟล์ใหญ่)
 const SY={busy:false,dirty:false,last:0,msg:""};
 const SKIPK=/^kp_(dev|synccode|syncAt|mt|mockRun|noti:|nbzoom|pensize|vper|vauto)/;
-const syCode=()=>localStorage.getItem("kp_synccode")||"";
-async function syId(code){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("kp-study:"+code.trim().toUpperCase()));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,40)}
+// รหัสพิมพ์มีหรือไม่มีขีด/ช่องว่างก็ได้ แปลงเป็นรูปเดียวกัน XXXX-XXXX-XXXX ก่อนใช้ (เดิมขีดต่างกันทำให้สองเครื่องไปคนละที่)
+const syNorm=c=>{const x=String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");return x.length==12?x.replace(/(.{4})(.{4})(.{4})/,"$1-$2-$3"):x};
+const syCode=()=>{const r=localStorage.getItem("kp_synccode")||"",n=syNorm(r);if(n!==r&&n)localStorage.setItem("kp_synccode",n);return n};
+async function syId(code){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("kp-study:"+syNorm(code)));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,40)}
 const mtGet=()=>{try{return JSON.parse(localStorage.getItem("kp_mt")||"{}")}catch(e){return{}}};
 function syMark(k){try{const m=mtGet();m[k]=Date.now();localStorage.setItem("kp_mt",JSON.stringify(m))}catch(e){}syDirty()}
 // มีการเปลี่ยน: ส่งขึ้นภายในไม่กี่วินาที (เดิมรอสูงสุด 45 วินาที ทำให้ปิดแอปไปก่อนแล้วข้อมูลไม่ขึ้น)
@@ -57,7 +59,7 @@ function syInit(){if(!SY.wrapped){SY.wrapped=1;try{const s=LS.set,d=LS.del;LS.se
 addEventListener("load",syInit);
 const genCode=()=>{const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint8Array(12));return [...r].map(x=>A[x%A.length]).join("").replace(/(.{4})(.{4})(.{4})/,"$1-$2-$3")};
 window.syNew=()=>{if(syCode()&&!confirm("มีรหัสซิงค์อยู่แล้ว ต้องการสร้างรหัสใหม่?"))return;localStorage.setItem("kp_synccode",genCode());localStorage.removeItem("kp_syncAt");syInit();syncNow(true).then(()=>route())};
-window.syJoin=()=>{const c=prompt("ใส่รหัสซิงค์จากอีกเครื่อง (เช่น ABCD-EFGH-JKLM)");if(!c)return;localStorage.setItem("kp_synccode",c.trim().toUpperCase());localStorage.removeItem("kp_syncAt");syInit();syncNow(true).then(()=>route())};
+window.syJoin=()=>{const c=prompt("ใส่รหัสซิงค์จากอีกเครื่อง (เช่น ABCD-EFGH-JKLM)");if(!c)return;localStorage.setItem("kp_synccode",syNorm(c));localStorage.removeItem("kp_syncAt");syInit();syncNow(true).then(()=>route())};
 window.syOff=()=>{if(!confirm("หยุดซิงค์เครื่องนี้? (ข้อมูลในเครื่องยังอยู่)"))return;localStorage.removeItem("kp_synccode");route()};
 window.syCopy=()=>{try{navigator.clipboard.writeText(syCode());alert("คัดลอกรหัสแล้ว")}catch(e){}};
 function syncCard(){const c=syCode();return `<div class="card sync"><div class="row" style="justify-content:space-between"><h2 style="margin:0">ซิงค์ข้อมูลระหว่างเครื่อง</h2>${c?`<button class="btn p" onclick="syncNow(true)">ซิงค์ตอนนี้</button>`:""}</div>
