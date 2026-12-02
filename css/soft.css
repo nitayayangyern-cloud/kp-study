@@ -354,3 +354,16 @@ h1,h2,h3,b,strong{letter-spacing:-.01em}
 /* ภาพประกอบในกระดาษ: ใช้ลายมือเดียวกัน พื้นโปร่ง */
 .paper .pvis *{font-family:inherit!important}
 .paper .pvis [class]{box-shadow:none}
+/* ตารางโทษในกระดาษ: เส้นประบาง แถว ★ ไฮไลต์ชมพู */
+.ctab{width:100%;border-collapse:collapse;font-size:.88em;line-height:1.5;margin:4px 0 10px}
+.ctab th{font-family:"Sriracha",var(--fh);font-weight:400;text-align:left;color:#6d5fd6;border-bottom:2px solid #d9d2fb;padding:4px 6px}
+.ctab td{padding:6px;border-bottom:1px dashed #ddd8ea;vertical-align:top}
+.ctab td:first-child{font-weight:700;color:#7a64ee;white-space:nowrap}
+.ctab td:nth-child(3),.ctab td:nth-child(4){white-space:nowrap}
+.ctab tr.st td:first-child{color:#e6587a}
+.ctab tr.st td:first-child:after{content:" ★";color:#f2a01e;font-size:.8em}
+.ctab tr.st td:nth-child(2) span{-webkit-box-decoration-break:clone;box-decoration-break:clone;background:linear-gradient(transparent 55%,#ffd6e0 55% 90%,transparent 90%)}
+@media(max-width:560px){.ctab td:nth-child(3),.ctab td:nth-child(4){white-space:normal}.ctab{font-size:.82em}}
+[data-theme=dark] .ctab th{color:#b9adff;border-color:#4a4470}
+[data-theme=dark] .ctab td{border-color:#3d3a52}
+[data-theme=dark] .ctab tr.st td:nth-child(2) span{-webkit-box-decoration-break:clone;box-decoration-break:clone;background:linear-gradient(transparent 55%,#6b3a4a 55% 90%,transparent 90%)}
