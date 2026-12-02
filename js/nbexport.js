@@ -97,3 +97,30 @@ window.nbExpPage=async()=>{const n=NB.cur;if(!n)return;await nbFlush();
 // สำรองข้อมูลทั้งเล่ม (.kpnote.json สำหรับย้ายเครื่อง)
 window.nbExport=async id=>{await nbFlush();const b=(await nbData()).find(x=>x.id==id);if(!b)return;const data={kpnote:1,book:{title:b.title,color:b.color},pages:b.pages.map(({id,book,...p})=>p),at:Date.now()};
  kpSave([new File([JSON.stringify(data)],kpName(b.title)+".kpnote.json",{type:"application/json"})])};
+// ---------- พิมพ์ / บันทึกเป็น PDF ทั้งแอป ----------
+// ในแอปหน้าโฮม (iPhone/iPad) window.print() ไม่ทำงาน -> วาดเนื้อหาเป็นภาพ A4 แล้วทำ PDF ส่งผ่านเมนูแชร์
+window.kpIsApp=()=>!!(navigator.standalone||matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches);
+async function kpDomPages(el,W=820){
+ let css="";for(const ss of document.styleSheets){try{for(const r of ss.cssRules)css+=r.cssText+"\n"}catch(e){}}
+ const bs=getComputedStyle(document.body),box=document.createElement("div"),clone=el.cloneNode(true);
+ clone.querySelectorAll(".noprint,.kpdlg,.kpclampmsg,script").forEach(x=>x.remove());
+ box.className="kpprint "+document.body.className;box.style.cssText=`position:absolute;left:-20000px;top:0;width:${W}px;padding:24px;box-sizing:border-box;background:#fff;color:${bs.color};font-family:${bs.fontFamily};font-size:${bs.fontSize};line-height:${bs.lineHeight};font-weight:${bs.fontWeight}`;
+ const st=document.createElement("style");st.textContent=css+"\n.kpprint *{animation:none!important;transition:none!important}.kpprint .noprint{display:none!important}";
+ box.appendChild(st);box.appendChild(clone);document.body.appendChild(box);
+ // รูปในเนื้อหาต้องฝังเป็น data URL ถึงจะติดไปกับภาพ
+ for(const im of box.querySelectorAll("img")){if(/^data:/.test(im.src))continue;try{const c=document.createElement("canvas");await im.decode();c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext("2d").drawImage(im,0,0);im.src=c.toDataURL()}catch(e){im.remove()}}
+ const H=Math.ceil(box.scrollHeight);box.style.left="0";const xml=new XMLSerializer().serializeToString(box);box.remove();
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">${xml}</foreignObject></svg>`;
+ const img=new Image();img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);await img.decode();await new Promise(r=>setTimeout(r,120));
+ const PW=1240,PH=1754,k=PW/W,M=Math.round(70/k),ch=PH/k-2*M,out=[];
+ for(let y=0;y<H;y+=ch){const c=document.createElement("canvas");c.width=PW;c.height=PH;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,PW,PH);
+  const h=Math.min(ch,H-y);x.drawImage(img,0,y,W,h,0,M*k,PW,h*k);out.push(c)}
+ return out}
+window.kpPrint=async(el,name="เอกสาร")=>{el=el||$("#app");if(!kpIsApp()){window.print();return}
+ const w=kpBusy("กำลังสร้าง PDF");try{const cs=await kpDomPages(el),jpgs=[];
+  for(const c of cs){const b=await kpBlob(c,"image/jpeg",.9);jpgs.push({w:c.width,h:c.height,b:new Uint8Array(await b.arrayBuffer())});c.width=0}
+  w.remove();kpSave([new File([kpPdf(jpgs)],kpName(name)+".pdf",{type:"application/pdf"})])}
+ catch(e){w.remove();// วาดเป็นภาพไม่ได้ -> ส่งเป็นไฟล์หน้าเว็บแทน (เปิดแล้วสั่งพิมพ์/บันทึก PDF จากเมนูแชร์ได้)
+  let css="";for(const ss of document.styleSheets){try{for(const r of ss.cssRules)css+=r.cssText+"\n"}catch(_){}}
+  const c=el.cloneNode(true);c.querySelectorAll(".noprint,script").forEach(x=>x.remove());
+  kpSave([new File([`<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)}</title><style>${css}</style></head><body class="${document.body.className}">${c.outerHTML}</body></html>`],kpName(name)+".html",{type:"text/html"})])}};

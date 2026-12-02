@@ -484,3 +484,7 @@ html.kpclamp .kpdlg,html.kpclamp .nbwr.full,html.kpclamp .scr{right:auto;width:v
 html.kpclamp .bn{right:auto;width:calc(var(--kpw) - 20px)}
 html.kpclamp .updbar{left:calc(var(--kpw) / 2)}
 .kpclampmsg{position:fixed;left:12px;bottom:calc(20px + env(safe-area-inset-bottom));max-width:calc(min(var(--kpw,100vw),100vw) - 24px);z-index:400;background:#2d2560;color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.mkov{position:fixed;inset:0;z-index:150;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 24px)}
+.mkov-h{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:10px;background:var(--card,#fff);border-radius:16px;box-shadow:0 6px 20px rgba(60,50,150,.12)}
+.mkov .noprint{display:none!important}body.mkov-on{overflow:hidden}body.mkov-on .bn{display:none}
+html.kpclamp .mkov{right:auto;width:var(--kpw)}
