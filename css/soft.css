@@ -383,3 +383,28 @@ body.pmode .paper:first-child{break-before:auto}
 body.pmode .ph{break-after:avoid}
 body.pmode .pli li,body.pmode .ctab tr,body.pmode .pnote{break-inside:avoid}
 @media print{@page{size:A4;margin:12mm}body.pmode .paper header.phd{display:flex!important}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.pmode .paper{padding:8px 4px}}
+/* ติวเข้ม */
+.dstep{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.dstep span{font-size:12.5px;background:var(--soft);border-radius:999px;padding:4px 10px;color:var(--ink)}
+.drev,.dnext{border:1.5px solid color-mix(in srgb,#f77474 35%,transparent)}
+.drev{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.drev>div{display:flex;flex-direction:column;gap:2px}
+.dlist{display:flex;flex-direction:column}
+.drow{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.drow:last-child{border-bottom:0}
+.drow>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.drow.nx b:after{content:" ← ติวก่อน";color:#f77474;font-size:12px;font-weight:600}
+.dpc{flex:none;min-width:48px;text-align:center;font-weight:700;border-radius:999px;padding:3px 8px;background:color-mix(in srgb,#f77474 14%,transparent);color:#d9485e}
+.dpc.ok{background:color-mix(in srgb,#3fbf7f 16%,transparent);color:#23955c}
+.dbar{position:relative;height:7px;border-radius:999px;background:var(--soft);margin-top:6px}
+.dbar i{position:absolute;inset:0 auto 0 0;border-radius:999px;background:linear-gradient(90deg,#ffa3a3,#f77474)}
+.dbar em{position:absolute;top:-3px;bottom:-3px;width:2px;background:#3fbf7f;border-radius:2px}
+.dhint{margin-top:12px;background:#fffbe6;border:1px dashed #f2c94c;border-radius:14px;padding:12px 14px;line-height:1.75}
+.dhint b{display:block;color:#a8740a;margin-bottom:4px}
+.dhint p{margin:0 0 6px}
+.dhint mark{background:linear-gradient(transparent 55%,var(--hl) 55% 92%,transparent 92%);color:inherit;font-weight:600}
+.dadd{margin:10px 0 0;font-size:13.5px;color:#d9485e}
+.dsum b{font-size:17px}
+.dsum.good{border:1.5px solid color-mix(in srgb,#3fbf7f 40%,transparent)}
+[data-theme=dark] .dhint{background:#3a3320;border-color:#7a6420}
+[data-theme=dark] .dhint b{color:#f2c94c}

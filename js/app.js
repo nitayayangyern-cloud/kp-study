@@ -182,6 +182,7 @@ R.home=()=>{const last=st.scores[st.scores.length-1];const ts=topicStats().filte
  <a class="hpg" href="${nx?"#set/"+encodeURIComponent(nx.id):"#practice"}"><span class="mas">${MASCOT}${CLOUD}</span><div class="tx"><b>เป้าวันนี้</b><div class="seg">${[0,1,2,3,4].map(i=>`<i class="${i<seg?"on":""}"></i>`).join("")}<em>${Math.min(td,GOAL)}/${GOAL}</em></div><div class="hch"><span>${left?`เหลือ ${left} ข้อ`:"ครบเป้าแล้ว"}</span>${nx?`<span>ถัดไป: ${esc(nx.title)}</span>`:""}</div></div></a>
  <div class="hsec"><h3>วันนี้ทำอะไรดี</h3><a href="#practice">ดูทั้งหมด</a></div>
  <div class="hlist">${nx?li(`#set/${encodeURIComponent(nx.id)}`,"#7a64ee",'<path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2zM8 7h7M8 11h7"/>',"ฝึกต่อ",esc(nx.title),td>=GOAL):""}
+ ${typeof drillLi=="function"?drillLi(li):""}
  ${li("#review","#ff6b7d",'<path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.7"/><path d="M4 4v4.7h4.7"/>',"ทวนข้อที่ผิด",revN?`รอทวน ${revN} ข้อ`:"ยังไม่มีข้อที่ผิด",!revN)}
  ${li("#mock","#957DF3",'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',"สอบจำลอง","จับเวลาเหมือนสนามจริง",false)}
  ${li("#map","#4fc3a6",'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7.5l3 8M16 7.5l-3 8M8.5 6h7"/>',"อ่านผังความรู้","กฎหมายแยกฉบับ ตัวเลขที่ออกสอบ",false)}</div>
