@@ -373,3 +373,13 @@ h1,h2,h3,b,strong{letter-spacing:-.01em}
 .pfzm{min-width:132px}
 .pfzm button{font-weight:600;padding:4px 0}
 .pdiv{text-align:center;color:#b3abd0;letter-spacing:1px;margin:22px 0 4px;font-size:.9em}
+/* กระดาษขาว: ทั้งในแอปและหน้าพิมพ์ PDF */
+.paper,[data-theme=sepia] .paper{background-color:#fff}
+body.pmode{background:#fff!important}
+body.pmode aside,body.pmode #nav,body.pmode #bn,body.pmode .mtop,body.pmode .ptl,body.pmode .ptools{display:none!important}
+body.pmode main{padding:0!important;margin:0 auto!important;max-width:760px}
+body.pmode .paper{box-shadow:none;break-before:page;--fz:15px}
+body.pmode .paper:first-child{break-before:auto}
+body.pmode .ph{break-after:avoid}
+body.pmode .pli li,body.pmode .ctab tr,body.pmode .pnote{break-inside:avoid}
+@media print{@page{size:A4;margin:12mm}body.pmode .paper header.phd{display:flex!important}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.pmode .paper{padding:8px 4px}}

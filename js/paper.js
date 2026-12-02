@@ -35,3 +35,10 @@ function subjPaper(L){const S=(typeof SHEETS!="undefined"?SHEETS:[]).find(x=>x.s
  return ptools(`<a class="btn p" href="#practice/${L.k}">ฝึกโจทย์</a>${pdfBtn(L.k)}${L.k=="calc"?`<a class="btn" href="#plan/table">โจทย์ตาราง 8 แบบ</a>`:""}`)+paperMap(L.G,L.c,S?S.h:L.a,pre)}
 // หน้าชีทสรุปเดิมยุบเข้าผังแล้ว: ลิงก์เก่าพาไปผัง
 R.sheet=()=>{location.replace("#map/calc")};
+
+// หน้าพิมพ์สำหรับทำ PDF: #print/law · #print/ana · #print/eng (กระดาษขาว ไม่มีเมนู)
+R.print=k=>{const sub=ks=>ks.map(x=>SMAPS.find(s=>s.k==x)).filter(Boolean).map(subjPaper).join("");
+ const html=k=="eng"?sub(["eng"]):k=="ana"?sub(["calc","logic","thai"]):LAWS.filter(L=>LSHEET[L.k]).map(L=>lawPage(L)).join("");
+ $("#app").innerHTML=`<div class="pbook">${html}</div>`;
+ $$("#app .pnote li").forEach(e=>e.removeAttribute("onclick"));
+ const o=$("#lcorg");if(o){const v=o.nextElementSibling;if(v)v.outerHTML="";o.outerHTML=""}};
