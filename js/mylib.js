@@ -72,11 +72,40 @@ window.nbNew=async(book)=>{const n={id:uid(),book:book||"b:default",title:"ห�
 window.nbDel=async(id,book)=>{if(!confirm("ลบหน้านี้?"))return;await DB.del("notes",id);location.hash="notes/"+book};
 window.nbDelBook=async id=>{const b=(await nbData()).find(x=>x.id==id);if(!b||!confirm(`ลบสมุด "${b.title}" และทุกหน้าข้างใน (${b.pages.length} หน้า)?`))return;for(const p of b.pages)await DB.del("notes",p.id);if(!b.virtual)await DB.del("notes",id);location.hash="notes"};
 window.nbRenBook=async id=>{const r=await DB.get("notes",id);const t=prompt("ชื่อสมุด",r?r.title:"");if(!t)return;const b=r||{id,isBook:1,color:"#6c63d9"};b.title=t;b.t=Date.now();await DB.put("notes",b);route()};
-function nbSave(){clearTimeout(NB.tmo);NB.tmo=setTimeout(async()=>{if(!NB.cur)return;NB.cur.t=Date.now();await DB.put("notes",NB.cur);const s=$("#nbst");if(s)s.textContent="บันทึกแล้ว"},400)}
+// บันทึกแบบหน่วงเวลา แต่จำไว้ว่า "หน้าไหน" ค้างบันทึก ถ้าเปลี่ยนหน้า ปิดแอป หรือสลับแอปก่อนครบเวลา ก็บันทึกหน้านั้นทันที
+function nbSave(){const n=NB.cur;if(!n)return;if(NB.pend&&NB.pend!==n)nbFlush();NB.pend=n;clearTimeout(NB.tmo);NB.tmo=setTimeout(nbFlush,400);const s=$("#nbst");if(s)s.textContent="กำลังบันทึก…"}
+function nbFlush(){clearTimeout(NB.tmo);const n=NB.pend;if(!n)return NB.last||Promise.resolve();NB.pend=null;n.t=Date.now();
+ NB.last=DB.put("notes",n).then(()=>{const s=$("#nbst");if(s&&NB.cur===n&&!NB.pend)s.textContent="บันทึกแล้ว"}).catch(()=>{const s=$("#nbst");if(s)s.textContent="บันทึกไม่สำเร็จ พื้นที่เครื่องอาจเต็ม"});return NB.last}
+addEventListener("visibilitychange",()=>{if(document.hidden)nbFlush()});addEventListener("pagehide",()=>nbFlush());addEventListener("hashchange",()=>nbFlush(),true);
 const nbBaseH=c=>+(c.dataset.u||700);
-function nbApplyZoom(){const c=$("canvas.nbpad");if(!c||!NB.cur)return;const z=NB.zoom;c.style.width=(z*100)+"%";c.style.height=((NB.cur.h||1)*nbBaseH(c)*z)+"px";const zv=$("#nbzv");if(zv)zv.textContent=Math.round(z*100)+"%";SCR.pads.forEach(p=>p.size())}
+// ขนาดที่แสดงบนจอ (เปลี่ยนเร็ว ใช้ระหว่างถ่างนิ้ว) แยกจากการวาดใหม่ให้คม (ทำตอนปล่อยนิ้ว)
+function nbCss(z){const c=$("canvas.nbpad");if(!c||!NB.cur)return;c.style.width=(z*100)+"%";c.style.height=((NB.cur.h||1)*nbBaseH(c)*z)+"px";const zv=$("#nbzv");if(zv)zv.textContent=Math.round(z*100)+"%"}
+function nbApplyZoom(){if(!$("canvas.nbpad")||!NB.cur)return;nbCss(NB.zoom);SCR.pads.forEach(p=>p.size())}
 window.nbMore=()=>{if(!NB.cur)return;NB.cur.h=(NB.cur.h||1)+1;nbSave();nbApplyZoom()};
-window.nbZoom=d=>{const Z=[.75,1,1.5,2,2.5,3];let i=Z.indexOf(NB.zoom);if(i<0)i=1;i=Math.max(0,Math.min(Z.length-1,i+d));NB.zoom=Z[i];LS.set("nbzoom",NB.zoom);nbApplyZoom()};
+const NBZ=[.5,.75,1,1.5,2,2.5,3,4],NBZMIN=.5,NBZMAX=4;
+window.nbZoom=d=>{const z=NB.zoom;NB.zoom=d>0?(NBZ.find(v=>v>z+.01)||NBZMAX):([...NBZ].reverse().find(v=>v<z-.01)||NBZMIN);LS.set("nbzoom",NB.zoom);nbApplyZoom()};
+// ถ่างสองนิ้ว = ซูม · ลากสองนิ้ว = เลื่อน · ถ้าเคยใช้ปากกาแล้ว นิ้วเดียวก็เลื่อนได้ (นิ้วไม่ขีดเส้นอยู่แล้ว)
+// ระหว่างปากกาแตะจอหรือเพิ่งยก ไม่รับท่าทาง กันมือที่วางพักไปซูมหรือเลื่อนกระดาษ
+function nbGesture(box,pad){let g=null;
+ const fingers=e=>[...e.touches].filter(t=>t.touchType!="stylus");
+ const at=t=>{const r=box.getBoundingClientRect();return[t.clientX-r.left,t.clientY-r.top]};
+ const quiet=()=>INK.penDown||Date.now()-(INK.penUp||0)<300;
+ box.addEventListener("touchstart",e=>{const T=fingers(e);if(!NB.cur||quiet())return;
+  if(T.length>=2){pad.cancel();const a=at(T[0]),b=at(T[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+   g={two:1,z0:NB.zoom,z:NB.zoom,d0:Math.hypot(a[0]-b[0],a[1]-b[1])||1,px:box.scrollLeft+m[0],py:box.scrollTop+m[1]};e.preventDefault()}
+  else if(T.length==1&&INK.penSeen&&!NB.hand){const a=at(T[0]);g={two:0,px:box.scrollLeft+a[0],py:box.scrollTop+a[1]}}},{passive:false,capture:true});
+ box.addEventListener("touchmove",e=>{if(!g)return;if(quiet()){g=null;return}const T=fingers(e);
+  if(g.two&&T.length>=2){const a=at(T[0]),b=at(T[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+   const z=Math.max(NBZMIN,Math.min(NBZMAX,g.z0*Math.hypot(a[0]-b[0],a[1]-b[1])/g.d0));if(Math.abs(z-g.z)>.003){g.z=z;nbCss(z)}
+   const k=g.z/g.z0;box.scrollLeft=g.px*k-m[0];box.scrollTop=g.py*k-m[1];e.preventDefault()}
+  else if(!g.two&&T.length==1){const a=at(T[0]);box.scrollLeft=g.px-a[0];box.scrollTop=g.py-a[1];e.preventDefault()}},{passive:false,capture:true});
+ const end=e=>{if(!g||fingers(e).length>=2)return;const w=g;g=null;if(w.two&&Math.abs(w.z-w.z0)>.003){NB.zoom=Math.round(w.z*100)/100;LS.set("nbzoom",NB.zoom);nbApplyZoom()}};
+ box.addEventListener("touchend",end,{capture:true});box.addEventListener("touchcancel",end,{capture:true});
+ ["gesturestart","gesturechange"].forEach(n=>box.addEventListener(n,e=>e.preventDefault()));
+ // คอมพิวเตอร์: Ctrl + ล้อเมาส์ / ถ่างนิ้วบนทัชแพด = ซูมตรงตำแหน่งเมาส์
+ box.addEventListener("wheel",e=>{if(!e.ctrlKey||!NB.cur)return;e.preventDefault();const r=box.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,z0=NB.zoom;
+  const z=Math.max(NBZMIN,Math.min(NBZMAX,z0*Math.exp(-e.deltaY*.01))),px=box.scrollLeft+mx,py=box.scrollTop+my;NB.zoom=Math.round(z*100)/100;nbCss(NB.zoom);
+  box.scrollLeft=px*NB.zoom/z0-mx;box.scrollTop=py*NB.zoom/z0-my;clearTimeout(NB.wt);NB.wt=setTimeout(()=>{LS.set("nbzoom",NB.zoom);nbApplyZoom()},150)},{passive:false})}
 window.nbHand=()=>{NB.hand=!NB.hand;const c=$("canvas.nbpad");if(c)c.classList.toggle("hand",NB.hand);const b=$("#nbhand");if(b){b.classList.toggle("p",NB.hand);b.textContent=NB.hand?"โหมดเลื่อน (แตะเพื่อเขียนต่อ)":"เลื่อนหน้ากระดาษ"}};
 // วาดหมึกเป็นรูปสำหรับโหมดอ่านและ PDF
 function inkImg(strokes,W=900){if(!strokes||!strokes.length)return null;let maxY=0;strokes.forEach(s=>{for(let i=1;i<s.p.length;i+=2)maxY=Math.max(maxY,s.p[i])});const H=Math.max(60,Math.ceil(maxY*W+30));
@@ -89,7 +118,7 @@ window.nbExport=async id=>{const b=(await nbData()).find(x=>x.id==id);if(!b)retu
 window.nbImport=async inp=>{const f=inp.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.kpnote)throw 0;const bid="b:"+uid();await DB.put("notes",{id:bid,isBook:1,title:(d.book&&d.book.title||"สมุดที่นำเข้า"),color:(d.book&&d.book.color)||"#6c63d9",t:Date.now()});
  for(const p of d.pages){await DB.put("notes",{...p,vid:undefined,id:uid(),book:bid})}location.hash="notes/"+bid}catch(e){alert("ไฟล์ไม่ถูกต้อง (ต้องเป็นไฟล์ .kpnote.json ที่ส่งออกจากเว็บนี้)")}};
 window.nbPrint=()=>{document.body.classList.add("printing");setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove("printing"),500)},300)};
-XR.notes=async(bid,pid)=>{const books=await nbData();NB.zoom=LS.get("nbzoom",1);NB.hand=false;
+XR.notes=async(bid,pid)=>{await nbFlush();const books=await nbData();NB.zoom=LS.get("nbzoom",1);NB.hand=false;
  if(!bid){NB.cur=null;$("#app").innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">ชั้นสมุดโน้ต</h2><div class="row"><label class="btn">นำเข้าสมุด<input type="file" accept=".json,application/json" hidden onchange="nbImport(this)"></label><button class="btn p" onclick="nbNewBook()">+ สมุดใหม่</button></div></div>
   <p class="k" style="margin:8px 0 0">แยกสมุดตามเรื่อง เช่น กฎหมาย อนุกรม อังกฤษ ในแต่ละเล่มเพิ่มหน้าได้ไม่จำกัด ทั้งพิมพ์และเขียนด้วยมือ เปิดอ่านย้อนหลัง บันทึกเป็น PDF หรือส่งออกเป็นไฟล์เพื่อย้ายเครื่องได้</p></div>
   <div class="books">${books.map(b=>`<a class="bk" href="#notes/${b.id}" style="--bc:${b.color||"#6c63d9"}"><span class="bks"></span><b>${esc(b.title)}</b><span>${b.pages.length} หน้า</span><span>${b.t?"แก้ไข "+thd(b.t):""}</span></a>`).join("")}<button class="bk add" onclick="nbNewBook()"><b>+</b><span>สมุดใหม่</span></button></div>`;return}
@@ -104,10 +133,10 @@ XR.notes=async(bid,pid)=>{const books=await nbData();NB.zoom=LS.get("nbzoom",1);
  <div class="row" style="justify-content:space-between;margin-top:8px"><span class="k">หน้า ${i+1}/${b.pages.length}</span><div class="row">${prev?`<a class="btn" href="#notes/${bid}/${prev.id}">หน้าก่อน</a>`:""}${next?`<a class="btn" href="#notes/${bid}/${next.id}">หน้าถัดไป</a>`:`<button class="btn" onclick="nbNew('${bid}')">+ หน้าใหม่</button>`}</div></div>
  <textarea id="nbx" class="nbx" placeholder="พิมพ์โน้ตตรงนี้…">${esc(n.text||"")}</textarea>
  <div class="row" style="justify-content:space-between;margin:12px 0 8px"><b>เขียนด้วยมือ</b><span id="nbst" class="k"></span></div>${inkBar("nbbar")}
- <div class="row nbzbar"><button class="btn" onclick="nbZoom(-1)" aria-label="ย่อ">−</button><span id="nbzv" class="k">100%</span><button class="btn" onclick="nbZoom(1)" aria-label="ขยาย">+</button><button class="btn" id="nbhand" onclick="nbHand()">เลื่อนหน้ากระดาษ</button><span class="k">ขยายหน้าแล้วเขียนตัวเล็กลงได้ จดได้มากขึ้น ใช้ "เลื่อนหน้ากระดาษ" เพื่อเลื่อนไปส่วนอื่น</span></div>
+ <div class="row nbzbar"><button class="btn" onclick="nbZoom(-1)" aria-label="ย่อ">−</button><span id="nbzv" class="k">100%</span><button class="btn" onclick="nbZoom(1)" aria-label="ขยาย">+</button><button class="btn" id="nbhand" onclick="nbHand()">เลื่อนหน้ากระดาษ</button><span class="k">ถ่างสองนิ้วเพื่อซูม ลากสองนิ้วเพื่อเลื่อน ถ้าเขียนด้วยปากกา ใช้นิ้วเดียวเลื่อนได้</span></div>
  <div class="nbz"><canvas class="spad nbpad" data-key="nb" data-u="700"></canvas></div><button class="btn" style="margin-top:8px;width:100%" onclick="nbMore()">เพิ่มพื้นที่เขียนลงไปอีก</button></div>`;
  $("#nbt").oninput=e=>{n.title=e.target.value;nbSave()};$("#nbx").oninput=e=>{n.text=e.target.value;nbSave()};
- SCR.pads=[];const cv=$("canvas.nbpad");nbApplyZoom();const p=Ink(cv,{on:()=>!NB.hand,abs:true,palm:true,strokes:n.ink||[],change:s=>{n.ink=s.slice();nbSave()}});SCR.pads.push(p);window._inkTarget=()=>p;nbApplyZoom()};
+ SCR.pads=[];const cv=$("canvas.nbpad");nbApplyZoom();const p=Ink(cv,{on:()=>!NB.hand,abs:true,palm:true,strokes:n.ink||[],change:s=>{n.ink=s.slice();nbSave()}});SCR.pads.push(p);window._inkTarget=()=>p;nbApplyZoom();nbGesture($(".nbz"),p)};
 
 // ---------- ดูวิดีโอพร้อมจดโน้ต ----------
 const YTP={p:null,ready:null};
@@ -115,7 +144,7 @@ function ytApi(){return YTP.ready||(YTP.ready=new Promise(ok=>{window.onYouTubeI
 const tsFmt=t=>{t=Math.floor(t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
 const tsSec=x=>x.split(":").reduce((a,b)=>a*60+ +b,0);
 function vidInfo(id){for(const g of VIDS)for(const v of g.v)if(v[0]==id)return {t:v[1],g:g.n,ch:v[3]||""};return {t:"วิดีโอ",g:"",ch:""}}
-XR.watch=async id=>{if(!id){location.hash="videos";return}const info=vidInfo(id),nid="v:"+id;let n=await DB.get("notes",nid);if(!n)n={id:nid,vid:id,title:info.t,text:"",ink:[],h:1,t:Date.now()};NB.cur=n;
+XR.watch=async id=>{await nbFlush();if(!id){location.hash="videos";return}const info=vidInfo(id),nid="v:"+id;let n=await DB.get("notes",nid);if(!n)n={id:nid,vid:id,title:info.t,text:"",ink:[],h:1,t:Date.now()};NB.cur=n;
  $("#app").innerHTML=`<div class="wch"><div class="wv"><div class="vf"><div id="ytp"></div></div><div class="card" style="margin-top:12px"><b>${esc(info.t)}</b><div class="k">${esc(info.g)}${info.ch?" · "+esc(info.ch):""}</div><div class="row" style="margin-top:8px"><a class="btn" href="#videos">กลับรายการวิดีโอ</a><a class="btn" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">เปิดใน YouTube</a></div></div></div>
  <div class="card wn"><div class="row" style="justify-content:space-between"><h2 style="margin:0">โน้ตของคลิปนี้</h2><span id="nbst" class="k"></span></div>
  <div class="row" style="margin:10px 0"><button class="btn p" onclick="wStamp()">แทรกเวลาตอนนี้</button><span class="k">กดเวลาในรายการด้านล่างเพื่อกระโดดไปช่วงนั้น</span></div>
