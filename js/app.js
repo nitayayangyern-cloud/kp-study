@@ -354,3 +354,15 @@ Object.assign(R,XR);applyTheme(LS.get("theme","light"));BANKP.then(()=>document.
 // iPad (แอปหน้าโฮม): หลังหมุนจอบางครั้งตำแหน่งแตะ/ปากกาฝั่งขวาถูกตัดค้างที่ความกว้างแนวตั้ง -> สั่งให้เบราว์เซอร์คำนวณหน้าจอใหม่
 (function(){const fix=()=>{const m=document.querySelector('meta[name=viewport]');if(!m)return;const c=m.getAttribute("content");m.setAttribute("content",c.replace(/,?\s*maximum-scale=1/,"")+",maximum-scale=1.0");setTimeout(()=>m.setAttribute("content",c),60)};
  addEventListener("orientationchange",()=>setTimeout(fix,300));addEventListener("pageshow",()=>setTimeout(fix,300));document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(fix,300)})})();
+
+// iPad (แอปหน้าโฮม/หน้าต่าง iPadOS): บางครั้งแตะฝั่งขวาแล้วเครื่องรายงานตำแหน่งค้างที่ความกว้างแนวตั้ง (เช่น 820px) ปุ่มขวาจึงกดไม่ได้
+// -> ตรวจเจอเมื่อไร ย่อพื้นที่แอปให้อยู่ในส่วนที่แตะได้ และไม่ให้การแตะที่ผิดตำแหน่งไปโดนปุ่มอื่น
+(function(){const SW=()=>Math.min(screen.width||0,screen.height||0),H=document.documentElement;let eat=0;
+ const off=()=>{if(H.classList.contains("kpclamp")&&innerWidth<=SW()+20){H.classList.remove("kpclamp")}};
+ const on=()=>{H.style.setProperty("--kpw",SW()+"px");if(H.classList.contains("kpclamp"))return;H.classList.add("kpclamp");dispatchEvent(new Event("resize"));
+  const t=document.createElement("div");t.className="kpclampmsg";t.textContent="iPad รายงานตำแหน่งแตะฝั่งขวาผิด แอปจึงย่อหน้าจอให้อยู่ในส่วนที่แตะได้ ถ้าอยากใช้เต็มจอ ให้ปิดแอป (ปัดขึ้นจากตัวสลับแอป) แล้วเปิดใหม่";
+  t.onclick=()=>t.remove();document.body.appendChild(t);setTimeout(()=>t.remove(),9000)};
+ addEventListener("pointerdown",e=>{const s=SW();if(!s||innerWidth<=s+20||Math.abs(e.clientX-s)>=1.5)return;on();
+  if(e.target&&e.target.closest&&e.target.closest("canvas"))return;e.preventDefault();e.stopPropagation();eat=Date.now()},true);
+ addEventListener("click",e=>{if(eat&&Date.now()-eat<800){eat=0;e.preventDefault();e.stopPropagation()}},true);
+ addEventListener("resize",off);addEventListener("orientationchange",()=>setTimeout(off,400))})();

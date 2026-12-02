@@ -47,8 +47,8 @@ async function syncNow(manual,nav){const code=syCode();if(!code)return;if(SY.bus
   // ส่งพร้อมเลขรุ่นที่อ่านมา ถ้ามีเครื่องอื่นส่งแทรก เซิร์ฟเวอร์ตอบ 409 แล้ววนรวมข้อมูลใหม่อีกรอบ
   const lsBody=JSON.stringify({ls:lsDump(),base:R.lsv==null?null:R.lsv});await post(id,JSON.parse(lsBody),lsBody.length<60000);
   let chunk=[],size=0;const send=async()=>{if(chunk.length){await post(id,{notes:chunk});chunk=[];size=0}};
-  for(const n of push){const s=JSON.stringify(n).length;if(size+s>600000)await send();chunk.push(n);size+=s}await send();
- SY.last=Date.now();localStorage.setItem("kp_syncAt",String(SY.last));say("ซิงค์ล่าสุด "+new Date().toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"}));
+  const big=[];for(const n of push){const s=JSON.stringify(n).length;if(!n.bank&&s>=900000){big.push(n.title||"ไม่มีชื่อ");continue}if(size+s>600000)await send();chunk.push(n);size+=s}await send();
+ SY.last=Date.now();localStorage.setItem("kp_syncAt",String(SY.last));say("ซิงค์ล่าสุด "+new Date().toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"}));if(big.length)say("ซิงค์แล้ว แต่มี "+big.length+" หน้าที่ข้อมูลใหญ่เกินซิงค์ได้ ("+big.slice(0,3).join(", ")+(big.length>3?" …":"")+") ลองแบ่งเป็นหลายหน้า");
   if(SY.bankNew&&window.reloadBank){SY.bankNew=false;await reloadBank()}
   if(changed){try{for(const k of ["scores","log","wrong","wrongGen","sets","prog","act","mocks"])st[k]=LS.get(k,st[k])}catch(e){}const safe=!/^#(set|mock\/run|notes\/|read|watch)/.test(location.hash);if(manual)route();else if(nav&&safe&&location.hash==nav){const y=scrollY;route();scrollTo(0,y)}else if(safe&&window.softRefresh)softRefresh()}break}
  catch(e){if(e.conflict&&++tries<5){await new Promise(r=>setTimeout(r,300+Math.random()*700));continue}SY.dirty=true;say("ซิงค์ไม่สำเร็จ: "+(e.message||e)+" (ข้อมูลในเครื่องยังอยู่ครบ จะลองใหม่เอง)");break}}

@@ -479,3 +479,8 @@ canvas.nbview.hand{touch-action:auto!important;cursor:grab}
 .nbtb{flex:1;min-width:0;justify-content:flex-start;gap:10px;text-align:left}.nbtb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.nbtb i{font-style:normal;font-size:.8em;margin-left:auto;white-space:nowrap}
 
 .nbact{justify-content:flex-start;flex-wrap:wrap;gap:8px}.nbe .nbtb{width:100%}
+html.kpclamp body{width:var(--kpw);max-width:var(--kpw);overflow-x:hidden;position:relative}
+html.kpclamp .kpdlg,html.kpclamp .nbwr.full,html.kpclamp .scr{right:auto;width:var(--kpw)}
+html.kpclamp .bn{right:auto;width:calc(var(--kpw) - 20px)}
+html.kpclamp .updbar{left:calc(var(--kpw) / 2)}
+.kpclampmsg{position:fixed;left:12px;bottom:calc(20px + env(safe-area-inset-bottom));max-width:calc(min(var(--kpw,100vw),100vw) - 24px);z-index:400;background:#2d2560;color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.25)}
