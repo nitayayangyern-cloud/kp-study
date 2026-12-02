@@ -104,14 +104,17 @@ function nbGesture(box,pad){let g=null;
  const quiet=()=>INK.penDown||Date.now()-(INK.penUp||0)<300;
  box.addEventListener("touchstart",e=>{const T=fingers(e);if(!NB.cur||quiet())return;
   if(T.length>=2){pad.cancel();const a=at(T[0]),b=at(T[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
-   g={two:1,z0:NB.zoom,z:NB.zoom,d0:Math.hypot(a[0]-b[0],a[1]-b[1])||1,px:box.scrollLeft+m[0],py:box.scrollTop+m[1],m0:m};pad.hold&&pad.hold(true);e.preventDefault()}
+   g={two:1,z0:NB.zoom,z:NB.zoom,d0:Math.hypot(a[0]-b[0],a[1]-b[1])||1,px:box.scrollLeft+m[0],py:box.scrollTop+m[1],m0:m,m:m,sh:box.querySelector(".nbsheet")};pad.hold&&pad.hold(true);if(g.sh){g.sh.style.willChange="transform";g.sh.style.transformOrigin=g.px+"px "+g.py+"px"}e.preventDefault()}
   else if(T.length==1&&INK.penSeen&&!NB.hand){const a=at(T[0]);g={two:0,px:box.scrollLeft+a[0],py:box.scrollTop+a[1]}}},{passive:false,capture:true});
  box.addEventListener("touchmove",e=>{if(!g)return;if(quiet()){g=null;return}const T=fingers(e);
   if(g.two&&T.length>=2){const a=at(T[0]),b=at(T[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
-   const z=Math.max(NBZMIN,Math.min(NBZMAX,g.z0*Math.hypot(a[0]-b[0],a[1]-b[1])/g.d0));if(Math.abs(z-g.z)>.003){g.z=z;nbCss(z,true)}
-   const k=g.z/g.z0;box.scrollLeft=g.px*k-m[0];box.scrollTop=g.py*k-m[1];const cvs=$("canvas.nbview");if(cvs){cvs.style.transformOrigin=g.m0[0]+"px "+g.m0[1]+"px";cvs.style.transform=`translate(${m[0]-g.m0[0]}px,${m[1]-g.m0[1]}px) scale(${k})`}e.preventDefault()}
+   g.z=Math.max(NBZMIN,Math.min(NBZMAX,g.z0*Math.hypot(a[0]-b[0],a[1]-b[1])/g.d0));g.m=m;
+   if(g.sh)g.sh.style.transform=`translate(${m[0]-g.m0[0]}px,${m[1]-g.m0[1]}px) scale(${g.z/g.z0})`;e.preventDefault()}
   else if(!g.two&&T.length==1){const a=at(T[0]);box.scrollLeft=g.px-a[0];box.scrollTop=g.py-a[1];e.preventDefault()}},{passive:false,capture:true});
- const end=e=>{if(!g||fingers(e).length>=2)return;const w=g;g=null;const c=$("canvas.nbpad");if(c){c.style.transform="";c.style.transformOrigin=""}if(w.two)pad.hold&&pad.hold(false);if(w.two&&Math.abs(w.z-w.z0)>.003){NB.zoom=Math.round(w.z*100)/100;LS.set("nbzoom",NB.zoom);nbApplyZoom()}};
+ const end=e=>{if(!g||fingers(e).length>=2)return;const w=g;g=null;if(!w.two)return;
+  if(w.sh){w.sh.style.transform="";w.sh.style.transformOrigin="";w.sh.style.willChange=""}
+  const z=Math.abs(w.z-w.z0)>.003?Math.round(w.z*100)/100:w.z0;if(z!=w.z0){NB.zoom=z;LS.set("nbzoom",z);nbCss(z,true)}
+  const k=z/w.z0;box.scrollLeft=w.px*k-w.m[0];box.scrollTop=w.py*k-w.m[1];pad.hold&&pad.hold(false);nbRes()};
  box.addEventListener("touchend",end,{capture:true});box.addEventListener("touchcancel",end,{capture:true});
  ["gesturestart","gesturechange"].forEach(n=>box.addEventListener(n,e=>e.preventDefault()));
  // คอมพิวเตอร์: Ctrl + ล้อเมาส์ / ถ่างนิ้วบนทัชแพด = ซูมตรงตำแหน่งเมาส์
@@ -141,8 +144,9 @@ XR.notes=async(bid,pid)=>{await nbFlush();const books=await nbData();NB.zoom=Mat
   <div class="row">${b.id!="b:video"?`<button class="btn p" onclick="nbNew('${bid}')">+ เพิ่มหน้า</button>`:""}<a class="btn" href="#notes/${bid}/read">อ่านทั้งเล่ม</a><button class="btn" onclick="nbPdfBook('${bid}')">ส่งออก PDF / รูป</button><button class="btn" onclick="nbExport('${bid}')">สำรองข้อมูล</button>${b.id!="b:video"?`<button class="btn" onclick="nbRenBook('${bid}')">เปลี่ยนชื่อ</button>`:""}<button class="btn" onclick="nbDelBook('${bid}')">ลบสมุด</button></div></div></div>
   <div class="pgs">${b.pages.map((p,i)=>{const im=inkImg(p.ink,300);return `<a class="pgc" href="${p.vid?"#watch/"+p.vid:"#notes/"+bid+"/"+p.id}"><div class="pgt">${im?`<img src="${im}" alt="">`:`<span>${esc((p.text||"").slice(0,140))}</span>`}</div><b>${i+1}. ${esc(p.title||"ไม่มีชื่อ")}</b><span class="k">${thd(p.t)}</span></a>`}).join("")}${b.id!="b:video"?`<button class="pgc add" onclick="nbNew('${bid}')"><b>+</b><span>เพิ่มหน้า</span></button>`:""}</div>`;return}
  const n=await DB.get("notes",pid);if(!n){location.hash="notes/"+bid;return}NB.cur=n;const i=b.pages.findIndex(x=>x.id==pid),prev=b.pages[i-1],next=b.pages[i+1];
- $("#app").innerHTML=`<div class="card nbe"><div class="row" style="flex-wrap:nowrap"><a class="btn" href="#notes/${bid}">${esc(b.title)}</a><button id="nbt" class="btn nbt nbtb" onclick="nbRenPage()"><span>${esc(n.title||"ไม่มีชื่อ")}</span><i class="k">แตะเพื่อเปลี่ยนชื่อ</i></button><button class="btn" onclick="nbExpPage()">ส่งออก</button><button class="btn" onclick="nbDel('${n.id}','${bid}')">ลบ</button></div>
- <div class="row" style="justify-content:space-between;margin-top:8px"><span class="k">หน้า ${i+1}/${b.pages.length}</span><div class="row">${prev?`<a class="btn" href="#notes/${bid}/${prev.id}">หน้าก่อน</a>`:""}${next?`<a class="btn" href="#notes/${bid}/${next.id}">หน้าถัดไป</a>`:`<button class="btn" onclick="nbNew('${bid}')">+ หน้าใหม่</button>`}</div></div>
+ $("#app").innerHTML=`<div class="card nbe"><div class="row nbact"><a class="btn" href="#notes/${bid}">${esc(b.title)}</a><button class="btn p" onclick="nbExpPage()">ส่งออก</button><button class="btn" onclick="nbDel('${n.id}','${bid}')">ลบ</button></div>
+ <div class="row" style="margin-top:8px"><button id="nbt" class="btn nbt nbtb" onclick="nbRenPage()"><span>${esc(n.title||"ไม่มีชื่อ")}</span><i class="k">แตะเพื่อเปลี่ยนชื่อ</i></button></div>
+ <div class="row" style="justify-content:flex-start;margin-top:8px;gap:10px"><span class="k">หน้า ${i+1}/${b.pages.length}</span><div class="row">${prev?`<a class="btn" href="#notes/${bid}/${prev.id}">หน้าก่อน</a>`:""}${next?`<a class="btn" href="#notes/${bid}/${next.id}">หน้าถัดไป</a>`:`<button class="btn" onclick="nbNew('${bid}')">+ หน้าใหม่</button>`}</div></div>
  <textarea id="nbx" class="nbx" placeholder="พิมพ์โน้ตตรงนี้…">${esc(n.text||"")}</textarea>
  <div class="row" style="justify-content:space-between;margin:12px 0 8px"><b>เขียนด้วยมือ</b><span id="nbst" class="k"></span></div><div class="nbwr" id="nbw">${inkBar("nbbar")}
  <div class="row nbzbar"><button class="btn p" id="nbfs" onclick="nbFull()">เต็มจอ</button><button class="btn" onclick="nbZoom(-1)" aria-label="ย่อ">−</button><span id="nbzv" class="k">100%</span><button class="btn" onclick="nbZoom(1)" aria-label="ขยาย">+</button><button class="btn" id="nbhand" onclick="nbHand()">เลื่อนหน้ากระดาษ</button><span class="k">ถ่างสองนิ้วเพื่อซูม ลากสองนิ้วเพื่อเลื่อน ถ้าเขียนด้วยปากกา ใช้นิ้วเดียวเลื่อนได้</span><span class="k" id="nbres" onclick="nbLogExport()" style="cursor:pointer"></span></div>

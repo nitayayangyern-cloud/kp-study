@@ -80,7 +80,7 @@ function Ink(cv,opt){
   e.preventDefault();try{getSelection().removeAllRanges()}catch(_){}
   pid=e.pointerId;size();rect=cv.getBoundingClientRect();const[x,y]=pt(e),t=INK.tool;window._inkTarget=()=>api;const m=sizeMul();
   cur=t=="eraser"?{t:"x",w:+(26*m).toFixed(2),p:[x,y]}:{t:t=="hl"?"h":"p",c:t=="hl"?INK.hl:INK.color,w:+((t=="hl"?16:(e.pointerType=="pen"?2.4:2.8))*m).toFixed(2),p:[x,y]};
-  cur.pt=e.pointerType;cur.b=[x,y,x,y];if(cur.t=="p"&&e.pointerType=="pen"&&e.pressure>0){cur.q=[+e.pressure.toFixed(2)];cur.lq=e.pressure}if(cur.t=="x")ring=[e.clientX-rect.left,e.clientY-rect.top,cur.w*W()/REF/2];if(raf){cancelAnimationFrame(raf);raf=0}frame()});
+  cur.pt=e.pointerType;cur.b=[x,y,x,y];{const SW=Math.min(screen.width||0,screen.height||0);if(SW&&Math.abs(e.clientX-SW)<1.5&&innerWidth>SW+20)cur.bad0=1}if(cur.t=="p"&&e.pointerType=="pen"&&e.pressure>0){cur.q=[+e.pressure.toFixed(2)];cur.lq=e.pressure}if(cur.t=="x")ring=[e.clientX-rect.left,e.clientY-rect.top,cur.w*W()/REF/2];if(raf){cancelAnimationFrame(raf);raf=0}frame()});
  cv.addEventListener("pointermove",e=>{if(!cur||e.pointerId!==pid)return;e.preventDefault();
   if(e.buttons===0&&e.pointerType!="touch"){end();return} // ปากกาลอยอยู่เหนือจอ (hover) ไม่ใช่การเขียน
   if(e.pointerType=="pen"&&e.pressure===0){end();return} // Apple Pencil รุ่นใหม่: ลอยเหนือจอ แรงกด = 0
@@ -96,7 +96,8 @@ function Ink(cv,opt){
   const SW=Math.min(screen.width||0,screen.height||0),pw=PR();
   for(const ev of evs){const[x,y]=pt(ev);if(ev!==e&&Math.hypot(x-ex,y-ey)>lim)continue;
    const L=cur.pd||[cur.p[cur.p.length-2],cur.p[cur.p.length-1]];
-   if(SW&&Math.abs(ev.clientX-SW)<1.5&&Math.hypot(x-L[0],y-L[1])*pw>24)continue;
+   if(SW&&innerWidth>SW+20&&Math.abs(ev.clientX-SW)<1.5&&(cur.bad0||Math.hypot(x-L[0],y-L[1])*pw>24))continue;
+   if(cur.bad0){cur.bad0=0;if(Math.hypot(x-cur.p[0],y-cur.p[1])*pw>24){cur.p[0]=x;cur.p[1]=y;cur.b=[x,y,x,y]}}
    if(Math.abs(L[0]-x)+Math.abs(L[1]-y)<=min)continue;
    const r=ev.pressure>0?ev.pressure:cur.lq;
    if(cur.pd){const n=cur.p.length,A=[cur.p[n-2],cur.p[n-1]],B=cur.pd,dAB=Math.hypot(B[0]-A[0],B[1]-A[1])*pw,dBC=Math.hypot(x-B[0],y-B[1])*pw,dAC=Math.hypot(x-A[0],y-A[1])*pw;
@@ -104,7 +105,7 @@ function Ink(cv,opt){
    cur.pd=[x,y,r]}
   if(ring)ring=[e.clientX-rect.left,e.clientY-rect.top,ring[2]];sched()},{passive:false});
  function addPt(x,y,r){const b=cur.b;cur.p.push(x,y);if(cur.q){cur.lq=cur.lq*.6+(r||cur.lq)*.4;cur.q.push(+cur.lq.toFixed(2))}if(x<b[0])b[0]=x;if(y<b[1])b[1]=y;if(x>b[2])b[2]=x;if(y>b[3])b[3]=y}
- const end=e=>{try{if(pid!=null&&cv.hasPointerCapture&&cv.hasPointerCapture(pid))cv.releasePointerCapture(pid)}catch(_){}if(!cur||(e&&e.pointerId!==pid))return;const lb=live();dirty=dirty&&lb?uni(dirty,lb):dirty||lb;if(cur&&cur.pd){addPt(...cur.pd)}const c=cur;cur=null;pid=null;ring=null;delete c.pd;delete c.pt;delete c.b;delete c.lq;delete c.lt;
+ const end=e=>{try{if(pid!=null&&cv.hasPointerCapture&&cv.hasPointerCapture(pid))cv.releasePointerCapture(pid)}catch(_){}if(!cur||(e&&e.pointerId!==pid))return;const lb=live();dirty=dirty&&lb?uni(dirty,lb):dirty||lb;if(cur&&cur.pd){addPt(...cur.pd)}const c=cur;cur=null;pid=null;ring=null;delete c.pd;delete c.bad0;delete c.pt;delete c.b;delete c.lq;delete c.lt;
   c.p=c.p.map(v=>+v.toFixed(4));strokes.push(c);inkLogEnd(c);one(bx,c);changed();sched()};
  cv.addEventListener("pointerup",end);const gup=e=>{if(!cv.isConnected){removeEventListener("pointerup",gup,true);return}if(cur&&e.pointerId===pid)end(e)};addEventListener("pointerup",gup,true);
  const gdown=e=>{if(!cv.isConnected){removeEventListener("pointerdown",gdown,true);return}if(cur&&e.target!==cv)end()};addEventListener("pointerdown",gdown,true);cv.addEventListener("pointercancel",end);cv.addEventListener("lostpointercapture",end);
