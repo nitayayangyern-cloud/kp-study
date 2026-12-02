@@ -117,8 +117,8 @@ window.nbHand=()=>{NB.hand=!NB.hand;const c=$("canvas.nbpad");if(c)c.classList.t
 // วาดหมึกเป็นรูปสำหรับโหมดอ่านและ PDF
 function inkImg(strokes,W=900){if(!strokes||!strokes.length)return null;let maxY=0;strokes.forEach(s=>{for(let i=1;i<s.p.length;i+=2)maxY=Math.max(maxY,s.p[i])});const H=Math.max(60,Math.ceil(maxY*W+30));
  const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.lineCap=x.lineJoin="round";
- strokes.forEach(s=>{const p=s.p;x.save();x.lineWidth=s.w*W/600;if(s.t=="x"){x.globalCompositeOperation="destination-out";x.strokeStyle="#000"}else{x.strokeStyle=s.c;x.globalAlpha=s.t=="h"?.38:1}
-  x.beginPath();x.moveTo(p[0]*W,p[1]*W);if(p.length==2)x.lineTo(p[0]*W+.1,p[1]*W);for(let i=2;i<p.length-2;i+=2)x.quadraticCurveTo(p[i]*W,p[i+1]*W,(p[i]+p[i+2])/2*W,(p[i+1]+p[i+3])/2*W);if(p.length>2)x.lineTo(p[p.length-2]*W,p[p.length-1]*W);x.stroke();x.restore()});
+ strokes.forEach(s=>{const p=s.p;x.save();if(s.t=="x"){x.globalCompositeOperation="destination-out";x.strokeStyle="#000"}else{x.strokeStyle=s.c;x.globalAlpha=s.t=="h"?.38:1}
+  inkPath(x,s,W,W);x.restore()});
  return c.toDataURL("image/png")}
 window.nbExport=async id=>{const b=(await nbData()).find(x=>x.id==id);if(!b)return;const data={kpnote:1,book:{title:b.title,color:b.color},pages:b.pages.map(({id,book,...p})=>p),at:Date.now()};
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));a.download=(b.title||"notes").replace(/[\\/:*?"<>|]/g,"_")+".kpnote.json";document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500)};
