@@ -1,0 +1,122 @@
+/* โทนสบายตา: พื้นฟ้าลาเวนเดอร์อ่อน การ์ดขาวมุมมน ปุ่มแคปซูล พาสเทลตามวิชา ไม่มีไล่สี */
+:root{--bg:#eef1fb;--card:#fff;--ink:#1f2340;--mut:#868ba8;--line:#e8ebf5;--pri:#4b7bf0;--pri2:#e6edff;--soft:#f4f6fd;--hover:#f1f4fd;
+ --ok:#1f9d76;--ok2:#e0f5ee;--red:#ec5a7c;--red2:#ffe9ef;--amb:#ee8a3e;--amb2:#fff0e4;--r:22px;
+ --grad:#4b7bf0;--sh:0 1px 2px rgba(60,80,160,.04),0 6px 18px rgba(60,80,160,.06)}
+html[data-theme=sepia]{--pri:#c07a3a;--pri2:#f1e2cc;--grad:#c07a3a}
+html[data-theme=dark]{--bg:#14161f;--card:#1e2130;--ink:#e8eaf4;--mut:#9aa0bb;--line:#2e3246;--pri:#7fa2ff;--pri2:#252c47;--soft:#242838;--hover:#262b3d;--grad:#5c82e8}
+body{background:var(--bg)!important;letter-spacing:.1px}
+h2{font-size:17px;font-weight:600}
+.k{color:var(--mut)}
+
+/* การ์ด ปุ่ม แท็บ */
+.card,.tile{border-radius:var(--r);box-shadow:var(--sh);border:0}
+.btn{border:0;background:var(--soft);border-radius:999px;padding:9px 18px;font-weight:500;transition:background .15s,transform .1s}
+.btn:hover{background:var(--hover)}.btn:active{transform:scale(.97)}
+.btn.p{background:var(--pri);color:#fff}
+.btn.p:hover{background:color-mix(in srgb,var(--pri) 88%,#000)}
+.tabs a{background:var(--card);border:0;box-shadow:var(--sh);color:var(--mut);padding:7px 14px}
+.tabs a.on{background:var(--pri);color:#fff}
+.chip,.chip2{border:0!important}
+.logo{background:var(--pri)}
+
+/* เมนู */
+aside{box-shadow:var(--sh)}
+aside a.on{background:var(--pri2);color:var(--pri);font-weight:600}
+.bn{box-shadow:0 8px 28px rgba(50,70,150,.14);border-radius:26px;padding:7px}
+.bn a{border-radius:20px;gap:2px}
+.bn a.on{background:var(--pri);color:#fff}
+
+/* ป้ายหัวต่างๆ ที่เคยไล่สี ให้เป็นสีเรียบอ่อน */
+.hero,.tlhero{background:var(--pri2)!important;color:var(--ink)!important}
+.hero:after{display:none}
+.hero h2,.tlhero h2,.tlhero b{color:var(--ink)!important}
+.hero p{opacity:1;color:var(--mut)}
+.hero .btn,.tlhero .btn{background:var(--card);color:var(--ink);border:0}
+.tlhero .tabs a{background:var(--card);color:var(--mut);border:0}.tlhero .tabs a.on{background:var(--pri);color:#fff}
+.prog{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.cdcard{background:var(--amb2)!important;color:var(--ink)!important;box-shadow:none}
+.cdcard .cd{background:var(--card);color:var(--amb)}
+.nd.rt,.mopt:first-child,.dgwheel b{background:var(--pri)}
+.fcf{background:var(--pri)!important}
+
+/* ---------- หน้าแรก ---------- */
+.ht{display:flex;align-items:center;gap:12px;margin:2px 2px 16px}
+.ht .av{width:46px;height:46px;border-radius:50%;background:var(--amb2);display:grid;place-items:center;overflow:hidden;flex:none}
+.ht .av svg{width:42px;height:42px;margin-top:8px}
+.ht small{display:block;color:var(--mut);font-size:13px}
+.ht b{font-size:17px;font-weight:600}
+.ht .sp{margin-left:auto;display:flex;align-items:center;gap:5px;background:var(--pri);color:#fff;border-radius:999px;padding:6px 13px;font-size:13.5px;font-weight:600;text-decoration:none}
+.ht .sp svg{width:15px;height:15px}
+
+.hday{position:relative;display:flex;align-items:center;gap:10px;background:var(--pri2);border-radius:24px;padding:18px 18px 18px 20px;margin-bottom:14px;overflow:hidden}
+.hday .tx{flex:1;min-width:0}
+.hday small{color:var(--mut);font-size:13px}
+.hday b{display:block;font-size:19px;font-weight:600;line-height:1.45;margin:2px 0 10px}
+.hday .mas{flex:none;width:96px;height:96px}
+.hbar{height:8px;border-radius:99px;background:color-mix(in srgb,var(--pri) 16%,var(--card));overflow:hidden;margin-bottom:12px}
+.hbar i{display:block;height:100%;border-radius:99px;background:var(--pri)}
+.hpl{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:500;background:var(--card);color:var(--ink);text-decoration:none;border:0;cursor:pointer;font-family:inherit}
+.hpl.p{background:var(--pri);color:#fff}
+.hpl svg{width:14px;height:14px}
+.hday .row{gap:8px}
+
+.hsub{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.hsub a{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 12px 12px;border-radius:20px;background:color-mix(in srgb,var(--c) 13%,var(--card));text-decoration:none;color:var(--ink);min-width:0}
+.hsub .si{width:42px;height:42px;border-radius:14px;background:var(--card);display:grid;place-items:center;margin-bottom:8px;color:var(--c)}
+.hsub .si svg{width:24px;height:24px}
+.hsub span{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.hsub b{font-size:20px;font-weight:600}.hsub b em{font-style:normal;font-size:13px;color:var(--mut);font-weight:400}
+.hsub i{font-style:normal;font-size:12px;font-weight:500;color:color-mix(in srgb,var(--c) 80%,#000)}
+[data-theme=dark] .hsub i{color:color-mix(in srgb,var(--c) 70%,#fff)}
+
+.hrow{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:20px;padding:14px 16px;margin-bottom:10px;box-shadow:var(--sh);text-decoration:none;color:var(--ink)}
+.hrow .ri{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,var(--card));color:var(--c)}
+.hrow .ri svg{width:22px;height:22px}
+.hrow .rt{flex:1;min-width:0}
+.hrow .rt b{display:block;font-size:15.5px;font-weight:600}
+.hrow .rt small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hsec{display:flex;align-items:center;justify-content:space-between;margin:22px 4px 10px}
+.hsec h3{margin:0;font-size:16px}
+.hsec a{font-size:13px;color:var(--pri);text-decoration:none}
+
+.hstat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.hstat div{background:var(--soft);border-radius:14px;padding:10px 8px;text-align:center}
+.hstat b{display:block;font-size:17px;font-weight:600}
+.hstat small{font-size:12px;color:var(--mut)}
+
+/* สัปดาห์ */
+.dstrip div{border-radius:14px}
+.dstrip div.on{background:var(--pri2)}
+.dstrip div.td{background:var(--pri);color:#fff}
+
+
+@media(max-width:420px){
+ .hday{padding:16px}
+ .hday b{font-size:17px}
+ .hday .mas{width:80px;height:80px}
+ .hsub{gap:8px}
+ .hsub a{padding:12px 10px}
+ .hsub b{font-size:18px}
+}
+@media(min-width:821px){.hsub{gap:14px}.hday{padding:24px 28px}.hday .mas{width:120px;height:120px}}
+
+/* เหรียญ: ได้แล้วเป็นสีเต็ม ยังไม่ได้เป็นพาสเทลจาง ไม่ใช่บล็อกเทา */
+.bd{background:none;opacity:1;filter:none;padding:6px 2px}
+.bd span{box-shadow:none}
+.bd:not(.got) span{background:color-mix(in srgb,var(--c) 13%,var(--card));color:color-mix(in srgb,var(--c) 55%,var(--card))}
+.bd:not(.got) small{color:var(--mut)}
+/* ฟอร์มบันทึกคะแนน */
+.hsc{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.hsc input{min-width:0;width:100%!important;border-radius:14px}
+.hsc #sd{grid-column:1/-1}
+.hsc .btn{grid-column:1/-1}
+
+/* ---------- หน้าฝึก: การ์ดหัวข้อมีไอคอนพาสเทล ---------- */
+.tcard{border:0;box-shadow:var(--sh);border-radius:20px;padding:16px 16px 14px;display:grid;grid-template-columns:44px 1fr;column-gap:12px;row-gap:4px;align-items:start}
+.tcard .tic{grid-row:1/3;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,var(--card));color:var(--c)}
+.tcard .tic svg{width:22px;height:22px}
+.tcard>b,.tcard>.k{grid-column:2}
+.tcard>.k{font-size:13px;line-height:1.5}
+.tcard .pgline,.tcard .tmeta{grid-column:1/-1}
+.tcard .pgline{margin:8px 0 2px;background:color-mix(in srgb,var(--c) 12%,var(--card))}
+.tcard .pgline i{background:var(--c)}
