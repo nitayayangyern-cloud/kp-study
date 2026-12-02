@@ -367,3 +367,9 @@ h1,h2,h3,b,strong{letter-spacing:-.01em}
 [data-theme=dark] .ctab th{color:#b9adff;border-color:#4a4470}
 [data-theme=dark] .ctab td{border-color:#3d3a52}
 [data-theme=dark] .ctab tr.st td:nth-child(2) span{-webkit-box-decoration-break:clone;box-decoration-break:clone;background:linear-gradient(transparent 55%,#6b3a4a 55% 90%,transparent 90%)}
+/* แถวเครื่องมือเหนือกระดาษ + เส้นคั่นสรุป/คำสำคัญ */
+.ptools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
+.ptools .row{gap:8px}
+.pfzm{min-width:132px}
+.pfzm button{font-weight:600;padding:4px 0}
+.pdiv{text-align:center;color:#b3abd0;letter-spacing:1px;margin:22px 0 4px;font-size:.9em}
